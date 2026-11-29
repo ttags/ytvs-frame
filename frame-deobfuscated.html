@@ -11,6 +11,7 @@
 <!-- 
 1. UI Made more low-tech users friendly, with pill buttons only when ui has one button, and rounded square when multiple. 
 Deliberate decision - the toolbar buttons moving above the player, the hidechat being smaller, these are done to make the users able to watch video while livechatting.    
+								- change server button lists all servers and has ondemand loading, to provide freshly updated servers and for better UX.
 2. Chat Window is reverted from the bottomSheet Style to direct page box embed style so users can watch the match and type too just by scrolling, not closing dialog and openeing it ( good ux ) 
 50% top part of the iframe in chat is shield so scrolling up and down becomes easier. and typing area stays there. 
 2. Chat window skeleton loading, biggest UX for impatient users. 
@@ -438,17 +439,137 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
             color: var(--text-muted);
         }
 
-        #share-link-input {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
+        /* ── Upgraded Share Modal ───────────────────────────────────────────── */
+        #share-modal {
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 120;
+        }
+
+        .share-modal-box {
+            max-width: 420px;
+            padding: 20px;
+            border-radius: 16px;
+            animation: server-modal-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+        }
+
+        .share-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .share-channel-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 6px;
+            border-radius: 12px;
             border: 1px solid var(--border-color);
             background: var(--bg-body);
             color: var(--text-main);
-            font-size: 13px;
-            box-sizing: border-box;
-            margin-bottom: 14px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.18s, background-color 0.18s, transform 0.12s;
+        }
+
+        .share-channel-btn:hover {
+            border-color: #c1f11d;
+            background: var(--btn-gray);
+        }
+
+        .share-channel-btn:active {
+            transform: scale(0.96);
+        }
+
+        .share-channel-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .share-channel-icon.wa {
+            background: rgba(37, 211, 102, 0.14);
+            color: #25d366;
+        }
+
+        .share-channel-icon.tg {
+            background: rgba(38, 165, 228, 0.14);
+            color: #26a5e4;
+        }
+
+        .share-channel-icon.x-social {
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--text-main);
+        }
+
+        .share-channel-icon.native {
+            background: rgba(193, 241, 29, 0.14);
+            color: #c1f11d;
+        }
+
+        .share-copy-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 5px 5px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            transition: border-color 0.2s ease;
+        }
+
+        .share-copy-bar.is-copied {
+            border-color: #c1f11d;
+        }
+
+        #share-link-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
             outline: none;
+            text-overflow: ellipsis;
+        }
+
+        .share-copy-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: none;
+            background: #c1f11d;
+            color: #111111;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s, background-color 0.2s;
+        }
+
+        .share-copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .share-copy-btn.is-copied {
+            background: #22c55e;
+            color: #ffffff;
         }
 
         .modal-actions {
@@ -492,6 +613,29 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
         body.no-shield #click-shield,
         body.no-shield #bg-beat {
             display: none !important;
+        }
+
+        /* ── Offline / Signal-Drop Banner ───────────────────────────────── */
+        .offline-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .offline-banner[hidden] { display: none !important; }
+        .offline-banner.is-online {
+            background: rgba(34, 197, 94, 0.14);
+            border-color: rgba(34, 197, 94, 0.45);
+            color: #86efac;
         }
 
         /* ── Ad-notice (direct-nosandbox only) ──────────────────────────── */
@@ -759,11 +903,294 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
             border: none !important;
         }
 
+        /* ── Server Selection Modal ─────────────────────────────────────────── */
+        #server-modal {
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 120;
+        }
+
+        .server-modal-box {
+            max-width: 420px;
+            padding: 20px;
+            border-radius: 16px;
+            animation: server-modal-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+        }
+
+        @keyframes server-modal-pop {
+            from { opacity: 0; transform: translateY(12px) scale(0.97); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .server-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .server-modal-title-wrap h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .server-modal-title-wrap h3 i {
+            color: #c1f11d;
+            font-size: 15px;
+        }
+
+        .server-modal-subtitle {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .server-close-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--btn-gray);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s, transform 0.15s;
+        }
+
+        .server-close-icon:active { transform: scale(0.93); }
+
+        .server-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .server-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.18s, background-color 0.18s, transform 0.12s;
+        }
+
+        .server-item:hover {
+            border-color: #c1f11d;
+            background: var(--btn-gray);
+        }
+
+        .server-item:active {
+            transform: scale(0.985);
+        }
+
+        .server-item.is-active {
+            border-color: #c1f11d;
+            background: rgba(193, 241, 29, 0.08);
+        }
+
+        .server-item-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .server-icon-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #283548;
+            color: #c1f11d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .server-item.is-active .server-icon-badge {
+            background: #c1f11d;
+            color: #111111;
+        }
+
+        .server-item-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .server-item-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .server-item-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .server-item-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .server-live-pill {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #c1f11d;
+            color: #111111;
+            letter-spacing: 0.3px;
+        }
+
+        .server-item.is-fallback {
+            background: #c1f11d;
+            border-color: #c1f11d;
+            color: #111111;
+            justify-content: center;
+            padding: 14px 16px;
+        }
+
+        .server-item.is-fallback .server-item-title {
+            color: #111111;
+            font-size: 15px;
+        }
+
+        .server-loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 28px 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .server-loading-state .spinner {
+            width: 26px;
+            height: 26px;
+            border-width: 2.5px;
+            border-color: var(--border-color);
+            border-top-color: #c1f11d;
+        }
+
+        .server-retry-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 10px 8px;
+            text-align: center;
+        }
+
+        .server-retry-msg {
+            margin: 0 0 2px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .server-retry-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            background: #c1f11d;
+            color: #111111;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .server-retry-btn:active {
+            transform: scale(0.98);
+        }
+
+        .server-fallback-link {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
 
         @media (max-width: 300px) { .btn-utility span { display: none; } }
         @media (max-width: 600px) {
-            .frame-box { height: 220px; aspect-ratio: auto; }
-            .frame-box:fullscreen { height: 100vh; }
+            .frame-box {
+                height: 220px;
+                aspect-ratio: auto;
+                transition: height 0.22s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            }
+            body.chat-is-open .frame-box {
+                position: sticky;
+                top: 0;
+                z-index: 40;
+                height: 155px;
+                border-radius: 0 0 12px 12px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            }
+            body.chat-is-open .btn-fullscreen {
+                top: 8px;
+                right: 8px;
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            body.chat-is-open #chat-frame {
+                height: clamp(230px, calc(100dvh - 185px), 460px);
+            }
+            .frame-box:fullscreen { height: 100vh !important; position: fixed; }
         }        
     </style>
 </head>
@@ -778,6 +1205,9 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
     </header>
 
 
+
+    <!-- Offline / Signal-Drop Banner -->
+    <div class="offline-banner" id="offline-banner" hidden role="status" aria-live="polite"></div>
 
     <!-- Ad-notice status strip (only shown in direct-nosandbox mode) -->
     <div class="ad-strip" id="ad-notice-strip" hidden>
@@ -896,15 +1326,63 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
 
 
 <!-- ── Share Modal Markup ───────────────────────────────────────────────── -->
-<div class="modal-overlay" id="share-modal">
-    <div class="modal-box">
-        <h3>Share with family & friends</h3>
-        <p>You can copy this link and send to your friends.</p>
-        <input type="text" id="share-link-input" readonly />
-        <div class="modal-actions">
-            <button id="close-share-btn">Close</button>
-            <button class="primary" id="copy-share-btn">Copy Link</button>
+<div class="modal-overlay" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-box share-modal-box">
+        <div class="server-modal-header">
+            <div class="server-modal-title-wrap">
+                <h3 id="share-modal-title"><i class="fas fa-share-nodes"></i> Share Stream</h3>
+                <p class="server-modal-subtitle" id="share-modal-subtitle">Watch live together with friends &amp; family</p>
+            </div>
+            <button type="button" class="server-close-icon" id="close-share-btn" aria-label="Close share dialog">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+
+        <div class="share-quick-grid">
+            <button type="button" class="share-channel-btn" data-share-channel="whatsapp">
+                <span class="share-channel-icon wa"><i class="fab fa-whatsapp"></i></span>
+                <span>WhatsApp</span>
+            </button>
+            <button type="button" class="share-channel-btn" data-share-channel="telegram">
+                <span class="share-channel-icon tg"><i class="fab fa-telegram"></i></span>
+                <span>Telegram</span>
+            </button>
+            <button type="button" class="share-channel-btn" data-share-channel="x">
+                <span class="share-channel-icon x-social">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </span>
+                <span>Post</span>
+            </button>
+            <button type="button" class="share-channel-btn" data-share-channel="native">
+                <span class="share-channel-icon native"><i class="fas fa-arrow-up-from-bracket"></i></span>
+                <span>More</span>
+            </button>
+        </div>
+
+        <div class="share-copy-bar" id="share-copy-bar">
+            <input type="text" id="share-link-input" readonly aria-label="Share link" />
+            <button type="button" class="share-copy-btn" id="copy-share-btn">
+                <i class="fas fa-copy"></i> <span>Copy</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Server Selection Modal Markup ────────────────────────────────────── -->
+<div class="modal-overlay" id="server-modal" role="dialog" aria-modal="true" aria-labelledby="server-modal-title">
+    <div class="modal-box server-modal-box">
+        <div class="server-modal-header">
+            <div class="server-modal-title-wrap">
+                <h3 id="server-modal-title"><i class="fas fa-server"></i> Select Server</h3>
+                <p class="server-modal-subtitle" id="server-modal-subtitle">Choose an available stream server</p>
+            </div>
+            <button type="button" class="server-close-icon" id="close-server-btn" aria-label="Close server list">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="server-list" id="server-list"></div>
     </div>
 </div>
 
@@ -1131,7 +1609,12 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
         fallback.style.display     = 'block';
     }
 
+    let currentStreamUrl = null;
+
     function loadIntoFrame(url) {
+        currentStreamUrl = url;
+        fallback.style.display = 'none';
+        contentFrame.style.display = 'block';
         loadingUI.classList.remove('show');
         contentFrame.src = url;
     }
@@ -1627,6 +2110,7 @@ window.addEventListener('blur', () => {
             ? '<i class="fas fa-comment-slash"></i> <span>Hide Chat</span>'
             : '<i class="fas fa-comments"></i> <span>Live Chat</span>';
         chatBtn.classList.toggle('is-open', visible);
+        document.body.classList.toggle('chat-is-open', visible);
     }
 
     // Sometimes YT does not let you send a message immediately after sending one;
@@ -1697,18 +2181,244 @@ window.addEventListener('blur', () => {
         }
     });
 
-    // ── Change Link button ────────────────────────
-const changeLinkBtn = document.getElementById('change-link-btn');
-changeLinkBtn.addEventListener('click', function() {
-    window.bypassUnloadGuard = true;
-    const params = new URLSearchParams(window.location.search);
-    const returnUrl = params.get('return');
-    if (returnUrl) {
-        window.location.href = decodeURIComponent(returnUrl);
-    } else {
-        window.location.href = "https://www.yakitv.com";
+    // ── Server Modal & Lazy JSON Loader ────────────────────────────────────
+    const changeLinkBtn       = document.getElementById('change-link-btn');
+    const serverModal         = document.getElementById('server-modal');
+    const serverListEl        = document.getElementById('server-list');
+    const serverModalSubtitle = document.getElementById('server-modal-subtitle');
+    const closeServerBtn      = document.getElementById('close-server-btn');
+
+    let cachedServerData = null;
+    let isFetchingServers = false;
+
+    function closeServerModal() {
+        if (serverModal) serverModal.classList.remove('active');
     }
-});
+
+    if (closeServerBtn) {
+        closeServerBtn.addEventListener('click', closeServerModal);
+    }
+    if (serverModal) {
+        serverModal.addEventListener('click', (e) => {
+            if (e.target === serverModal) closeServerModal();
+        });
+    }
+
+    function extractMatchIdFromReturn() {
+        const currentParams = new URLSearchParams(window.location.search);
+        let rawReturn = currentParams.get('return');
+        if (!rawReturn) return null;
+
+        try {
+            if (rawReturn.includes('%')) {
+                rawReturn = decodeURIComponent(rawReturn);
+            }
+            const parsedReturn = new URL(rawReturn, window.location.origin);
+            const id = parsedReturn.searchParams.get('id');
+            if (!id) return null;
+            const cleanId = id.trim();
+            return /^[a-zA-Z0-9_-]+$/.test(cleanId) ? cleanId : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function buildTargetServerUrl(targetUrl) {
+        const currentParams = new URLSearchParams(window.location.search);
+        const rawReturn = currentParams.get('return');
+        if (!rawReturn) return targetUrl;
+
+        try {
+            const parsedTarget = new URL(targetUrl);
+            if (parsedTarget.origin === window.location.origin && !parsedTarget.searchParams.has('return')) {
+                parsedTarget.searchParams.set('return', rawReturn);
+                return parsedTarget.toString();
+            }
+        } catch (_) {}
+        return targetUrl;
+    }
+
+    function isCurrentlyPlayingUrl(candidateUrl) {
+        try {
+            const current = new URL(window.location.href);
+            const candidate = new URL(candidateUrl);
+            current.searchParams.delete('return');
+            candidate.searchParams.delete('return');
+            return current.origin === candidate.origin &&
+                   current.pathname === candidate.pathname &&
+                   current.search === candidate.search;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function renderFallbackServerButton() {
+        if (!serverListEl) return;
+        serverModalSubtitle.textContent = 'If slow, try another.';
+        serverListEl.innerHTML = '';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'server-item is-fallback';
+        btn.innerHTML = '<span class="server-item-title"><i class="fas fa-right-left"></i>&nbsp; Change Server</span>';
+        btn.addEventListener('click', () => {
+            window.bypassUnloadGuard = true;
+            window.location.href = 'https://www.yakitv.com';
+        });
+        serverListEl.appendChild(btn);
+    }
+
+    function renderServerList(sources, matchTitle) {
+        if (!serverListEl) return;
+        serverModalSubtitle.textContent = matchTitle
+            ? `${matchTitle} • Tap a server to switch`
+            : 'Tap a server to switch';
+        serverListEl.innerHTML = '';
+
+        sources.forEach((item, index) => {
+            const serverNum = index + 1;
+            const isCurrent = isCurrentlyPlayingUrl(item.url);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'server-item' + (isCurrent ? ' is-active' : '');
+
+            const left = document.createElement('div');
+            left.className = 'server-item-left';
+
+            const badge = document.createElement('span');
+            badge.className = 'server-icon-badge';
+            badge.textContent = serverNum;
+
+            const info = document.createElement('div');
+            info.className = 'server-item-info';
+
+            const title = document.createElement('span');
+            title.className = 'server-item-title';
+            title.textContent = `Server ${serverNum}`;
+
+            info.appendChild(title);
+
+            if (item.name && typeof item.name === 'string') {
+                const sub = document.createElement('span');
+                sub.className = 'server-item-sub';
+                sub.textContent = item.name;
+                info.appendChild(sub);
+            }
+
+            left.appendChild(badge);
+            left.appendChild(info);
+
+            const right = document.createElement('div');
+            right.className = 'server-item-right';
+            if (isCurrent) {
+                const pill = document.createElement('span');
+                pill.className = 'server-live-pill';
+                pill.textContent = 'ACTIVE';
+                right.appendChild(pill);
+            } else {
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-chevron-right';
+                right.appendChild(icon);
+            }
+
+            btn.appendChild(left);
+            btn.appendChild(right);
+
+            btn.addEventListener('click', () => {
+                if (isCurrent) {
+                    closeServerModal();
+                    return;
+                }
+                window.bypassUnloadGuard = true;
+                window.location.href = buildTargetServerUrl(item.url);
+            });
+
+            serverListEl.appendChild(btn);
+        });
+    }
+
+    async function handleServerButtonClick() {
+        if (!serverModal || !serverListEl) return;
+        serverModal.classList.add('active');
+
+        if (cachedServerData) {
+            renderServerList(cachedServerData.sources, cachedServerData.matchTitle);
+            return;
+        }
+
+        if (isFetchingServers) return;
+
+        const matchId = extractMatchIdFromReturn();
+        if (!matchId) {
+            renderFallbackServerButton();
+            return;
+        }
+
+        isFetchingServers = true;
+        serverModalSubtitle.textContent = 'Fetching available servers…';
+        serverListEl.innerHTML = `
+            <div class="server-loading-state">
+                <div class="spinner"></div>
+                <span>Loading server list…</span>
+            </div>
+        `;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const response = await fetch(`https://ytvs-db.pages.dev/${encodeURIComponent(matchId)}.json`, {
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            if (!response.ok) throw new Error('Server list request failed');
+
+            const data = await response.json();
+            const rawSources = Array.isArray(data?.info_sources) ? data.info_sources : [];
+            const validSources = rawSources.filter(s => s && typeof s.url === 'string' && isHttpUrl(s.url));
+
+            if (!validSources.length) {
+                renderFallbackServerButton();
+                return;
+            }
+
+            const matchTitle = (data?.match && typeof data.match.title === 'string') ? data.match.title.trim() : '';
+            cachedServerData = { sources: validSources, matchTitle };
+            renderServerList(validSources, matchTitle);
+        } catch (err) {
+            console.warn('Server list load error:', err);
+            const isTimeout = err && err.name === 'AbortError';
+            serverModalSubtitle.textContent = isTimeout
+                ? 'Connection timed out after 8s'
+                : 'Unable to reach server list';
+            serverListEl.innerHTML = `
+                <div class="server-retry-wrap">
+                    <p class="server-retry-msg">${isTimeout
+                        ? 'The server list took too long to respond on your connection.'
+                        : 'Network error while loading servers.'}</p>
+                    <button type="button" class="server-retry-btn" id="server-retry-btn">
+                        <i class="fas fa-rotate-right"></i> <span>Retry</span>
+                    </button>
+                    <button type="button" class="server-fallback-link" id="server-fallback-link">
+                        Go to Yaki TV <i class="fas fa-arrow-up-right-from-square"></i>
+                    </button>
+                </div>
+            `;
+            document.getElementById('server-retry-btn')?.addEventListener('click', handleServerButtonClick);
+            document.getElementById('server-fallback-link')?.addEventListener('click', () => {
+                window.bypassUnloadGuard = true;
+                window.location.href = 'https://www.yakitv.com';
+            });
+        } finally {
+            clearTimeout(timeoutId);
+            isFetchingServers = false;
+        }
+    }
+
+    if (changeLinkBtn) {
+        changeLinkBtn.addEventListener('click', handleServerButtonClick);
+    }
 
     // ── 5. THEME SWAP MECHANISM ──────────────────────────────────────────────
 const themeBtn = document.getElementById('theme-btn');
@@ -1722,25 +2432,106 @@ if (themeBtn) {
     });
 }
 
-    // ── 6. SYNC / FORCE REFRESH ──────────────────────────────────────────────
-    document.getElementById('sync-btn').addEventListener('click', () => {
-        window.bypassUnloadGuard = true;
-        location.reload();
+    // ── 6. SOFT STREAM REFRESH (Keeps Live Chat & Page State Alive) ──────────
+    const syncBtn = document.getElementById('sync-btn');
+    syncBtn.addEventListener('click', () => {
+        if (!currentStreamUrl) {
+            window.bypassUnloadGuard = true;
+            location.reload();
+            return;
+        }
+
+        const bannerEl = document.getElementById('offline-banner');
+        if (bannerEl && navigator.onLine) {
+            bannerEl.hidden = true;
+        }
+
+        const icon = syncBtn.querySelector('i');
+        if (icon) {
+            icon.style.transition = 'transform 0.45s ease';
+            icon.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                icon.style.transition = 'none';
+                icon.style.transform = '';
+            }, 460);
+        }
+
+        fallback.style.display = 'none';
+        contentFrame.style.display = 'block';
+        loadingUI.classList.add('show');
+
+        const hideSoftLoader = () => loadingUI.classList.remove('show');
+        contentFrame.addEventListener('load', hideSoftLoader, { once: true });
+        setTimeout(hideSoftLoader, 900);
+
+        contentFrame.src = 'about:blank';
+        requestAnimationFrame(() => {
+            contentFrame.src = currentStreamUrl;
+        });
     });
 
     // ── 7. SHARE WITH FAMILY & FRIENDS ───────────────────────────────────────
-    const SHARE_LINK = "https://www.yakitv.com";
-    const shareBtn       = document.getElementById('share-btn');
-    const shareModal      = document.getElementById('share-modal');
-    const shareLinkInput  = document.getElementById('share-link-input');
-    const closeShareBtn   = document.getElementById('close-share-btn');
-    const copyShareBtn    = document.getElementById('copy-share-btn');
+    const DEFAULT_SHARE_LINK  = "https://www.yakitv.com";
+    const shareBtn            = document.getElementById('share-btn');
+    const shareModal          = document.getElementById('share-modal');
+    const shareModalSubtitle  = document.getElementById('share-modal-subtitle');
+    const shareLinkInput      = document.getElementById('share-link-input');
+    const shareCopyBar        = document.getElementById('share-copy-bar');
+    const closeShareBtn       = document.getElementById('close-share-btn');
+    const copyShareBtn        = document.getElementById('copy-share-btn');
+    let copyResetTimer        = null;
+
+    function getSharePayload() {
+        const currentParams = new URLSearchParams(window.location.search);
+        let targetUrl = DEFAULT_SHARE_LINK;
+        const rawReturn = currentParams.get('return');
+
+        if (rawReturn) {
+            try {
+                const decoded = rawReturn.includes('%') ? decodeURIComponent(rawReturn) : rawReturn;
+                if (isHttpUrl(decoded)) targetUrl = decoded;
+            } catch (_) {}
+        }
+
+        const matchTitle = (typeof cachedServerData !== 'undefined' && cachedServerData?.matchTitle)
+            ? cachedServerData.matchTitle
+            : '';
+
+        const shareText = matchTitle
+            ? `Watch ${matchTitle} live on Yaki TV!`
+            : 'Watch live matches on Yaki TV!';
+
+        return { url: targetUrl, title: matchTitle || 'Yaki TV Live', text: shareText };
+    }
+
+    async function copyTextToClipboard(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (_) {
+            shareLinkInput.focus();
+            shareLinkInput.select();
+            document.execCommand('copy');
+        }
+
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        shareCopyBar.classList.add('is-copied');
+        copyShareBtn.classList.add('is-copied');
+        copyShareBtn.innerHTML = '<i class="fas fa-check"></i> <span>Copied</span>';
+
+        copyResetTimer = setTimeout(() => {
+            shareCopyBar.classList.remove('is-copied');
+            copyShareBtn.classList.remove('is-copied');
+            copyShareBtn.innerHTML = '<i class="fas fa-copy"></i> <span>Copy</span>';
+        }, 1800);
+    }
 
     function openShareModal() {
-        shareLinkInput.value = SHARE_LINK;
+        const payload = getSharePayload();
+        shareLinkInput.value = payload.url;
+        shareModalSubtitle.textContent = payload.title !== 'Yaki TV Live'
+            ? `Share ${payload.title} with friends`
+            : 'Watch live together with friends & family';
         shareModal.classList.add('active');
-        shareLinkInput.focus();
-        shareLinkInput.select();
     }
 
     function closeShareModal() {
@@ -1754,17 +2545,51 @@ if (themeBtn) {
         if (e.target === shareModal) closeShareModal();
     });
 
+    shareLinkInput.addEventListener('click', () => {
+        shareLinkInput.select();
+    });
 
-    copyShareBtn.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(shareLinkInput.value);
-        } catch (err) {
-            shareLinkInput.select();
-            document.execCommand('copy');
+    copyShareBtn.addEventListener('click', () => {
+        copyTextToClipboard(shareLinkInput.value);
+    });
+
+    document.querySelectorAll('[data-share-channel]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const channel = btn.getAttribute('data-share-channel');
+            const { url, title, text } = getSharePayload();
+            const encodedUrl = encodeURIComponent(url);
+            const encodedFull = encodeURIComponent(`${text} ${url}`);
+            const encodedText = encodeURIComponent(text);
+
+            if (channel === 'whatsapp') {
+                window.open(`https://api.whatsapp.com/send?text=${encodedFull}`, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            if (channel === 'telegram') {
+                window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            if (channel === 'x') {
+                window.open(`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            if (channel === 'native') {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title, text, url });
+                    } catch (_) {}
+                } else {
+                    copyTextToClipboard(url);
+                }
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeShareModal();
+            if (typeof closeServerModal === 'function') closeServerModal();
         }
-        const original = copyShareBtn.textContent;
-        copyShareBtn.textContent = 'Copied!';
-        setTimeout(() => { copyShareBtn.textContent = original; }, 1500);
     });
 
     // ── Navigation guard for no-sandbox iframes ──────────────────────────
@@ -1810,6 +2635,25 @@ if (themeBtn) {
             engageKeepAwake();
         }
     });
+
+    // ── 9. OFFLINE / SIGNAL-DROP BANNER (Zero-polling OS event listener) ─────
+    const offlineBanner = document.getElementById('offline-banner');
+
+    function syncNetworkBanner() {
+        if (!offlineBanner) return;
+        if (!navigator.onLine) {
+            offlineBanner.classList.remove('is-online');
+            offlineBanner.innerHTML = '<i class="fas fa-wifi"></i> <span>Connection lost — tap Refresh when back online</span>';
+            offlineBanner.hidden = false;
+        } else if (!offlineBanner.hidden) {
+            offlineBanner.classList.add('is-online');
+            offlineBanner.innerHTML = '<i class="fas fa-check-circle"></i> <span>Back online — tap Refresh if stream is paused</span>';
+        }
+    }
+
+    window.addEventListener('offline', syncNetworkBanner);
+    window.addEventListener('online', syncNetworkBanner);
+    if (!navigator.onLine) syncNetworkBanner();
 
 </script>
 <!-- decouple audio because obfuscating it together with whole code introduces audio lag --> 

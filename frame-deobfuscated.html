@@ -2188,7 +2188,7 @@ window.addEventListener('blur', () => {
     const serverModalSubtitle = document.getElementById('server-modal-subtitle');
     const closeServerBtn      = document.getElementById('close-server-btn');
 
-    let cachedServerData = null;
+    let latestMatchTitle = '';
     let isFetchingServers = false;
 
     function closeServerModal() {
@@ -2342,11 +2342,6 @@ window.addEventListener('blur', () => {
         if (!serverModal || !serverListEl) return;
         serverModal.classList.add('active');
 
-        if (cachedServerData) {
-            renderServerList(cachedServerData.sources, cachedServerData.matchTitle);
-            return;
-        }
-
         if (isFetchingServers) return;
 
         const matchId = extractMatchIdFromReturn();
@@ -2384,7 +2379,7 @@ window.addEventListener('blur', () => {
             }
 
             const matchTitle = (data?.match && typeof data.match.title === 'string') ? data.match.title.trim() : '';
-            cachedServerData = { sources: validSources, matchTitle };
+            latestMatchTitle = matchTitle;
             renderServerList(validSources, matchTitle);
         } catch (err) {
             console.warn('Server list load error:', err);
@@ -2493,8 +2488,8 @@ if (themeBtn) {
             } catch (_) {}
         }
 
-        const matchTitle = (typeof cachedServerData !== 'undefined' && cachedServerData?.matchTitle)
-            ? cachedServerData.matchTitle
+        const matchTitle = (typeof latestMatchTitle === 'string' && latestMatchTitle)
+            ? latestMatchTitle
             : '';
 
         const shareText = matchTitle

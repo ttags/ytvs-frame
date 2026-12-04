@@ -1,1785 +1,3025 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Information Sources | Yaki TV</title>
-    <link href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEguGNmp8b98m0InmYKPHeJxGIbSNRWDPE3TpwY70KkWeHe630R9-2hN9BrLVu51AT2kFhEhQFZ9WkYeKC52Rd9nB0g764qoPoQeNwoThBED4aR1RSySqSt3bdIFOdw-VdUZ50DL22iuiwF3c3siFqwQnkqfG7uuJTCPe3hsEkXxMAx2IvQIJv_Matmbt-Ma/s512/Yaki%20TV%20lime%20-%20ccff00.png" rel="icon" type="image/x-icon"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<!-- 
-1. UI Made more low-tech users friendly, with pill buttons 
-2. Chat Window is reverted from the bottomSheet Style to direct page box embed style so users can watch the match and type too just by scrolling, not closing dialog and openeing it ( good ux ) 
-50% top part of the iframe in chat is shield so scrolling up and down becomes easier. and typing area stays there. 
-2. Chat window skeleton loading, biggest UX for impatient users. 
-3. Share and fullscreen buttons over the video as they are high-yield buttons
-4. 3 types of direct embeds, properly handled 
-5. direct-nosandbox will show ad counter plus notice to help users
-6. Auto shield in 15S of quiteness in direct-nosandbox, clicking shield shows dialog to confirm. -->
-
-    <style>
-        :root {
-            --primary: #007aff;
-            --bg-body: #f8fafc;
-            --container-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --btn-gray: #f1f5f9;
-        }
-
-        .dark-mode {
-            --bg-body: #0f172a;
-            --container-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-            --btn-gray: #334155;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            transition: 0.3s ease;
-        }
-
-        .app-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 20px 15px;
-            padding-bottom: 90px;
-        }
-
-        .brand-header {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-top: 10px;
-            margin-bottom: 20px;
-        }
-
-        .brand-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px; /* Space between logo and text */
-            text-decoration: none;
-        }
-
-        .brand-logo {
-            max-height: 48px; /* Slightly smaller so it balances with text */
-            border-radius: 999px;
-            width: auto;
-        }
-
-        .brand-text {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.5px;
-            line-height: 1;
-            font-family: 'Inter', -apple-system, sans-serif;
-        }
-
-        .brand-text span {
-            color: #a78bfa; /* The soft purple from your screenshot */
-        }
-
-        .toolbar {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-            margin: 0 0 10px;
-        }
-
-        .btn-utility {
-        width: 100%;
-            min-width: 0;
-            background: #283548;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 10px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: nowrap;
-            transition: background-color 0.2s, transform 0.15s;
-        }
-        .btn-utility:hover { background: #334155; }
-        .btn-utility:active { transform: scale(0.97); }
-
-        @media (max-width: 380px) {
-            .toolbar { gap: 6px; }
-            .btn-utility { padding: 10px 8px; font-size: 12px; }
-        }
-
-        .btn-primary { background: var(--primary); color: white; border: none; }
-
-        /* Full-width community chat button */
-        .btn-chat-full {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            padding: 15px 20px;
-            margin-top: 10px;
-            margin-bottom: 10px;
-            border: none;
-            border-radius: 12px;
-            background: #c1f11d;
-            color: #111;
-            font-family: inherit;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
-        }
-        .btn-chat-full:active { transform: scale(0.98); }
-        .btn-chat-full i { font-size: 16px; }
-        .btn-chat-full.is-open {
-            background: #111;
-            color: #c1f11d;
-            padding: 5px 20px;
-        }
-
-        /* Player Overlay Pills */
-        .video-pill {
-            position: absolute;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            z-index: 15;
-            transition: all 0.2s ease;
-            border: none;
-        }
-
-        .btn-fullscreen {
-            top: 16px;
-            right: 8px;
-            background: #CE0000;
-            color: white;
-        }
-        .btn-fullscreen:hover {
-            background: #E64A19;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(255, 87, 34, 0.7);
-        }
-        .btn-fullscreen:active {
-            transform: scale(0.95);
-        }
-
-        .btn-share-overlay {
-            bottom: 16px;
-            right: 8px;
-            background: #0F172A;
-            color: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-        .btn-share-overlay:hover {
-            background: rgba(20, 20, 22, 0.85);
-            transform: translateY(-1px);
-        }
-        .btn-share-overlay:active {
-            transform: scale(0.95);
-        }
-
-        /* Hide pills when in fullscreen mode */
-        .frame-box:fullscreen .video-pill {
-            display: none !important;
-        }
-
-        /* ── Player Box Layout ──────────────────────────────────────────────── */
-        .frame-box {
-            position: relative;
-            background: #000;
-            border-radius: 12px;
-            overflow: hidden;
-            aspect-ratio: 16 / 9;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            border: 1px solid var(--border-color);
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-
-        /* Subtle glowing activation boundary when the sandboxed frame absorbs a tap */
-        .frame-box.interaction-flash {
-            box-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
-            border-color: #007bff;
-        }
-
-        .frame-box:fullscreen {
-            border-radius: 0;
-            border: none;
-            aspect-ratio: auto;
-        }
-
-        #content-frame {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-            position: relative;
-            z-index: 1;
-            background: #000;
-        }
-
-        /* ── Loading Interface ───────────────────────────────────────────────── */
-        #loading-ui {
-            display: none;
-            position: absolute;
-            inset: 0;
-            background: #000;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 12px;
-            color: rgba(255,255,255,0.7);
-            font-size: 14px;
-            z-index: 20;
-        }
-
-        #loading-ui.show { display: flex; }
-
-        .spinner {
-            width: 36px;
-            height: 36px;
-            border: 3px solid rgba(255,255,255,0.15);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* ── Error Fallbacks ─────────────────────────────────────────────────── */
-        .fallback-ui {
-            display: none;
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            color: white;
-            z-index: 20;
-        }
-        
-         .status-alert {
-            background: transparent;
-            color: var(--primary);
-            padding: 0;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 15px;
-            margin-top: 20px;
-            border: none;
-            text-align: center;
-        }
-        .dark-mode .status-alert { 
-            background: transparent; 
-            color: #60a5fa; 
-            border: none; 
-        }
-
-        /* ── Inline Chat Section (page-flow, site #2 pattern) ──────────────── */
-        .chat-section {
-            display: none;                 /* hidden until first click */
-            position: relative;
-            margin: 10px 0 0;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-        }
-        .chat-section.open { display: block; }
-        .chat-scroll-shield {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 50%;            /* ← tune this: 50% = more chat, 85% = more page scroll */
-            z-index: 1;             /* above iframe (0/auto), below loading overlay (2) */
-            background: transparent;
-            touch-action: pan-y;
-            pointer-events: auto;
-        }
-
-        #chat-frame {
-            width: 100%;
-            height: 420px;
-            border: none;
-            display: block;
-            background: var(--container-bg);
-        }
-
-        /* First-load spinner — overlay on top of the iframe until 'load' fires */
-        .chat-loading {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            background: var(--container-bg);
-        }
-        .chat-loading[hidden] { display: none !important; }
-
-        /* Skeleton bubbles — mimic message layout while iframe loads */
-        .chat-skeleton {
-            flex: 1;
-            min-height: 0;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            overflow: hidden;
-        }
-        .sk-msg { display: flex; gap: 10px; align-items: flex-start; }
-        .sk-avatar {
-            width: 28px; height: 28px;
-            border-radius: 50%;
-            background: var(--border-color);
-            flex-shrink: 0;
-            animation: sk-pulse 1s ease-in-out infinite;
-        }
-        .sk-bubble {
-            height: 14px;
-            margin-top: 7px;
-            border-radius: 7px;
-            background: var(--border-color);
-            flex: 1;
-            max-width: 70%;
-            animation: sk-pulse 1s ease-in-out infinite;
-        }
-        .sk-short { max-width: 45%; }
-        .sk-medium { max-width: 58%; }
-        .sk-msg:nth-child(2) .sk-avatar,
-        .sk-msg:nth-child(2) .sk-bubble { animation-delay: 0.15s; }
-        .sk-msg:nth-child(3) .sk-avatar,
-        .sk-msg:nth-child(3) .sk-bubble { animation-delay: 0.3s; }
-        .sk-msg:nth-child(4) .sk-avatar,
-        .sk-msg:nth-child(4) .sk-bubble { animation-delay: 0.45s; }
-        @keyframes sk-pulse {
-            0%, 100% { opacity: 0.35; }
-            50%      { opacity: 0.85; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .sk-avatar, .sk-bubble { animation: none; opacity: 0.5; }
-        }
-
-        /* Compact status bar at the bottom — spinner shrinks, text stays visible */
-        .chat-loading-status {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 14px;
-            border-top: 1px solid var(--border-color);
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-muted);
-        }
-        .chat-loading-status .spinner {
-            width: 16px;
-            height: 16px;
-            border-width: 2px;
-            border-color: var(--border-color);
-            border-top-color: var(--primary);
-            animation: spin 0.8s linear infinite;
-        }
-
-
-        /* ── Share Modal ──────────────────────────────────────────────────────── */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            z-index: 100;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--container-bg);
-            border-radius: 12px;
-            padding: 24px;
-            max-width: 420px;
-            width: 100%;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-            border: 1px solid var(--border-color);
-        }
-
-        .modal-box h3 {
-            margin: 0 0 8px;
-            font-size: 16px;
-            color: var(--text-main);
-        }
-
-        .modal-box p {
-            margin: 0 0 14px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        #share-link-input {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-body);
-            color: var(--text-main);
-            font-size: 13px;
-            box-sizing: border-box;
-            margin-bottom: 14px;
-            outline: none;
-        }
-
-        .modal-actions {
-    display: flex;
-    flex-direction: column-reverse; /* Keeps "Keep locked" on top, matching your current layout */
-    gap: 10px;
-        }
-
-        .modal-actions button {
-            width: 100%;
-            padding: 9px 16px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid var(--border-color);
-            background: var(--btn-gray);
-            color: var(--text-main);
-        }
-
-        .modal-actions button.primary {
-            background: #c1f11d;
-            color: #111;
-            border: none;
-        }
-
-        /* ── Footer Elements ─────────────────────────────────────────────────── */
-        .legal-footer {
-            margin-top: 40px; padding: 25px;
-            background: var(--container-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px; font-size: 12px;
-            color: var(--text-muted); line-height: 1.6;
-        }
-
-        .legal-title {
-            display: block; font-size: 14px; font-weight: 700;
-            color: var(--text-main); margin-bottom: 12px; text-transform: uppercase;
-        }
-
-        body.no-shield #click-shield,
-        body.no-shield #bg-beat {
-            display: none !important;
-        }
-
-        /* ── Ad-notice (direct-nosandbox only) ──────────────────────────── */
-        .ad-strip {
-            display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
-            background: var(--container-bg); 
-            border: 2px solid var(--border-color);
-            border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
-            transition: border-color 0.4s ease, box-shadow 0.4s ease;
-            position: relative;
-        }
-        .ad-strip[hidden] { display: none !important; }
-
-        /* 15-Second Cooldown Animation (Stretched Pop) */
-        .ad-strip.is-cooldown {
-            border-color: #22c55e;
-            animation: cooldown-glow 15s linear forwards;
-        }
-        @keyframes cooldown-glow {
-            0%   { box-shadow: 0 0 20px rgba(34, 197, 94, 0.6); }
-            60%  { box-shadow: 0 0 20px rgba(34, 197, 94, 0.6); }
-            100% { box-shadow: 0 0 0px rgba(34, 197, 94, 0); border-color: var(--border-color); }
-        }
-
-        /* Locked State */
-        .ad-strip.is-locked {
-           border-color: #007aff;
-        }
-
-        /* The new score badge - Dark background so Gold always pops */
-        .ad-strip-icon {
-            flex: none; width: 44px; height: 44px; border-radius: 12px;
-            display: grid; place-items: center;
-            background: #000; /* Dark slate background */
-            transition: border-color 0.4s ease, box-shadow 0.4s ease;
-            position: relative;
-        }
-        
-      
-
-        /* The big gold number inside the badge */
-        .ad-strip-icon b { 
-            font-size: 24px; font-weight: 900; line-height: 1; 
-            color: #ffd60a; 
-            display: inline-block; 
-        }
-
-        .ad-strip-text {
-            flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35;
-            color: var(--text-main);
-        }
-        .ad-strip-text span { 
-            display: block; font-weight: 500; font-size: 12px; 
-            color: var(--text-muted); margin-top: 2px; 
-            transition: color 0.4s;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .ad-strip.is-cooldown .ad-strip-text { color: #16a34a; }
-        .dark-mode .ad-strip.is-cooldown .ad-strip-text { color: #fff; }
-
-        /* Score Bounce */
-        @keyframes score-pop {
-            0%   { transform: scale(1); color: #fbbf24; }
-            70%  { transform: scale(1.6); color: #fff; text-shadow: 0 0 20px #fbbf24; }
-            100% { transform: scale(1); color: #fbbf24; }
-        }
-        .ad-score-anim {
-            animation: score-pop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        /* Floating +1 */
-        .float-plus {
-            position: absolute;
-            top: -12px; left: 50%;
-            font-size: 16px; font-weight: 900;
-            color: #fbbf24;
-            pointer-events: none;
-            white-space: nowrap;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
-            animation: float-up 1s cubic-bezier(.2,.7,.3,1) forwards;
-            z-index: 4;
-        }
-        @keyframes float-up {
-            0%   { opacity: 1; transform: translate(-50%, 0) scale(1); }
-            70%  { opacity: 1; transform: translate(-50%, -24px) scale(1.3); }
-            100% { opacity: 0; transform: translate(-50%, -35px) scale(1.4); }
-        }
-
-        /* Particles */
-        .particle {
-            position: absolute;
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: #22c55e;
-            top: 50%; left: 50%;
-            pointer-events: none;
-            transform: translate(-50%, -50%);
-            animation: particle-fly 7s cubic-bezier(.2,.7,.3,1) forwards;
-            z-index: 3;
-        }
-        @keyframes particle-fly {
-            0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
-        }
-
-        /* Godlike Shimmer */
-        .tier-godlike {
-            background: linear-gradient(90deg, #ff3366, #ff9933, #22c55e, #3b82f6, #a855f7);
-            background-size: 300% 100%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: godlike-shine 2.5s linear infinite;
-            display: inline-block;
-        }
-        @keyframes godlike-shine {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 100% 50%; }
-        }
-
-        /* ---------- OVERLAY ---------- */
-        #ad-notice-overlay {
-            position: fixed; inset: 0; z-index: 2147483000;
-            display: flex;
-            align-items: center; justify-content: center;
-            padding: 16px;
-            background: rgba(15,23,42,.66);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-            font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-            box-sizing: border-box;
-        }
-        #ad-notice-overlay[hidden] { display: none !important; }
-        #ad-notice-overlay *{ box-sizing: border-box; }
-
-        /* ---------- CARD ---------- */
-        .an-card {
-            position: relative;
-            width: 100%;
-            max-width: 530px;
-            max-height: 92vh;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            background: #fff;
-            border-radius: 24px;
-            padding: 26px 22px 22px;
-            box-shadow: 0 24px 60px rgba(2,6,23,.38);
-            text-align: center;
-            animation: an-pop .28s cubic-bezier(.2,.9,.3,1.2);
-        }
-        @keyframes an-pop {
-            from{ opacity:0; transform:translateY(16px) scale(.96); }
-            to  { opacity:1; transform:none; }
-        }
-        @media (prefers-reduced-motion: reduce){
-            .an-card{ animation:none; }
-        }
-
-        /* ---------- VISUAL 1 ---------- */
-        .an-art {
-            width: 100%;
-            max-width: 290px;
-            height: auto;
-            margin: 2px auto 6px;
-            display: block;
-        }
-
-        /* ---------- TEXT ---------- */
-        .an-title {
-            margin: 0 0 8px;
-            font-size: clamp(20px, 5.2vw, 25px);
-            line-height: 1.22;
-            font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -.01em;
-        }
-        .an-sub {
-            margin: 0;
-            font-size: clamp(14px, 3.8vw, 16px);
-            line-height: 1.45;
-            color: #64748b;
-        }
-        .an-sub b{ color:#dc2626; }
-
-        /* ---------- VISUAL 2 (green = do this) ---------- */
-        .back-box {
-            display: grid;
-            grid-template-columns: minmax(0,58%) 1fr;
-            gap: 12px;
-            align-items: center;
-            width: 100%;
-            margin: 20px 0 22px;
-            padding: 10px 14px 10px 10px;
-            background: #ffffff;
-            color: #0f1f14;
-            border: 1.5px solid #d5e6d9;
-            border-radius: 18px;
-            box-shadow: 0 6px 18px rgba(15,31,20,.08);
-            text-align: left;
-        }
-        .back-box *{ box-sizing: border-box; }
-        .back-box svg{ display: block; width: 100%; height: auto; }
-        .back-box strong {
-            display: block;
-            font-size: clamp(17px, 4.6vw, 20px);
-            font-weight: 800;
-            line-height: 1.2;
-            color: #0f1f14;
-        }
-        .back-box small {
-            display: block;
-            margin-top: 3px;
-            font-size: clamp(14px, 3.9vw, 16px);
-            color: #5b6f61;
-            line-height: 1.3;
-        }
-        .back-box .bb-pulse { animation: bb-pulse 1.4s ease-in-out infinite; }
-        @keyframes bb-pulse { 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
-        @media (prefers-reduced-motion:reduce){ .back-box .bb-pulse{ animation:none; } }
-        @media (max-width:380px){
-            .back-box {
-                grid-template-columns: 1fr;
-                justify-items: center;
-                text-align: center;
-                gap: 10px;
-                padding: 10px;
-            }
-            .back-box svg { max-width: 240px; margin: 0 auto; }
-        }
-
-        /* ---------- BUTTON (indigo) ---------- */
-        .an-btn {
-            width: 100%;
-            border: 0;
-            cursor: pointer;
-            padding: 16px 18px;
-            border-radius: 16px;
-            font-family: inherit;
-            font-size: clamp(17px, 4.4vw, 19px);
-            font-weight: 800;
-            color: #fff;
-            background: #007aff;
-            box-shadow: 0 10px 22px rgba(79,70,229,.35);
-        }
-        .an-btn:active { transform: translateY(1px); box-shadow: 0 6px 14px rgba(79,70,229,.3); }
-        .an-btn:focus-visible { outline: 3px solid #1e1b4b; outline-offset: 3px; }
-        @media (max-width:420px){
-            .an-card { padding: 22px 16px 18px; border-radius: 20px; }
-        }
-
-        /* ── Smart touch shield (direct-nosandbox only) ──────────────────── */
-        #touch-shield {
-            position: absolute;
-            inset: 0;
-            z-index: 14;              /* above iframe (1), below pills (15) */
-            background: transparent;
-            cursor: pointer;          /* Shows it is clickable */
-            pointer-events: auto;
-            touch-action: none;
-        }
-        #touch-shield[hidden] { display: none !important; }
-
-        /* Green confirm button for unlock modal */
-        #unlock-confirm {            
-            color: white !important;
-            border: none !important;
-        }
-
-
-        @media (max-width: 300px) { .btn-utility span { display: none; } }
-        @media (max-width: 600px) {
-            .frame-box { height: 220px; aspect-ratio: auto; }
-            .frame-box:fullscreen { height: 100vh; }
-        }        
-    </style>
-</head>
-<body class="dark-mode">
-
-<div class="app-container">
-    <header class="brand-header">
-        <a href="https://www.yakitv.com" id="header-logo-link" class="brand-link">
-            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEguGNmp8b98m0InmYKPHeJxGIbSNRWDPE3TpwY70KkWeHe630R9-2hN9BrLVu51AT2kFhEhQFZ9WkYeKC52Rd9nB0g764qoPoQeNwoThBED4aR1RSySqSt3bdIFOdw-VdUZ50DL22iuiwF3c3siFqwQnkqfG7uuJTCPe3hsEkXxMAx2IvQIJv_Matmbt-Ma/s512/Yaki%20TV%20lime%20-%20ccff00.png" alt="Yaki TV Index" class="brand-logo">
-            <span class="brand-text">Yaki TV</span>
-        </a>
-    </header>
-
-
-
-    <!-- Ad-notice status strip (only shown in direct-nosandbox mode) -->
-    <div class="ad-strip" id="ad-notice-strip" hidden>
-        <div class="ad-strip-icon" id="ad-strip-icon">
-            <b id="ad-strip-count">0</b>
-        </div>
-        <div class="ad-strip-text" id="ad-strip-text"></div>
-    </div>
-
-    <div class="toolbar">
-        <button class="btn-utility btn-change-link" id="change-link-btn" type="button">
-            <i class="fas fa-right-left"></i> <span>Server</span>
-        </button>
-        <button class="btn-utility" id="sync-btn" type="button">
-            <i class="fas fa-sync-alt"></i> <span>Refresh</span>
-        </button>
-        <button class="btn-utility btn-share-top" id="share-btn" type="button">
-            <i class="fas fa-share-nodes"></i> <span>Share</span>
-        </button>
-    </div>
-
-    <main class="frame-box" id="player-container">
-        <iframe
-            id="content-frame"
-            allow="autoplay; fullscreen; encrypted-media"
-            allowfullscreen
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock">
-        </iframe>
-
-        <!-- Transparent touch shield — auto-lifted after a quiet period in
-             direct-nosandbox. Blocks taps that would trigger ads. -->
-        <div id="touch-shield" hidden></div>
-
-        <!-- Fullscreen Pill (Top Right) -->
-        <button class="video-pill btn-fullscreen" id="fullscreen-btn" type="button" aria-label="Enter fullscreen">
-            <i class="fas fa-expand"></i> <span>Fullscreen</span>
-        </button>
-
-<div id="click-shield">
-    <div class="shield-brand">
-        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEguGNmp8b98m0InmYKPHeJxGIbSNRWDPE3TpwY70KkWeHe630R9-2hN9BrLVu51AT2kFhEhQFZ9WkYeKC52Rd9nB0g764qoPoQeNwoThBED4aR1RSySqSt3bdIFOdw-VdUZ50DL22iuiwF3c3siFqwQnkqfG7uuJTCPe3hsEkXxMAx2IvQIJv_Matmbt-Ma/s512/Yaki%20TV%20lime%20-%20ccff00.png"
-             alt="Yaki TV">
-        <span class="shield-brand-live">● Yaki TV</span>
-    </div>
-    <button id="audio-toggle-btn" type="button" title="Start background audio">
-        <span class="audio-icon">▶︎</span>
-        <span class="audio-label">Play with sound</span>
-    </button>
-</div>
-
-        <div id="loading-ui">
-            <div class="spinner"></div>
-            <span>Resolving resource…</span>
-        </div>
-        <div id="fallback" class="fallback-ui">
-            <i class="fas fa-exclamation-triangle fa-2x"></i>
-            <p>Resource temporarily unavailable.</p>
-        </div>
-        
-        <!-- ── Unlock Shield Modal (Moved here for fullscreen support) ── -->
-        <div class="modal-overlay" id="unlock-modal">
-            <div class="modal-box">
-                <h3>Ads blocked</h3>
-                <p>If you unlock, ads can open when you tap the video.</p>
-                <div class="modal-actions">
-                    <button id="unlock-confirm">Unlock anyway</button>
-                    <button class="primary" id="unlock-cancel">Keep locked</button>
-                </div>
-            </div>
-        </div>
-    </main>
-
-<!-- Apple design philosophy, remove the clutters
-    <div class="status-alert">
-        <i class="fas fa-info-circle"></i> Not working?
-    </div>
-    -->
-
-    <button class="btn-chat-full" id="chat-btn" type="button" aria-label="Open community chat">
-        <i class="fas fa-comments"></i> <span>Live Chat</span>
-    </button>
-
-    <!-- Inline chat section — page-flow, lazy-loaded on first click (site #2 pattern) -->
-    <div class="chat-section" id="chat-section">
-        <iframe id="chat-frame" title="Community chat" allow="autoplay; encrypted-media"></iframe>
-        <!-- Invisible scroll shield — absorbs touches so vertical gestures scroll the page,
-             not the chat. Leaves the bottom slice (input + a few messages) interactive. -->
-        <div class="chat-scroll-shield" aria-hidden="true"></div>
-        <div class="chat-loading" id="chat-loading" hidden>
-            <div class="chat-skeleton" aria-hidden="true">
-                <div class="sk-msg"><div class="sk-avatar"></div><div class="sk-bubble"></div></div>
-                <div class="sk-msg"><div class="sk-avatar"></div><div class="sk-bubble sk-short"></div></div>
-                <div class="sk-msg"><div class="sk-avatar"></div><div class="sk-bubble sk-medium"></div></div>
-                <div class="sk-msg"><div class="sk-avatar"></div><div class="sk-bubble"></div></div>
-            </div>
-            <div class="chat-loading-status">
-                <div class="spinner"></div>
-                <span id="chat-loading-text">Connecting to chat…</span>
-            </div>
-        </div>
-    </div>
-
-    <footer class="legal-footer">
-        <span class="legal-title">Legal Disclaimer & DMCA Policy</span>
-        <p><strong>Operational Framework:</strong> This service acts solely as a neutral presentation interface. We do not host, store, or transmit any digital media on our own infrastructure.</p>
-        <p><strong>Rights & Trademarks:</strong> All logos, brand names, and third-party trademarks remain the property of their respective owners. Users are responsible for compliance with regional regulations.</p>
-        <p><strong>Compliance Notice:</strong> Verified takedown requests are honored promptly: email contact@yakitv.com</p>
-    </footer>
-</div>
-
-
-<audio id="bg-beat" playsinline style="display:none;"></audio>
-
-<!-- Chat FAB removed — chat is now a full-width button below the toolbar -->
-
-
-
-<!-- ── Share Modal Markup ───────────────────────────────────────────────── -->
-<div class="modal-overlay" id="share-modal">
-    <div class="modal-box">
-        <h3>Share with family & friends</h3>
-        <p>You can copy this link and send to your friends.</p>
-        <input type="text" id="share-link-input" readonly />
-        <div class="modal-actions">
-            <button id="close-share-btn">Close</button>
-            <button class="primary" id="copy-share-btn">Copy Link</button>
-        </div>
-    </div>
-</div>
-
-
-
-<!-- App footer 
-    <div id="ono-promo-footer" style="
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #121214;
-    color: #ffffff;
-    z-index: 9998;
-    font-family: 'Inter', -apple-system, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 16px;
-    box-sizing: border-box;
-    border-top: 1px solid #27272a;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
-">
-    <a id="ono-promo-link" href="https://yakitv.com" target="_blank" rel="noopener" style="
-        text-decoration: none;
-        color: inherit;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        width: 100%;
-        max-width: 480px;
-        margin: 0 auto;
-    ">
-        <div style="display: flex; flex-direction: column; gap: 4px;">
-            <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">
-                Yono TV APK v3.3
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.6rem; color: #a1a1aa;">
-                <span style="background: rgba(34, 197, 94, 0.15); color: #4ade80; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">No Ads</span>
-                <span style="background: rgba(0, 240, 255, 0.15); color: #00f0ff; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">4K</span>
-            </div>
-        </div>
-        
-        <div style="
-            background: #00f0ff;
-            color: #0d0d11;
-            font-weight: 800;
-            font-size: 0.85rem;
-            padding: 10px 20px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        ">
-            DOWNLOAD <span style="font-size: 0.9rem;">➔</span>
-        </div>
-    </a>
-</div>--> 
-    
-<!-- ── old Sticky Footer Promotion Bar ────────────────────────────────────── -->
-<!--<div id="ono-promo-footer" style="
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #121214;
-    color: #ffffff;
-    z-index: 9998;
-    font-family: 'Inter', -apple-system, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 48px 12px 16px; /* Right padding protects the close button area */
-    box-sizing: border-box;
-    border-top: 1px solid #27272a;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
-">
-    <a id="ono-promo-link" href="https://onotv.me" target="_blank" rel="noopener" style="
-        text-decoration: none;
-        color: inherit;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        width: 100%;
-        max-width: 480px;
-        margin: 0 auto;
-    ">
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #a1a1aa;">
-                <span style="color: #ef4444; font-size: 0.9rem;">✕</span>
-                <span style="font-weight: 500;">Yono TV</span>
-                <span style="background: rgba(239, 68, 68, 0.15); color: #f87171; font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Has Ads</span>
-            </div>
-            
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-                <span style="color: #22c55e; font-size: 1rem;">✓</span>
-                <span style="font-weight: 700; color: #ffffff;">Yono TV Apk App </span>
-                <span style="background: #22c55e; color: #000000; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px;">NO ADS • 4K</span>
-            </div>
-        </div>
-        
-        <div style="
-            background: #00f0ff;
-            color: #0d0d11;
-            font-weight: 800;
-            font-size: 0.85rem;
-            padding: 8px 16px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            transition: transform 0.2s;
-        ">
-            GO <span style="font-size: 0.9rem;">➔</span>
-        </div>
-    </a>
-    
-    <button id="close-promo-btn" onclick="document.getElementById('ono-promo-footer').style.display='none';" style="
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        right: 12px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #9ca3af;
-        font-size: 14px;
-        cursor: pointer;
-        padding: 6px 10px;
-        border-radius: 6px;
-        line-height: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-    ">✕</button>
-</div>        
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SR Zone — Live Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="dns-prefetch" href="https://www.youtube.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,call_end,chat,check_circle,content_copy,delete,event_busy,event_upcoming,forward_10,fullscreen,fullscreen_exit,hd,history,login,mic,mic_off,pan_tool,pause,play_arrow,refresh,replay_10,rocket_launch,schedule,send,support_agent,videocam,videocam_off,volume_up,workspace_premium&display=block" rel="stylesheet" />
+
+<!--
+  V5 Changes:
+  
+  Strict Design Instruction: While writing code or doing changes, always keep the resources usage minimal as this code is meant to run on the low end mobile devices that Nepali Parents and students typically can afford. 
+  
+   Multiple Class Slots handled now. - personal paced classes by default, along with delete license when needed. 
+  Chat will be destroyed on fullscreen or 30s of idleness to save resources 
+  material icons only needed will be fetched, saving 300kb+ of useless network fetch
+  Skeleton Chat Loading for better UX
+  Chat modal 2 options is a ux friction, so reduced it to single step now. 
+  YouTube chat in mobile devices does not let users send the message for 10 seconds or so ( or without hiding and showing the live chat iframe ) to send message. Cause is UI Lag, Bug fixed ! 
+  Nepali language guide for desktop site mode. 
+
+  Made sound play button persistent so in ios safari, blocked autoplay also gets to play. 
+  Viewport larger does not work at all (tested), only desktop mode does, so used that instead for higher quality.
+  ### DONT DELETE 1440p canvas in terms of resource cleanup, its critical to ensure pristine text quality. 
+  Desktop mode ma sabai ui elements including yt chat is scaled to compensate for UX.
+  When user switches app and returns, the video is paused and never resumed - FIXED ! 
+  YouTube video quality low on mobile devices - Fixed. Time is fetched via Server now on ! 
+  
+  THIS DOES NOT WORK = Renders #yt-player at (1440p from old 1920×1080) scaled via GPU transform so YouTube unlocks 1080p even in portrait mode. 
+Code is only retained to see if anything of value comes up in future regarding stall detection. 
+  
+  onlineclass.ktlin license system, Custom Cryptographic Encryption, Custom Base64 Encoding decoding, Custom JSON parser, so major API hooks no longer work. whatsapp, ui redesigned, fullscreen, less clutter, preconnect, fast performance, robust security, chat doesnot show up in landscape mode to avoid showing broken chat ui - new font
+  YouTube API loads unconditionally in <head>.
+  By the time any user passes the gate AND waits for a timer,
+  YT is already fully ready in memory. Zero race condition possible.
+  DO NOT lazy-load this script. The reliability is worth the ~11KB cost.
 -->
-    
-<!-- Ad-notice poster overlay (direct-nosandbox only) -->
-<div id="ad-notice-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="anTitle" aria-describedby="anSub">
-  <div class="an-card">
 
-    <!-- VISUAL 1: ad tab escaping + red X -->
-    <svg class="an-art" viewBox="0 0 300 145" role="img"
-         aria-label="A game window opening a new ad tab">
-      <!-- Main Window (Safe Video) -->
-      <rect x="8" y="52" width="176" height="84" rx="14"
-            fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5"/>
-      <circle cx="26" cy="68" r="3.5" fill="#cbd5e1"/>
-      <circle cx="40" cy="68" r="3.5" fill="#cbd5e1"/>
-      <circle cx="54" cy="68" r="3.5" fill="#cbd5e1"/>
-      <circle cx="96" cy="96" r="24" fill="#007aff"/>
-      <path d="M89 85 L111 96 L89 107 Z" fill="#ffffff"/>
-      
-      <!-- New Tab Window (Now clearly labeled as AD) -->
-      <rect x="176" y="2" width="108" height="58" rx="12"
-            fill="#fff3d6" stroke="#ffb020" stroke-width="2.5"/>
-      <rect x="190" y="14" width="80" height="8" rx="4" fill="#ffb020"/>
-      <text x="230" y="46" text-anchor="middle" font-size="24" font-weight="900"
-            fill="#a85f00" font-family="system-ui, sans-serif">AD</text>
-      
-      <!-- Arrow -->
-      <path d="M132 52 C 140 30, 155 22, 174 22"
-            fill="none" stroke="#94a3b8" stroke-width="2.5"
-            stroke-dasharray="5 6" stroke-linecap="round"/>
-      <path d="M180 22 L168 16 L168 28 Z" fill="#94a3b8"/>
-    </svg>
+<script src="https://www.youtube.com/iframe_api"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <h2 class="an-title" id="anTitle">New tabs may open.</h2>
-    <p class="an-sub" id="anSub">
-      Those tabs are ads. They are <b>not from us</b>.<br>Just press back to close them.
-    </p>
+:root {
+  --bg:     #0f1011; /* Deeper, more premium dark */
+  --bg2:    #1a1b1e;
+  --bg3:    #2b2d31;
+  --border: #313338;
+  --text:   #f2f3f5;
+  --text2:  #b5bac1;
+  --accent: #0866ff; /* Your vivid blue */
+  --accent-hover: #0056d6;
+  --red:    #ef4444;
+  --amber:  #f59e0b;
+  --radius: 12px;
+}
 
-    <!-- VISUAL 2: press Back -->
-    <div class="back-box">
-      <svg viewBox="0 0 310 130" role="img"
-           aria-label="Press the Back button on your phone">
-        <rect x="6" y="-30" width="152" height="150" rx="22" fill="#1b2a20"/>
-        <rect x="16" y="-18" width="132" height="94" rx="6" fill="#fff3d6"/>
-        <rect x="28" y="6" width="108" height="12" rx="4" fill="#ffb020"/>
-        <text x="82" y="58" text-anchor="middle" font-size="30" font-weight="800"
-              fill="#a85f00" font-family="system-ui, sans-serif">AD</text>
-        <rect x="16" y="84" width="132" height="26" rx="6" fill="#0d1610"/>
-        <circle class="bb-pulse" cx="42" cy="97" r="13" fill="none"
-                stroke="#3cc850" stroke-width="3"/>
-        <path d="M47 90 L36 97 L47 104 Z" fill="#fff"/>
-        <circle cx="82" cy="97" r="4.5" fill="#fff" opacity=".6"/>
-        <rect x="116" y="91" width="11" height="11" rx="2"
-              fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
-<rect x="172" y="45" width="132" height="72" rx="18" fill="#1a1a1a"/>
-<polyline points="234,68 225,76 234,84" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M226 76 H243 A9 9 0 0 1 243 94 H228" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-      </svg>
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
 
-      <div>
-        <strong>Press Back</strong>
-        <small>Then play again.</small>
+#gate {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+.gate-card {
+  background: rgba(26, 27, 30, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 3rem 2rem;
+  width: 360px; max-width: 92vw;
+  display: flex; flex-direction: column; gap: 1.5rem; text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+.gate-logo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+.gate-sub { font-size: 14px; color: var(--text2); font-weight: 500; }
+.gate-input {
+  width: 100%; background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 999px; color: var(--text); font-family: inherit;
+  font-size: 16px; padding: 14px 20px; outline: none;
+  text-align: center; letter-spacing: 2px; font-weight: 600;
+  transition: all 0.2s;
+}
+.gate-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(8, 102, 255, 0.15); }
+#teacher-question:focus { border-color: var(--accent) !important; }
+.gate-input::placeholder { letter-spacing: 0; color: var(--text2); font-size: 14px; font-weight: 400; }
+.gate-btn {
+  width: 100%; background: var(--accent); color: #fff; border: none;
+  border-radius: 999px; padding: 16px; font-family: inherit;
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.gate-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.gate-btn:active { transform: translateY(1px); }
+.gate-error { font-size: 13px; color: var(--red); display: none; }
+.gate-note { font-size: 11px; color: var(--text2); }
+
+#status-screen {
+  position: fixed; inset: 0; background: var(--bg);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px; z-index: 500;
+}
+.status-emoji { font-size: 52px; }
+.status-title { font-size: 24px; font-weight: 500; }
+.status-sub { font-size: 15px; color: var(--text2); text-align: center; max-width: 320px; line-height: 1.6; }
+.countdown-pill {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 99px;
+  padding: 10px 24px; display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text2);
+}
+#countdown-val {
+  font-size: 20px; font-weight: 600; color: var(--accent);
+  font-variant-numeric: tabular-nums; letter-spacing: 1px;
+}
+
+/*
+  Sync/Rejoin button — shown ~15s before countdown hits zero.
+  On slow 2G, the page reload may still be in progress.
+  Giving students a tap target feels like Google Meet's "Rejoin" button.
+*/
+
+#sync-btn {
+  display: none;
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 999px; padding: 14px 36px;
+  font-family: inherit; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  box-shadow: 0 4px 15px rgba(8, 102, 255, 0.4);
+}
+#sync-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+
+/* Floating 3-button onscreen bar (Refresh - Chat - Fullscreen) */
+#floating-actions {
+  position: absolute; bottom: 16px; left: 12px; right: 12px; z-index: 12;
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  pointer-events: none;
+}
+.float-pill {
+  pointer-events: auto; border: none; color: #fff;
+  padding: 8px 14px; border-radius: 99px;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5); white-space: nowrap;
+}
+.float-pill .material-symbols-outlined { font-size: 18px; }
+
+/* Show floating 3-button bar on mobile (normal + Desktop Mode) */
+@media (max-width: 768px) {
+  #floating-actions { display: flex !important; }
+}
+
+@media (pointer: coarse) and (min-width: 769px) {
+  #floating-actions { display: flex !important; }
+}
+
+/* Hide floating bar when actually in fullscreen */
+#video-col:fullscreen #floating-actions,
+#video-col:-webkit-full-screen #floating-actions {
+  display: none !important;
+}
+
+
+
+/* Student count shown on waiting screen */
+#student-count-status { font-size: 13px; color: var(--text2); display: none; }
+
+#reset-key-btn {
+  position: absolute; top: 18px; right: 18px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text2); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+}
+#reset-key-btn:hover { color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+#reset-key-btn .material-symbols-outlined { font-size: 20px; }
+
+#topbar {
+  height: 52px; flex-shrink: 0; background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 16px; gap: 12px; z-index: 10;
+}
+.tb-title { font-size: 15px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-sep { flex: 1; }
+.tb-chip {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; padding: 4px 10px; border-radius: 99px; font-weight: 500;
+}
+.chip-live { background: rgba(234,67,53,0.15); border: 1px solid rgba(234,67,53,0.35); color: #f28b82; }
+.live-dot { width: 7px; height: 7px; background: var(--red); border-radius: 50%; animation: blink 1.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+
+#main { flex: 1; display: flex; height: calc(100dvh - 52px); overflow: hidden; }
+#video-col { flex: 1; display: flex; flex-direction: column; position: relative; background: #000; }
+#video-wrap { flex: 1; height: 100%; position: relative; overflow: hidden; }
+#yt-player {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2560px;
+  height: 1440px;
+  transform-origin: center center;
+  pointer-events: none;
+}
+#tap-zone { position: absolute; inset: 0; z-index: 5; display: none; }
+#click-shield { position: absolute; inset: 0; z-index: 4; cursor: default; }
+
+#teacher-tile {
+  position: absolute; top: 12px; right: 12px; width: 130px; height: 78px;
+  background: #1a1a2e; border: 2px solid var(--border); border-radius: var(--radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; z-index: 6;
+}
+.tile-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: #1a73e8;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+}
+.tile-name { font-size: 10px; color: var(--text2); background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 99px; }
+
+#hand-notif {
+  position: absolute; bottom: 96px; left: 16px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px;
+  font-size: 13px; color: var(--text2); z-index: 6; display: none;
+}
+
+/* Refresh tip: anchored directly above #refresh-btn */
+#refresh-tip {
+  position: absolute; bottom: calc(100% + .85em); left: 0;
+  pointer-events: auto; display: none;
+  background: var(--bg2); color: var(--text);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 1em;
+  padding: .75em .95em; font-size: 13px; font-weight: 500; line-height: 1.4;
+  width: max-content; max-width: min(82vw, 22em);
+  box-shadow: 0 8px 24px rgba(0,0,0,.55);
+}
+#refresh-tip.show { display: flex; align-items: center; gap: .65em; }
+#refresh-tip::after {
+  content: ""; position: absolute; top: 100%; left: 2.2em;
+  border: .55em solid transparent; border-top-color: var(--bg2);
+}
+#refresh-tip-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; width: 1.65em; height: 1.65em;
+  background: rgba(255,255,255,.12); color: var(--text2);
+  border: none; border-radius: 50%;
+  font: inherit; font-size: .9em; line-height: 1; cursor: pointer;
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
+  #refresh-tip { display: none !important; }
+}
+
+#play-prompt {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; z-index: 10; cursor: pointer;
+}
+#play-prompt-inner {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 28px 36px; text-align: center;
+  display: flex; flex-direction: column; gap: 12px; align-items: center;
+}
+.play-icon {
+  width: 64px; height: 64px; background: #1a73e8;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.play-icon .material-symbols-outlined { font-size: 32px; }
+
+#bottom-bar {
+  height: 80px; 
+  flex-shrink: 0; 
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: none;
+  align-items: center; 
+  justify-content: center;
+  gap: 12px; 
+  padding: 0 24px; 
+  z-index: 20; 
+}
+  
+.ctrl-circle {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: none; background: #3c4043; color: white;
+}
+.cc-off { background: #ea4335 !important; }
+.cc-hand-on { background: var(--amber) !important; color: #000 !important; }
+.cc-chat-on { background: var(--accent) !important; color: #000 !important; }
+.cc-leave { background: #ea4335; width: 64px; border-radius: 32px; }
+.material-symbols-outlined { font-size: 22px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+#chat-panel {
+  width: 320px; flex-shrink: 0; background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: none; flex-direction: column; overflow: hidden;
+}
+#chat-panel.open { display: flex; }
+.chat-head {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.chat-head-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.chat-head-actions { display: flex; align-items: center; gap: 16px; }
+.talk-teacher-btn {
+  background: rgba(37, 211, 102, 0.14); color: #4ade80;
+  border: 1px solid rgba(37, 211, 102, 0.4); border-radius: 999px;
+  padding: 8px 14px; font-family: inherit; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
+}
+.talk-teacher-btn .material-symbols-outlined { font-size: 15px; }
+.chat-close { background: none; border: none; color: var(--text2); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+
+/* Chat Skeleton Loader */
+.chat-loader {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 16px 14px; overflow: hidden; background: var(--bg2);
+}
+.sk-list { display: flex; flex-direction: column; gap: 16px; }
+.sk-row { display: flex; align-items: flex-start; gap: 10px; }
+.sk-avatar {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--bg3); position: relative; overflow: hidden;
+}
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 2px; }
+.sk-line {
+  height: 10px; border-radius: 6px; background: var(--bg3);
+  position: relative; overflow: hidden;
+}
+.sk-footer {
+  padding-top: 12px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sk-input {
+  height: 36px; border-radius: 999px; background: var(--bg3);
+  position: relative; overflow: hidden;
+}
+.sk-status { font-size: 12px; color: var(--text2); text-align: center; }
+
+.sk-avatar::after, .sk-line::after, .sk-input::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent);
+  transform: translateX(-100%);
+  animation: skShimmer 1.3s infinite;
+}
+@keyframes skShimmer { 100% { transform: translateX(100%); } }
+
+@media (pointer: coarse) and (min-width: 769px) {
+  .chat-loader { padding: 28px 24px; }
+  .sk-list { gap: 28px; }
+  .sk-row { gap: 18px; }
+  .sk-avatar { width: 56px; height: 56px; }
+  .sk-lines { gap: 14px; }
+  .sk-line { height: 20px; border-radius: 10px; }
+  .sk-input { height: 68px; }
+  .sk-status { font-size: 22px; }
+}
+
+#yt-chat-frame { flex: 1; border: none; background: transparent; min-height: 0; display: none; }
+
+#toast {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 9px 16px;
+  font-size: 13px; color: var(--text2);
+  opacity: 0; transition: opacity 0.25s;
+  z-index: 9999; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10000; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+#ask-teacher-modal {
+  align-items: flex-start;
+  padding-top: 15vh;
+}
+.modal-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 16px; width: 340px; max-width: 90vw;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  transform: translateY(20px); transition: transform 0.2s;
+}
+.modal-overlay.active .modal-box { transform: translateY(0); }
+
+/* Standard mobile (Desktop Mode OFF) */
+@media (max-width: 640px) {
+  #chat-panel {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 90%; z-index: 100;
+    border: none; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 25px rgba(0,0,0,0.8);
+  }
+  #teacher-tile { width: 90px; height: 56px; top: 8px; right: 8px; }
+  .ctrl-circle { width: 42px; height: 42px; }
+  #bottom-bar { gap: 8px; padding: 0 12px; z-index: 110; }
+}
+
+/* Simulated Desktop Mode on touch phones/tablets (~980px zoomed-out layout) */
+@media (pointer: coarse) and (min-width: 769px) {
+  #bottom-bar { height: 112px; gap: 18px; padding: 0 24px; z-index: 110; }
+  .ctrl-circle { width: 72px; height: 72px; }
+  .cc-leave { width: 96px; border-radius: 48px; }
+  .ctrl-circle .material-symbols-outlined { font-size: 32px; }
+
+  /* Enlarged Ask Teacher modal for desktop-mode phones/tablets */
+  #ask-teacher-modal { padding-top: 15vh !important; }
+  .modal-box {
+    width: 880px;
+    max-width: 92vw;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 52px 44px;
+    border-radius: 34px;
+  }
+  #ask-teacher-modal .modal-box h3 { font-size: 46px !important; margin-bottom: 18px !important; }
+  #ask-teacher-modal .modal-box p { font-size: 30px !important; margin-bottom: 28px !important; line-height: 1.5 !important; }
+  #teacher-question {
+    font-size: 34px !important;
+    height: 240px !important;
+    padding: 26px !important;
+    border-width: 3px !important;
+    border-radius: 20px !important;
+  }
+  #ask-teacher-modal .modal-box > div:last-child { gap: 20px !important; margin-top: 32px !important; }
+  #btn-teacher-cancel,
+  #btn-teacher-send { padding: 30px !important; font-size: 34px !important; }
+  #btn-teacher-send .material-symbols-outlined { font-size: 38px !important; }
+  #toast, #hand-notif { bottom: 130px; }
+}
+
+/* Portrait phone in simulated Desktop Mode */
+@media (pointer: coarse) and (min-width: 769px) and (orientation: portrait) {
+  #chat-panel {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 85%; z-index: 100;
+    border: none; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 25px rgba(0,0,0,0.8);
+  }
+  .chat-head { padding: 18px 22px; }
+  .chat-head-title { font-size: 18px; }
+  .chat-close { font-size: 26px; padding: 4px 10px; }
+}
+
+/* Landscape mobile (covers both normal mobile & simulated Desktop Mode) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
+  #topbar, #teacher-tile { display: none !important; }
+  #main { height: 100dvh !important; }
+
+  #chat-panel { 
+    position: fixed !important;
+    top: 0 !important; 
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 0; 
+    z-index: 200; 
+    padding-bottom: env(safe-area-inset-bottom, 15px) !important;
+  }
+
+  .chat-head {
+    padding: 6px 14px !important;
+    height: 40px !important;
+    flex-shrink: 0 !important;
+    background: var(--bg);
+  }
+  
+  .chat-head-title { font-size: 14px !important; }
+  .talk-teacher-btn { font-size: 12px !important; padding: 4px 10px !important; gap: 4px !important; }
+  .talk-teacher-btn .material-symbols-outlined { font-size: 15px !important; }
+  .chat-close { font-size: 18px !important; }
+
+  #yt-chat-frame {
+    height: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  #bottom-bar {
+    position: fixed; 
+    bottom: 12px; 
+    left: 50%;
+    transform: translateX(-50%);
+    height: 64px; 
+    width: auto;
+    background: rgba(32, 33, 36, 0.95); 
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    padding: 0 16px;
+    z-index: 210; 
+    display: none; 
+    align-items: center;
+  }
+
+  .ctrl-circle { 
+    width: 48px !important; 
+    height: 48px !important; 
+    background: rgba(255,255,255,0.1) !important; 
+  }
+  .ctrl-circle .material-symbols-outlined {
+    font-size: 24px !important;
+  }
+  
+  #hand-notif { 
+    bottom: 84px !important; 
+  }
+}
+  
+/* ═══ PATCH: Simulated Desktop Mode scaling ═══ */
+@media (pointer: coarse) and (min-width: 769px) {
+
+  /* Floating Refresh / Chat / Fullscreen pills */
+  #floating-actions {
+    bottom: 40px !important;
+    left: 40px !important;
+    right: 40px !important;
+  }
+  .float-pill {
+    padding: 26px 38px !important;
+    font-size: 32px !important;
+    gap: 14px !important;
+  }
+  #refresh-tip { font-size: 30px; }
+  .float-pill .material-symbols-outlined { font-size: 42px !important; }
+
+  /* Waiting / Live / Ended status screen (1.5x) */
+  #status-screen { gap: 48px; padding: 0 48px; }
+  #reset-key-btn { top: 36px; right: 36px; width: 84px; height: 84px; }
+  #reset-key-btn .material-symbols-outlined { font-size: 42px; }
+  #s-emoji .material-symbols-outlined { font-size: 180px !important; }
+  .status-title { font-size: 80px; font-weight: 600; text-align: center; }
+  .status-sub { font-size: 42px; max-width: 860px; line-height: 1.5; }
+  .countdown-pill { padding: 32px 64px; gap: 24px; font-size: 38px; }
+  #countdown-val { font-size: 74px; letter-spacing: 2px; }
+  #student-count-status { font-size: 38px; }
+  #sync-btn {
+    padding: 42px 96px; font-size: 48px; margin-top: 24px; gap: 20px !important;
+  }
+  #sync-btn .material-symbols-outlined { font-size: 58px !important; }
+
+  /* License gate (1.5x) */
+  .gate-card { width: 880px; max-width: 92vw; padding: 84px 60px; gap: 48px; border-radius: 48px; }
+  .gate-logo { font-size: 92px; }
+  .gate-sub { font-size: 38px; }
+  .gate-input { font-size: 44px; padding: 36px 44px; border-width: 4px; }
+  .gate-input::placeholder { font-size: 38px; }
+  .gate-btn { font-size: 44px; padding: 40px; }
+  .gate-error { font-size: 34px; }
+  .gate-note { font-size: 28px; }
+
+  /* Tap-to-join overlay */
+  #play-prompt-inner { padding: 48px 64px; gap: 24px; border-radius: 28px; }
+  #play-prompt-inner p { font-size: 28px !important; }
+  .play-icon { width: 110px; height: 110px; }
+  .play-icon .material-symbols-outlined { font-size: 56px; }
+}
+
+/* Landscape phones: scale back down so nothing overflows ~440px height */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
+  #floating-actions {
+    bottom: 20px !important;
+    left: 20px !important;
+    right: 20px !important;
+  }
+  .float-pill {
+    padding: 14px 24px !important;
+    font-size: 20px !important;
+    gap: 8px !important;
+  }
+  .float-pill .material-symbols-outlined { font-size: 26px !important; }
+
+  #status-screen { gap: 10px; }
+  #reset-key-btn { top: 14px; right: 14px; width: 40px; height: 40px; }
+  #reset-key-btn .material-symbols-outlined { font-size: 20px; }
+  #s-emoji .material-symbols-outlined { font-size: 56px !important; }
+  .status-title { font-size: 30px; }
+  .status-sub { font-size: 17px; max-width: 600px; }
+  .countdown-pill { padding: 10px 28px; font-size: 16px; gap: 10px; }
+  #countdown-val { font-size: 28px; }
+  #student-count-status { font-size: 15px; }
+  #sync-btn { padding: 14px 40px; font-size: 20px; margin-top: 4px; }
+  #sync-btn .material-symbols-outlined { font-size: 24px !important; }
+
+  .gate-card { width: 520px; padding: 20px 28px; gap: 12px; border-radius: 24px; max-height: 94vh; overflow-y: auto; }
+  .gate-logo { font-size: 32px; }
+  .gate-sub { font-size: 15px; }
+  .gate-input { font-size: 18px; padding: 12px 18px; }
+  .gate-input::placeholder { font-size: 15px; }
+  .gate-btn { font-size: 18px; padding: 14px; }
+  .gate-error { font-size: 14px; }
+  .gate-note { font-size: 12px; }
+
+  #play-prompt-inner { padding: 20px 32px; gap: 10px; }
+  #play-prompt-inner p { font-size: 16px !important; }
+  .play-icon { width: 64px; height: 64px; }
+  .play-icon .material-symbols-outlined { font-size: 32px; }
+}
+/* ═══ PATCH: Zoomed YouTube chat iframe + Header Scaling (Desktop Mode) ═══ */
+@media (pointer: coarse) and (min-width: 769px) {
+  #chat-panel { --chat-zoom: 2.8; --chat-head: 144px; }
+
+  .chat-head {
+    height: var(--chat-head) !important;
+    padding: 0 38px !important;
+  }
+  .chat-head-title { font-size: 34px !important; letter-spacing: 1.5px !important; }
+  .chat-head-actions { gap: 42px !important; }
+  .talk-teacher-btn {
+    font-size: 32px !important;
+    padding: 16px 32px !important;
+    gap: 15px !important;
+    border-width: 3px !important;
+  }
+  .talk-teacher-btn .material-symbols-outlined { font-size: 45px !important; }
+  .chat-close { font-size: 48px !important; padding: 12px 24px !important; }
+
+  #yt-chat-frame {
+    position: absolute !important;
+    top: var(--chat-head) !important;
+    left: 0 !important;
+    flex: none !important;
+    width: calc(100% / var(--chat-zoom)) !important;
+    height: calc((100% - var(--chat-head)) / var(--chat-zoom)) !important;
+    transform: scale(var(--chat-zoom)) !important;
+    transform-origin: 0 0 !important;
+  }
+
+  /* Topbar (1.45x), Sound Pill, Teacher Tile, Toasts & Non-Overlapping Blur Tip */
+  #topbar { height: 120px !important; padding: 0 44px !important; gap: 18px !important; }
+  .tb-title { font-size: 36px !important; }
+  .tb-chip { font-size: 28px !important; padding: 14px 28px !important; gap: 14px !important; }
+  .live-dot { width: 16px !important; height: 16px !important; }
+  #main { height: calc(100dvh - 140px) !important; }
+
+  #sound-pill {
+    padding: 28px 52px !important;
+    font-size: 34px !important;
+    gap: 16px !important;
+    border-width: 3px !important;
+  }
+  #sound-pill .material-symbols-outlined { font-size: 42px !important; }
+
+  #teacher-tile { width: 264px !important; height: 158px !important; top: 24px !important; right: 24px !important; border-radius: 22px !important; gap: 10px !important; }
+  .tile-avatar { width: 70px !important; height: 70px !important; font-size: 29px !important; }
+  .tile-name { font-size: 24px !important; padding: 5px 17px !important; }
+
+  #toast, #hand-notif {
+    font-size: 26px !important;
+    padding: 18px 30px !important;
+    border-radius: 18px !important;
+  }
+
+
+}
+
+/* ═══ PATCH: Bigger bottom bar icons (Desktop Mode) ═══ */
+
+/* Portrait Desktop Mode */
+@media (pointer: coarse) and (min-width: 769px) and (orientation: portrait) {
+  #bottom-bar { height: 148px !important; gap: 22px !important; padding: 0 28px !important; }
+  .ctrl-circle { width: 100px !important; height: 100px !important; }
+  .cc-leave { width: 140px !important; border-radius: 70px !important; }
+  .ctrl-circle .material-symbols-outlined { font-size: 54px !important; }
+  #hand-notif, #toast { bottom: 176px !important; }
+}
+
+/* Landscape Desktop Mode (~980px wide) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) and (min-width: 950px) {
+  #chat-panel { --chat-head: 114px !important; }
+  .chat-head { padding: 0 32px !important; }
+  .chat-head-title { font-size: 33px !important; }
+  .chat-head-actions { gap: 32px !important; }
+  .talk-teacher-btn { font-size: 30px !important; padding: 15px 30px !important; gap: 12px !important; }
+  .talk-teacher-btn .material-symbols-outlined { font-size: 36px !important; }
+  .chat-close { font-size: 45px !important; padding: 9px 20px !important; }
+
+
+  #bottom-bar {
+    height: 128px !important;
+    gap: 24px !important;
+    padding: 0 36px !important;
+    border-radius: 64px !important;
+  }
+  .ctrl-circle { width: 104px !important; height: 104px !important; }
+  .cc-leave { width: 144px !important; border-radius: 72px !important; }
+  .ctrl-circle .material-symbols-outlined { font-size: 56px !important; }
+  #hand-notif, #toast { bottom: 164px !important; }
+}
+/* ═══ Desktop-mode gate: animated hand guide (6s loop) ═══ */
+.dm-anim-stage{position:relative;width:100%;height:178px;background:#0b0c0e;border:1px solid var(--border);border-radius:16px;overflow:hidden;text-align:left;user-select:none}
+.dm-browser-bar{height:38px;background:#1f2126;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px}
+.dm-url-pill{background:#121316;color:var(--text2);font-size:11px;padding:4px 12px;border-radius:99px;letter-spacing:.2px}
+.dm-dots-btn{position:relative;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;animation:dmDotsPulse 6s infinite}
+.dm-tap-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:dmTapRipple 6s infinite}
+.dm-menu-card{position:absolute;top:34px;right:10px;width:188px;height:124px;overflow:hidden;background:#25272d;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.75);transform-origin:top right;animation:dmMenuOpen 6s infinite}
+.dm-menu-list{animation:dmListScroll 6s infinite}
+.dm-menu-item{height:26px;font-size:11px;color:var(--text2);padding:0 10px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;opacity:.5}
+.dm-menu-item.target{opacity:1;color:#fff;font-weight:600;animation:dmRowHighlight 6s infinite}
+.dm-checkbox{width:16px;height:16px;border-radius:4px;border:2px solid #8e9297;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;animation:dmCheckFill 6s infinite}
+.dm-hand{position:absolute;right:11px;top:20px;font-size:26px;line-height:1;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));animation:dmHandMove 6s infinite}
+.dm-steps{display:flex;flex-direction:column;gap:8px;text-align:left;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--text)}
+.dm-step-row{display:flex;align-items:center;gap:10px}
+.dm-step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+@keyframes dmHandMove{
+ 0%{opacity:0;transform:translate(10px,60px) scale(1)}
+ 6%{opacity:1;transform:translate(0,12px) scale(1)}
+ 11%{transform:translate(0,0) scale(1)}
+ 14%{transform:translate(0,0) scale(.82)}
+ 17%{transform:translate(0,0) scale(1)}
+ 25%{transform:translate(-80px,90px) scale(1)}
+ 28%{transform:translate(-80px,90px) scale(.88)}
+ 42%{transform:translate(-80px,35px) scale(.88)}
+ 46%{transform:translate(-80px,35px) scale(1)}
+ 54%{transform:translate(-10px,115px) scale(1)}
+ 58%{transform:translate(-10px,115px) scale(.8)}
+ 62%{transform:translate(-10px,115px) scale(1)}
+ 88%{opacity:1;transform:translate(-10px,115px) scale(1)}
+ 94%,100%{opacity:0;transform:translate(-10px,115px) scale(1)}
+}
+@keyframes dmDotsPulse{0%,10%,20%,100%{background:transparent}13%,17%{background:rgba(8,102,255,.4)}}
+@keyframes dmTapRipple{0%,11%{opacity:0;transform:scale(.7)}14%{opacity:1;transform:scale(1.1)}22%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes dmMenuOpen{0%,16%{opacity:0;transform:scale(.85)}22%,88%{opacity:1;transform:scale(1)}95%,100%{opacity:0;transform:scale(.92)}}
+@keyframes dmListScroll{0%,28%{transform:translateY(0)}42%,94%{transform:translateY(-100px)}100%{transform:translateY(0)}}
+@keyframes dmRowHighlight{0%,57%{background:transparent}62%,88%{background:rgba(8,102,255,.25)}95%,100%{background:transparent}}
+@keyframes dmCheckFill{0%,58%{background:transparent;border-color:#8e9297;color:transparent}62%,88%{background:#22c55e;border-color:#22c55e;color:#fff}95%,100%{background:transparent;border-color:#8e9297;color:transparent}}
+
+/* ═══ Recorded Classes & Custom Playback Strip ═══ */
+#past-classes-btn {
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 12px 28px; font-family: inherit;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+#past-classes-btn:hover { border-color: var(--accent); color: #fff; }
+
+.past-item {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: var(--text); font-family: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.past-item:hover { border-color: var(--accent); background: rgba(8, 102, 255, 0.08); }
+.past-item-day { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+.past-item-title { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.past-item-meta { font-size: 12px; color: var(--text2); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+
+.chip-rec { background: rgba(8, 102, 255, 0.16); border: 1px solid rgba(8, 102, 255, 0.4); color: #60a5fa; flex-shrink: 0; }
+#rec-top-pills {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 12;
+  display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+  pointer-events: none;
+}
+#rec-top-pills button { pointer-events: auto; }
+.tb-exit-rec {
+  background: rgba(26, 27, 30, 0.92); color: var(--text); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px; padding: 8px 14px; font-family: inherit;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 5px; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+#rec-ask-btn {
+  background: rgba(20, 42, 30, 0.94);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+.tb-live-alert {
+  background: #ef4444; color: #fff; border: none;
+  border-radius: 999px; padding: 8px 16px; font-family: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.55);
+}
+
+body.rec-mode #live-controls,
+body.rec-mode #live-chip,
+body.rec-mode #teacher-tile,
+body.rec-mode #floating-actions { display: none !important; }
+
+body.rec-mode #rec-controls,
+body.rec-mode #rec-chip,
+body.rec-mode #rec-top-pills { display: flex !important; }
+
+body.rec-mode #bottom-bar {
+  height: auto !important;
+  padding: 10px 18px !important;
+  flex-direction: column;
+  gap: 6px !important;
+}
+#rec-controls {
+  width: 100%; max-width: 760px;
+  display: none; flex-direction: column; gap: 6px;
+}
+.rec-seek-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums;
+}
+#rec-seek {
+  flex: 1; accent-color: var(--accent); height: 28px; background: transparent; cursor: pointer;
+}
+.rec-btn-row {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+}
+.rec-speed-pill {
+  height: 44px; padding: 0 16px; border-radius: 999px;
+  background: rgba(8, 102, 255, 0.2); border: 1px solid rgba(8, 102, 255, 0.5);
+  color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; min-width: 64px;
+}
+
+/* Desktop Mode scaling for Past Classes & Recorded Controls */
+@media (pointer: coarse) and (min-width: 769px) {
+  #past-classes-btn { padding: 32px 72px; font-size: 40px; gap: 18px !important; }
+  #past-classes-btn .material-symbols-outlined { font-size: 46px !important; }
+  #past-classes-modal h3 { font-size: 44px !important; }
+  #past-classes-modal p { font-size: 28px !important; margin-bottom: 24px !important; }
+  .past-item { padding: 28px 32px; border-radius: 24px; border-width: 2px; }
+  .past-item-day { font-size: 24px; }
+  .past-item-title { font-size: 32px; margin-top: 6px; }
+  .past-item-meta { font-size: 26px; }
+  .past-item-meta .material-symbols-outlined { font-size: 36px !important; }
+
+  #rec-top-pills { top: 24px; left: 24px; right: 24px; gap: 16px; }
+  .tb-exit-rec { font-size: 28px; padding: 16px 30px; gap: 10px; }
+  .tb-exit-rec .material-symbols-outlined { font-size: 34px; }
+  .tb-live-alert { font-size: 28px; padding: 16px 30px; gap: 12px; }
+
+  body.rec-mode #bottom-bar { padding: 20px 36px !important; gap: 14px !important; }
+  #rec-controls { max-width: 100%; gap: 14px; }
+  .rec-seek-row { font-size: 28px; gap: 18px; }
+  #rec-seek { height: 48px; }
+  .rec-btn-row { gap: 26px; }
+  .rec-speed-pill { height: 92px; padding: 0 34px; font-size: 34px; min-width: 132px; border-width: 3px; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
+  #past-classes-btn { padding: 12px 32px; font-size: 18px; }
+  #past-classes-btn .material-symbols-outlined { font-size: 22px !important; }
+  #past-classes-modal h3 { font-size: 22px !important; }
+  #past-classes-modal p { font-size: 14px !important; margin-bottom: 10px !important; }
+  .past-item { padding: 12px 16px; border-radius: 14px; }
+  .past-item-day { font-size: 12px; }
+  .past-item-title { font-size: 15px; }
+  .past-item-meta { font-size: 13px; }
+
+  body.rec-mode #bottom-bar {
+    width: min(92vw, 720px) !important;
+    padding: 10px 20px !important;
+    border-radius: 24px !important;
+  }
+  .rec-seek-row { font-size: 14px; }
+  #rec-seek { height: 24px; }
+  .rec-speed-pill { height: 48px; padding: 0 18px; font-size: 16px; min-width: 72px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Full-Screen Desktop Mode Overlay (with low-quality escape hatch) -->
+<div id="desktop-mode-gate" style="
+  display: none; position: fixed; inset: 0; z-index: 10005;
+  background: rgba(15, 16, 17, 0.97); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 20px;
+">
+  <div style="
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 24px; padding: 24px 20px; width: 380px; max-width: 94vw;
+    max-height: 94dvh; overflow-y: auto;
+    text-align: center; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  ">
+    <h2 id="dmg-title" style="font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.35;">
+      Full HD मा हेर्न Desktop Site ON गर्नुहोस्
+    </h2>
+
+    <!-- Animated guide: hidden automatically for in-app browsers (see edit 5) -->
+    <div class="dm-anim-stage" id="dmg-anim-box">
+      <div class="dm-browser-bar">
+        <span class="dm-url-pill">🔒 live.thesrzone.com</span>
+        <div class="dm-dots-btn">⋮<span class="dm-tap-ring"></span></div>
+      </div>
+      <div class="dm-menu-card">
+        <div class="dm-menu-list">
+          <div class="dm-menu-item">New tab</div>
+          <div class="dm-menu-item">New incognito tab</div>
+          <div class="dm-menu-item">History</div>
+          <div class="dm-menu-item">Downloads</div>
+          <div class="dm-menu-item">Bookmarks</div>
+          <div class="dm-menu-item">Share...</div>
+          <div class="dm-menu-item">Find in page</div>
+          <div class="dm-menu-item target"><span>Desktop site</span><span class="dm-checkbox">✓</span></div>
+          <div class="dm-menu-item">Settings</div>
+        </div>
+      </div>
+      <div class="dm-hand" aria-hidden="true">👆</div>
+    </div>
+
+    <div id="dmg-desc" class="dm-steps">
+      <div class="dm-step-row"><span class="dm-step-num">1</span><span>माथि दायाँ कुनामा रहेको <strong>⋮ (3 Dots)</strong> थिच्नुहोस्</span></div>
+      <div class="dm-step-row"><span class="dm-step-num">2</span><span>मेनु <strong>तल स्क्रोल</strong> गर्नुहोस् (औंलाले माथि तान्नुहोस्)</span></div>
+      <div class="dm-step-row"><span class="dm-step-num">3</span><span><strong>Desktop site ☑</strong> मा टिक लगाउनुहोस्</span></div>
+    </div>
+
+    <button id="dmg-copy-btn" style="
+      display: none; width: 100%; background: var(--accent); color: #fff;
+      border: none; border-radius: 999px; padding: 14px;
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      align-items: center; justify-content: center; gap: 8px;
+    ">
+      <span class="material-symbols-outlined" style="font-size: 18px;">content_copy</span>
+      <span id="dmg-copy-label">Copy Class Link</span>
+    </button>
+
+    <button id="dmg-bypass-btn" style="
+      display: none; margin-top: 4px; background: none; border: none;
+      color: var(--text2); font-size: 14px; text-decoration: underline;
+      cursor: pointer; opacity: 0.75; line-height: 1.4;
+    ">
+      म Low Quality मै क्लास हेर्छु →
+    </button>
+  </div>
+</div>
+
+<!-- Subtle top reminder shown only if user bypasses the full-screen prompt -->
+<div id="desktop-mode-reminder" style="
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 10001;
+  background: #1e293b; border-bottom: 2px solid var(--accent);
+  padding: 10px 14px; align-items: center; justify-content: space-between; gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6); font-size: 12px; line-height: 1.4;
+">
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <span class="material-symbols-outlined" style="color: var(--accent); font-size: 20px; flex-shrink: 0;">hd</span>
+    <span id="dmr-text" style="color: var(--text2);">
+      <strong style="color: #fff;">भिडियो धमिलो देखियो?</strong> <strong style="color: #fff;">3 dots ⋮</strong> थिचेर <strong style="color: #fff;">Desktop site</strong> ON गर्नुहोस्।
+    </span>
+  </div>
+  <button id="dmr-close" style="
+    background: rgba(255,255,255,0.1); border: none; color: var(--text2);
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer; flex-shrink: 0; font-size: 13px;
+  ">✕</button>
+</div>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">SR <span>Zone</span></div>
+    <div class="gate-sub">Enter your personal license key</div>
+    <input id="code-input" class="gate-input" type="text"
+      maxlength="16" placeholder="License Key" autocomplete="off" spellcheck="false" />
+    <div id="gate-error" class="gate-error">Invalid license key. Please check and try again.</div>
+    <button class="gate-btn" id="btn-submit">Submit Key</button>
+    <div class="gate-note">License is linked to this device. Enter once, access forever.</div>
+  </div>
+</div>
+
+<div id="status-screen">
+  <button id="reset-key-btn" title="Delete license key" aria-label="Delete license key">
+    <span class="material-symbols-outlined">delete</span>
+  </button>
+  <div class="status-emoji" id="s-emoji" style="color: var(--accent);">
+    <span class="material-symbols-outlined" style="font-size: 64px;">schedule</span>
+  </div>
+  <div class="status-title" id="s-title">Loading...</div>
+  <div class="status-sub" id="s-sub"></div>
+  <div class="countdown-pill" id="s-countdown" style="display:none">
+    Class starts in &nbsp;<span id="countdown-val">00:00:00</span>
+  </div>
+  <button id="sync-btn" style="align-items:center; justify-content:center; gap:8px;">
+    <span class="material-symbols-outlined" style="font-size:20px;">login</span> Enter Classroom
+  </button>
+  <button id="past-classes-btn" style="display:none; align-items:center; justify-content:center; gap:8px;">
+    <span class="material-symbols-outlined" style="font-size:20px;">history</span> Past Classes
+  </button>
+  <div id="student-count-status"></div>
+</div>
+
+<div id="topbar" style="display:none">
+  <div class="tb-title" id="tb-title">SR Zone</div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip chip-live" id="live-chip">
+    <div class="live-dot"></div>
+    <span id="live-count"> --</span>
+  </div>
+  <div class="tb-chip chip-rec" id="rec-chip" style="display:none;">REC</div>
+</div>
+
+<div id="main" style="display:none">
+  <div id="video-col">
+    <div id="video-wrap">
+      <div id="yt-player"></div>
+      <div id="tap-zone"></div>
+      <div id="click-shield"></div>
+
+      <div id="play-prompt">
+        <div id="play-prompt-inner">
+          <div class="play-icon">
+            <span class="material-symbols-outlined">play_arrow</span>
+          </div>
+          <p style="font-size:15px; color:var(--text2)">Tap to join the live class</p>
+        </div>
+      </div>
+
+      <button id="sound-pill" style="
+        position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:12;
+        background:var(--accent); color:#fff; border:2px solid rgba(255,255,255,0.25);
+        padding:14px 28px; border-radius:999px;
+        font-family:'Inter', system-ui, sans-serif; font-size:16px; font-weight:600; line-height:1;
+        display:none; cursor:pointer;
+        box-shadow:0 10px 30px rgba(0, 0, 0, 0.75);
+        align-items:center; justify-content:center; gap:10px;
+        white-space:nowrap;
+      ">
+        <span class="material-symbols-outlined" style="font-size:24px; display:flex; align-items:center;">volume_up</span>
+        <span>Tap for sound</span>
+      </button>
+
+      <div id="floating-actions">
+        <div id="refresh-tip">
+          <span>Video Blur भएमा Refresh गर्नुहोस्</span>
+          <button id="refresh-tip-close" aria-label="Close">✕</button>
+        </div>
+        <button id="refresh-btn" class="float-pill" style="background: #007aff;">
+          <span class="material-symbols-outlined">refresh</span> Refresh
+        </button>
+
+        <button id="mobile-chat-btn" class="float-pill" style="background: #2b2d31; border: 1px solid rgba(255,255,255,0.22);">
+          <span class="material-symbols-outlined">chat</span> Chat
+        </button>
+
+        <button id="mobile-fs-btn" class="float-pill" style="background: #ef4444;">
+          <span class="material-symbols-outlined">fullscreen</span> Fullscreen
+        </button>
+      </div>
+      <div id="rec-top-pills">
+        <button id="exit-rec-btn" class="tb-exit-rec">
+          <span class="material-symbols-outlined">arrow_back</span> Exit
+        </button>
+        <button id="rec-ask-btn" class="talk-teacher-btn">
+          <span class="material-symbols-outlined">support_agent</span> Ask Teacher
+        </button>
+        <button id="live-now-btn" class="tb-live-alert" style="display:none;">
+          <span class="live-dot" style="background:#fff;"></span> Join Live Class
+        </button>
+      </div>
+
+      <div id="teacher-tile">
+        <div class="tile-avatar">SR</div>
+        <div class="tile-name">Teacher</div>
+      </div>
+
+      <div id="hand-notif"></div>
+
+
+    </div>
+
+    <div id="bottom-bar">
+      <div id="live-controls" style="display:flex; align-items:center; gap:inherit;">
+        <button class="ctrl-circle cc-off" id="mic-btn">
+          <span class="material-symbols-outlined">mic_off</span>
+        </button>
+        <button class="ctrl-circle cc-off" id="cam-btn">
+          <span class="material-symbols-outlined">videocam_off</span>
+        </button>
+        <button class="ctrl-circle" id="hand-btn">
+          <span class="material-symbols-outlined">pan_tool</span>
+        </button>
+        <button class="ctrl-circle" id="chat-btn">
+          <span class="material-symbols-outlined">chat</span>
+        </button>
+        <button class="ctrl-circle" id="fs-btn">
+          <span class="material-symbols-outlined">fullscreen</span>
+        </button>
+        <button class="ctrl-circle cc-leave" id="btn-leave">
+          <span class="material-symbols-outlined">call_end</span>
+        </button>
+      </div>
+
+      <div id="rec-controls">
+        <div class="rec-seek-row">
+          <span id="rec-cur-time">00:00</span>
+          <input type="range" id="rec-seek" min="0" max="100" value="0" step="1" aria-label="Seek video" />
+          <span id="rec-dur-time">00:00</span>
+        </div>
+        <div class="rec-btn-row">
+          <button class="ctrl-circle" id="rec-rew-btn" title="Back 10s">
+            <span class="material-symbols-outlined">replay_10</span>
+          </button>
+          <button class="ctrl-circle" id="rec-play-btn" style="background:var(--accent);" title="Play / Pause">
+            <span class="material-symbols-outlined">pause</span>
+          </button>
+          <button class="ctrl-circle" id="rec-fwd-btn" title="Forward 10s">
+            <span class="material-symbols-outlined">forward_10</span>
+          </button>
+          <button class="rec-speed-pill" id="rec-speed-btn" title="Playback Speed">1x</button>
+          <button class="ctrl-circle" id="rec-fs-btn" title="Fullscreen">
+            <span class="material-symbols-outlined">fullscreen</span>
+          </button>
+        </div>
       </div>
     </div>
+  </div>
 
-    <button class="an-btn" id="ad-start-btn" type="button">OK</button>
+  <div id="chat-panel">
+    <div class="chat-head">
+      <span class="chat-head-title">Chat</span>
+      <div class="chat-head-actions">
+        <button id="btn-talk-teacher" class="talk-teacher-btn">
+          <span class="material-symbols-outlined">support_agent</span> Ask Teacher
+        </button>
+        <button class="chat-close" id="btn-chat-close">✕</button>
+      </div>
+    </div>
+    <div id="chat-loader" class="chat-loader">
+      <div class="sk-list">
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:36%"></div><div class="sk-line" style="width:84%"></div></div></div>
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:44%"></div><div class="sk-line" style="width:68%"></div></div></div>
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:30%"></div><div class="sk-line" style="width:92%"></div><div class="sk-line" style="width:55%"></div></div></div>
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:48%"></div><div class="sk-line" style="width:76%"></div></div></div>
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:34%"></div><div class="sk-line" style="width:88%"></div></div></div>
+        <div class="sk-row"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line" style="width:42%"></div><div class="sk-line" style="width:62%"></div></div></div>
+      </div>
+      <div class="sk-footer">
+        <div class="sk-status">Loading live chat...</div>
+        <div class="sk-input"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Chat choice modal removed: chat buttons open live chat directly -->
+
+<div id="ask-teacher-modal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="font-size:18px; margin-bottom:8px;">Ask your Teacher</h3>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:16px;">Type your question below. It will open in WhatsApp so you can send it privately.</p>
+    
+    <textarea id="teacher-question" placeholder="Type your doubt here..." style="width:100%; height:120px; background:var(--bg); border:2px solid var(--border); border-radius:12px; color:var(--text); font-family:inherit; font-size:15px; padding:12px; resize:none; outline:none; transition:0.2s; box-sizing:border-box;"></textarea>
+    
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button id="btn-teacher-cancel" style="flex:1; padding:12px; border-radius:999px; border:1px solid var(--border); background:var(--bg3); color:white; font-weight:600; cursor:pointer;">Cancel</button>
+      <button id="btn-teacher-send" style="flex:2; padding:12px; border-radius:999px; border:none; background:#25D366; color:white; font-weight:700; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined" style="font-size:18px;">send</span> Send
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="past-classes-modal" class="modal-overlay">
+  <div class="modal-box" style="max-height:82vh; display:flex; flex-direction:column;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <h3 style="font-size:18px;">Past Classes</h3>
+      <button id="btn-past-close" class="chat-close" aria-label="Close">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:14px;">Select any completed class to watch its recording.</p>
+    <div id="past-classes-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:2px;"></div>
   </div>
 </div>
 
 <script>
-    const MANIFEST_URL  = "https://ytvs-db.pages.dev/manifest.json";
-    const params        = new URLSearchParams(window.location.search);
-    const refParam      = params.get('ref');
-    const contentFrame  = document.getElementById('content-frame');
-    const fallback      = document.getElementById('fallback');
-    const loadingUI     = document.getElementById('loading-ui');
+(function () {
+  'use strict';
 
-    function showFallback() {
-        loadingUI.classList.remove('show');
-        contentFrame.style.display = 'none';
-        fallback.style.display     = 'block';
-    }
+/* FIX 1 — native captures + lookup tables (must precede CONFIG) */
+const _N_toStr      = Function.prototype.toString;
+const _N_fromChar   = String.fromCharCode;
+const _N_substr     = String.prototype.substr;
+const _N_charCodeAt = String.prototype.charCodeAt;
+const _N_jsonParse  = JSON.parse;
+const _N_parseInt   = parseInt;
+const _N_perf       = performance;
+const _N_perfNow    = _N_perf.now;
+const _N_fetch      = fetch;
+const _N_getU32     = DataView.prototype.getUint32;
+const _N_arrIter    = Array.prototype[Symbol.iterator];
+const _N_objCreate  = Object.create;
 
-    function loadIntoFrame(url) {
-        loadingUI.classList.remove('show');
-        contentFrame.src = url;
-    }
+const B2C = (() => {
+  let s = '';
+  for (let i = 0; i < 256; i++) s += _N_fromChar(i); // Use the frozen native
+  return s;
+})();
 
-const S = [
-  "d2b4c0fb",
-  "bf9358d0",
-  "e188e4d8", 
-  "6aaedb0e", 
-  "a70c630e", 
-  "faa9eaf6", 
-  "84ed07e9", 
-  "b776d138"  
-];
+const HEX = {
+  '0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,
+  'a':10,'b':11,'c':12,'d':13,'e':14,'f':15,
+  'A':10,'B':11,'C':12,'D':13,'E':14,'F':15
+};
 
-async function getKey() {
-  return S[0] + S[1] + S[2] + S[3] + S[4] + S[5] + S[6] + S[7];
+function _nativesClean() {
+  if (Function.prototype.toString      !== _N_toStr)      return false;
+  if (String.fromCharCode              !== _N_fromChar)   return false;
+  if (String.prototype.substr          !== _N_substr)     return false;
+  if (String.prototype.charCodeAt      !== _N_charCodeAt) return false;
+  if (parseInt                         !== _N_parseInt)   return false;
+  if (DataView.prototype.getUint32     !== _N_getU32)     return false;
+  if (Array.prototype[Symbol.iterator] !== _N_arrIter)    return false;
+  if (Object.create                    !== _N_objCreate)  return false;
+  if (_N_toStr.call(_N_toStr).indexOf('[native code]') === -1) return false;
+  return true;
 }
-    
-  function hexToBytes(hex) {
-    const bytes = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < hex.length; i += 2) {
-        bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
-    }
-    return bytes;
+/* end FIX 1 */
+
+// ══════════════════════════════════════════════════════
+// zzzCONFIG — edit these values
+// ══════════════════════════════════════════════════════
+const CONFIG = {
+  ytChatStreamId:  "iTDZ5cqHYF4",
+  domain:          "live.thesrzone.com",
+  studentCountBase: 55, // tweak to match your real expected class size
+};
+// ══════════════════════════════════════════════════════
+
+// ── State (kept minimal — V0.5 lesson: fewer flags = fewer bugs) ──
+let player       = null;
+let statusTick   = null;
+/*
+  videoStarted: set to TRUE exactly once per page load, never reset during session.
+  If anything goes wrong, manualSync() calls location.reload() for guaranteed clean state.
+  This is the V0.5 pattern. V2 reset this flag in multiple places which caused reinit chaos.
+*/
+let videoStarted = false;
+let playerReady  = false;
+let chatLoaded   = false;
+let micOn = false, camOn = false, handUp = false, chatOpen = false;
+let controlsVisible = false, controlsTimeout = null;
+let studentCountInterval = null;
+
+const isMobile = () => ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+// ── Controls visibility ───────────────────────────────────────
+function showControls() {
+  if (!videoStarted) return;
+  if (isMobile() && chatOpen) return;
+  controlsVisible = true;
+  document.getElementById('bottom-bar').style.display = 'flex';
+  if (isRecordedMode && player && playerReady && typeof player.getPlayerState === 'function') {
+    if (player.getPlayerState() === 1) startRecTick();
+    else updateRecProgress();
   }
+  document.getElementById('tap-zone').style.display = 'none';
+  clearTimeout(controlsTimeout);
+  controlsTimeout = setTimeout(hideControls, 5000);
+}
 
-  async function decryptManifest(base64Payload, hexKey) {
-    const raw = Uint8Array.from(atob(base64Payload), c => c.charCodeAt(0));
-    const nonce = raw.slice(0, 12);
-    const ciphertext = raw.slice(12);
-    const cryptoKey = await crypto.subtle.importKey(
-        "raw", hexToBytes(hexKey), "AES-GCM", false, ["decrypt"]
-    );
-    const plainBuf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: nonce }, cryptoKey, ciphertext
-    );
-    return JSON.parse(new TextDecoder().decode(plainBuf));
-    }
+function hideControls() {
+  if (chatOpen && !isMobile()) return;
+  controlsVisible = false;
+  stopRecTick();
+  document.getElementById('bottom-bar').style.display = 'none';
   
-    // ── Ad-notice flow (direct-nosandbox only) ─────────────────────────
-    // Primes the user for the ad-popup experience that comes with
-    // un-sandboxed embeds and tracks "ads closed" across visibility
-    // changes + page reloads (phones often kill the page while an ad is
-    // open, so state lives in sessionStorage, namespaced per-URL).
- 
-     // ── Ad-notice flow (direct-nosandbox only) ─────────────────────────
-    const AD_NS_PREFIX = 'yakitv-ns-';
+  
+  // Bring back the tap-zone so mobile users can tap to show controls again
+  if (isMobile()) {
+    document.getElementById('tap-zone').style.display = 'block';
+  }
+}
 
-    let adStateKey       = null;   
-    let adPendingUrl     = null;
-    let adStarted        = false;
-    let adClickedInFrame = false;
-    let adCount          = 0;
+// BUGFIX: tapping the red floating fullscreen button used to fire showControls()
+// via the synthesized mousemove. That slid #bottom-bar in, which shifted the
+// floating button up by 80px — so the synthesized click landed on the Leave
+// button that was now under the finger, and leaveClass() was called instead.
+let suppressControlsUntil = 0;
 
-    function adHashUrl(s) {
-        let h = 0;
-        for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-        return Math.abs(h).toString(36);
-    }
-    function adNSget(k) { try { return sessionStorage.getItem(adStateKey + k); } catch(_) { return null; } }
-    function adNSset(k, v) { try { sessionStorage.setItem(adStateKey + k, v); } catch(_) {} }
-
-    // Tiny Audio Blip (Dopamine hit)
-    let audioCtx = null;
-    function playBlip() {
-        try {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = 'triangle';
-            o.frequency.setValueAtTime(660, audioCtx.currentTime);
-            o.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.1);
-            g.gain.setValueAtTime(0.06, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
-            o.connect(g).connect(audioCtx.destination);
-            o.start(); o.stop(audioCtx.currentTime + 0.2);
-        } catch (_) {}
-    }
-
-    function spawnParticles(count = 8, color = '#22c55e') {
-        const icon = document.getElementById('ad-strip-icon');
-        if (!icon) return;
-        for (let i = 0; i < count; i++) {
-            const p = document.createElement('span');
-            p.className = 'particle';
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-            const dist  = 150 + Math.random() * 120;
-            p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-            p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-            p.style.background = color;
-            icon.appendChild(p);
-            setTimeout(() => p.remove(), 7100);
-        }
-    }
-
-    function floatPlus() {
-        const icon = document.querySelector('.ad-strip-icon');
-        if (!icon) return;
-        const el = document.createElement('span');
-        el.className = 'float-plus';
-        el.textContent = `+1`;
-        icon.appendChild(el);
-        setTimeout(() => el.remove(), 1000);
-    }
-
-    function getRankText() {
-        if (adCount === 0) return 'Ads closed';
-        if (adCount === 1) return 'First Blood 🩸';
-        if (adCount === 2) return 'Ad Slayer ⚔️';
-        if (adCount === 3) return 'Dominating 🔥';
-        if (adCount === 4) return 'Unstoppable 💥';
-        return 'Legend 👑';
-    }
-
-    function adUpdateCount(animate = true) {
-        const el = document.getElementById('ad-strip-count');
-        if (!el) return;
-
-        el.textContent = adCount;
-        
-        if (animate) {
-            el.classList.remove('ad-score-anim');
-            void el.offsetWidth; 
-            el.classList.add('ad-score-anim');
-        }
-    }
-
-    function adShowWaiting() {
-        const strip = document.getElementById('ad-notice-strip');
-        if (!strip) return;
-        strip.classList.remove('is-cooldown', 'is-locked');
-        document.getElementById('ad-strip-text').innerHTML =
-            'If ad opens, press back!<span>Return to player to continue.</span>';
-    }
-
-    function adShowCooldown() {
-        const strip = document.getElementById('ad-notice-strip');
-        if (!strip) return;
-        strip.classList.remove('is-locked');
-        strip.classList.remove('is-cooldown');
-        void strip.offsetWidth; 
-        strip.classList.add('is-cooldown');
-        
-        const rankText = getRankText();
-        const spanClass = adCount >= 5 ? 'class="tier-godlike"' : '';
-        document.getElementById('ad-strip-text').innerHTML =
-            `Ad closed!<span ${spanClass}>${rankText}</span>`;
-    }
-
-    function adShowLocked() {
-        const strip = document.getElementById('ad-notice-strip');
-        if (!strip) return;
-        strip.classList.remove('is-cooldown');
-        strip.classList.add('is-locked');
-        document.getElementById('ad-strip-text').innerHTML =
-            '🔒 Player locked<span>Tap on screen to unlock.</span>';
-    }
-
-    function adReturnFromAd() {
-        adClickedInFrame = false;
-        adNSset('cif', '0');
-        adCount += 1;
-        adNSset('count', adCount.toString()); 
-        
-        adUpdateCount(true);
-        adShowCooldown(); // Triggers the 15s green breathing effect
-        floatPlus();
-        playBlip(); // Audio hit
-        
-        // Match particle color to score tier
-        const pColor = adCount >= 5 ? '#a855f7' : adCount >= 3 ? '#ef4444' : '#22c55e';
-        spawnParticles(adCount >= 5 ? 16 : 8, pColor);
-        
-        armLockOrLockNow();
-    }
-
-    // Bulletproof return detection
-    function handlePageReturn() {
-        if (!adStateKey || !adStarted) return;
-        const wasClicked = (adClickedInFrame || adNSget('cif') === '1');
-        if (wasClicked) {
-            adReturnFromAd();
-        }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        if (!adStateKey || !adStarted) return;
-        if (document.hidden) {
-            adClickedInFrame = (document.activeElement === contentFrame);
-            adNSset('cif', adClickedInFrame ? '1' : '0');
-        } else {
-            handlePageReturn();
-        }
-    });
-
-    window.addEventListener('focus', () => {
-        if (document.hidden) return;
-        handlePageReturn();
-    });
-
-    // iOS Safari / BFCache Restore Fallback
-    window.addEventListener('pageshow', (e) => {
-        if (e.persisted && !document.hidden) {
-            handlePageReturn();
-        }
-    });
-
-    function startAdNoticedFlow(url) {
-        adPendingUrl = url;
-        adStateKey   = AD_NS_PREFIX + adHashUrl(url);
-        adStarted        = adNSget('started') === '1';
-        adClickedInFrame = adNSget('cif') === '1';
-        adCount          = parseInt(adNSget('count')) || 0; 
-
-        const strip   = document.getElementById('ad-notice-strip');
-        const overlay = document.getElementById('ad-notice-overlay');
-
-        if (adStarted) {
-            if (strip) strip.hidden = false;
-            adUpdateCount(false); // Do not animate on resume
-            if (adClickedInFrame) {
-                adReturnFromAd();
-            } else {
-                adShowWaiting();
-            }
-            loadIntoFrame(url);
-        } else {
-            if (overlay) overlay.hidden = false;
-            document.body.style.overflow = 'hidden';
-        }
-
-        const startBtn = document.getElementById('ad-start-btn');
-        if (startBtn && !startBtn._adWired) {
-            startBtn._adWired = true;
-            startBtn.addEventListener('click', () => {
-                if (!audioCtx) { // Unlock audio on first click
-                    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(_) {}
-                }
-                adStarted = true;
-                adNSset('started', '1');
-                const ov = document.getElementById('ad-notice-overlay');
-                if (ov) ov.hidden = true;
-                document.body.style.overflow = '';
-                const st = document.getElementById('ad-notice-strip');
-                if (st) st.hidden = false;
-                adShowWaiting();
-                loadIntoFrame(adPendingUrl);
-                armLockOrLockNow();
-            });
-        }
-    }
-
-    const LOCK_QUIET_MS = 15000;
-    let lockTimer = null;
-    let shieldLocked = false;
-
-    function armLock() {
-        if (lockTimer) clearTimeout(lockTimer);
-        lockTimer = setTimeout(() => { lockTimer = null; lockShield(); }, LOCK_QUIET_MS);
-    }
-
-    function armLockOrLockNow() {
-        armLock();
-    }
-
-    function lockShield() {
-        const shield = document.getElementById('touch-shield');
-        if (!shield) return;
-        shieldLocked = true;
-        shield.hidden = false;
-        adShowLocked();
-    }
-
-    function unlockShield() {
-        const shield = document.getElementById('touch-shield');
-        if (!shield) return;
-        shieldLocked = false;
-        shield.hidden = true;
-        adShowWaiting();
-        armLock(); 
-    }
-
-    // ── Unlock Modal Logic ─────────────────────────────────────────────
-    const _unlockModal = document.getElementById('unlock-modal');
-    const _cancelBtn   = document.getElementById('unlock-cancel');
-    const _confirmBtn  = document.getElementById('unlock-confirm');
-
-    function showUnlockModal() {
-        if (_unlockModal) _unlockModal.classList.add('active');
-    }
-
-    if (_cancelBtn && !_cancelBtn._wired) {
-        _cancelBtn._wired = true;
-        _cancelBtn.addEventListener('click', () => {
-            _unlockModal?.classList.remove('active');
-        });
-    }
-    if (_confirmBtn && !_confirmBtn._wired) {
-        _confirmBtn._wired = true;
-        _confirmBtn.addEventListener('click', () => {
-            _unlockModal?.classList.remove('active');
-            unlockShield();
-        });
-    }
-    if (_unlockModal && !_unlockModal._wired) {
-        _unlockModal._wired = true;
-        _unlockModal.addEventListener('click', (e) => {
-            if (e.target === _unlockModal) _unlockModal.classList.remove('active');
-        });
-    }
-
-    // Shield click — opens modal if locked.
-    const _shieldEl = document.getElementById('touch-shield');
-    if (_shieldEl && !_shieldEl._wired) {
-        _shieldEl._wired = true;
-        _shieldEl.addEventListener('click', () => {
-            if (shieldLocked) showUnlockModal();
-        });
-    }
-
-    // (Fullscreen shield-hiding logic removed so the shield stays on in fullscreen)
-
-    // Shared apply-mode helper — used by both the direct-URL path and the
-    // manifest path so their behaviour can never drift apart.
-    const DIRECT_MODES = ['direct-sandbox', 'direct-autoplay', 'direct-nosandbox'];
-
-    function applyDirectMode(mode, url) {
-        if (mode === 'direct-sandbox') {
-            contentFrame.setAttribute(
-                'sandbox',
-                'allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock'
-            );
-            document.body.classList.remove('unlocked-mode');
-            document.body.classList.remove('no-shield');
-            loadIntoFrame(url);
-            return;
-        }
-
-        if (mode === 'direct-autoplay') {
-            contentFrame.removeAttribute('sandbox');
-            document.body.classList.add('unlocked-mode');
-            document.body.classList.remove('no-shield');
-            loadIntoFrame(url);
-            return;
-        }
-
-        // direct-nosandbox
-        contentFrame.removeAttribute('sandbox');
-        document.body.classList.add('unlocked-mode');
-        document.body.classList.add('no-shield');
-
-        // Hard-remove shield + audio BEFORE deferred style.js runs, so it
-        // can't bind to them or start playback.
-        const shieldEl = document.getElementById('click-shield');
-        if (shieldEl) shieldEl.remove();
-
-        const bgAudio = document.getElementById('bg-beat');
-        if (bgAudio) {
-            try { bgAudio.pause(); } catch (_) {}
-            bgAudio.removeAttribute('src');
-            bgAudio.remove();
-        }
-
-        // Hand off to the ad-notice flow — this may defer loadIntoFrame(url)
-        // until the user clicks "Start" on the poster.
-        startAdNoticedFlow(url);
-    }
-
-    function isHttpUrl(s) {
-        try {
-            const u = new URL(s);
-            return u.protocol === 'http:' || u.protocol === 'https:';
-        } catch (_) {
-            return false;
-        }
-    }
-
-    async function route() {
-        // Deterministic routing — the mode is the parameter NAME:
-        //   ?direct-sandbox=<url>    → sandboxed, shield + audio
-        //   ?direct-autoplay=<url>   → un-sandboxed, shield + audio
-        //   ?direct-nosandbox=<url>  → un-sandboxed, no shield / no audio
-        //   ?ref=<key>               → encrypted manifest lookup ONLY
-        for (const mode of DIRECT_MODES) {
-            const directUrl = params.get(mode);
-            if (directUrl !== null) {
-                if (!isHttpUrl(directUrl)) { showFallback(); return; }
-                applyDirectMode(mode, directUrl);
-                return;
-            }
-        }
-
-        if (!refParam) { showFallback(); return; }
-
-        loadingUI.classList.add('show');
-
-        try {
-            const res      = await fetch(MANIFEST_URL, { cache: 'no-store' });
-            if (!res.ok) throw new Error('Manifest fetch failed');
-            const encryptedText = await res.text();
-            const key = await getKey();
-            const manifest = await decryptManifest(encryptedText, key);
-            const entry    = manifest[refParam];
-            if (!entry) throw new Error(`Key "${refParam}" not found`);
-
-            if (!DIRECT_MODES.includes(entry.type)) {
-                console.warn(
-                    `Key "${refParam}" is type "${entry.type}", expected one of: ${DIRECT_MODES.join(', ')}`
-                );
-                showFallback();
-                return;
-            }
-
-            applyDirectMode(entry.type, entry.url);
-        } catch (e) {
-            console.error('Manifest resolution failed:', e);
-            showFallback();
-        }
-    }
-
-    route();
-
-
-window.addEventListener('blur', () => {
-        setTimeout(() => {
-            if (document.activeElement === contentFrame) {
-                const playerContainer = document.getElementById('player-container');
-                playerContainer.classList.add('interaction-flash');
-                setTimeout(() => playerContainer.classList.remove('interaction-flash'), 400);
-            }
-        }, 50);
-    });
-    
-    const fullscreenBtn = document.getElementById('fullscreen-btn');
-    const playerContainer = document.getElementById('player-container');
-
-    fullscreenBtn.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-            // Enter Fullscreen
-            if (playerContainer.requestFullscreen) {
-                playerContainer.requestFullscreen();
-            } else if (playerContainer.webkitRequestFullscreen) {
-                playerContainer.webkitRequestFullscreen();
-            } else if (playerContainer.msRequestFullscreen) { 
-                playerContainer.msRequestFullscreen();
-            }
-        } else {
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-            }
-        }
-    });
-
-    document.addEventListener('fullscreenchange', () => {
-        if (document.fullscreenElement) {
-            // Free chat resources while in fullscreen — it would be hidden
-            // behind the player anyway, so there's zero UX cost.
-            if (chatVisible || chatLoaded) destroyChat();
-            // Attempt to force Landscape orientation on mobile devices
-            try {
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock('landscape').catch((err) => {
-                        console.warn('Orientation lock not supported or denied:', err);
-                    });
-                }
-            } catch (e) {}
-            
-        } else {
-            // Unlock the orientation when leaving fullscreen
-            try {
-                if (screen.orientation && screen.orientation.unlock) {
-                    screen.orientation.unlock();
-                }
-            } catch (e) {}
-        }
-    });
-    
-    
-    // ── 4. INLINE CHAT (page-flow toggle, lazy-loaded) ──────────────────────
-    const chatBtn     = document.getElementById('chat-btn');
-    const chatSection = document.getElementById('chat-section');
-    const chatFrame   = document.getElementById('chat-frame');
-    const chatLoading = document.getElementById('chat-loading');
-    const CHAT_URL    = `https://www.youtube.com/live_chat?v=Rr6G_PRnfhA&dark_theme=1&embed_domain=ytvs-frame.pages.dev`;
-
-    let chatLoaded  = false;
-    let chatVisible = false;
-
-    function setChatButtonLabel(visible) {
-        chatBtn.innerHTML = visible
-            ? '<i class="fas fa-comment-slash"></i> <span>Hide Chat</span>'
-            : '<i class="fas fa-comments"></i> <span>Live Chat</span>';
-        chatBtn.classList.toggle('is-open', visible);
-    }
-
-    // Tear down the chat completely — unloads the iframe document so
-    // timers, sockets, and media are freed. Next click rebuilds from scratch.
-    function destroyChat() {
-        chatVisible = false;
-        chatLoaded  = false;
-        chatSection.classList.remove('open');
-        setChatButtonLabel(false);
-        try { chatFrame.src = 'about:blank'; } catch (_) {}
-        if (chatLoading) chatLoading.hidden = true;
-    }
-
-    chatBtn.addEventListener('click', () => {
-        if (chatVisible) {
-            // Hide — keep the document alive for instant re-show
-            chatVisible = false;
-            chatSection.classList.remove('open');
-            setChatButtonLabel(false);
-            return;
-        }
-
-        // Show
-        chatVisible = true;
-        chatSection.classList.add('open');
-        setChatButtonLabel(true);
-
-        // Lazy-load on first show only (site #2 pattern)
-        if (!chatLoaded) {
-            if (chatLoading) chatLoading.hidden = false;
-            const hideLoader = () => { if (chatLoading) chatLoading.hidden = true; };
-            chatFrame.addEventListener('load', hideLoader, { once: true });
-            setTimeout(hideLoader, 15000);   // safety net
-            chatFrame.src = CHAT_URL;
-            chatLoaded = true;
-        }
-    });
-
-    // ── Change Link button ────────────────────────
-const changeLinkBtn = document.getElementById('change-link-btn');
-changeLinkBtn.addEventListener('click', function() {
-    window.bypassUnloadGuard = true;
-    const params = new URLSearchParams(window.location.search);
-    const returnUrl = params.get('return');
-    if (returnUrl) {
-        window.location.href = decodeURIComponent(returnUrl);
-    } else {
-        window.location.href = "https://www.yakitv.com";
-    }
+document.addEventListener('mousemove', e => {
+  if (Date.now() < suppressControlsUntil) return;
+  if (e.target.closest('#floating-actions')) return;
+  if (e.target.closest('#video-col') || e.target.closest('#bottom-bar')) showControls();
 });
 
-    // ── 5. THEME SWAP MECHANISM ──────────────────────────────────────────────
-const themeBtn = document.getElementById('theme-btn');
-if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-        document.body.classList.toggle('dark-mode');
-        const isDark = document.body.classList.contains('dark-mode');
-        themeBtn.innerHTML = isDark
-            ? '<i class="fas fa-sun"></i> <span>Light</span>'
-            : '<i class="fas fa-moon"></i> <span>Dark</span>';
+document.addEventListener('DOMContentLoaded', () => {
+  const bar = document.getElementById('bottom-bar');
+  if (bar) bar.addEventListener('mouseenter', () => clearTimeout(controlsTimeout));
+  const tz = document.getElementById('tap-zone');
+  if (tz) tz.addEventListener('touchend', e => { e.preventDefault(); showControls(); }, { passive: false });
+
+  // Harden all 3 floating buttons against synthesized mouse events shifting #bottom-bar
+  ['mobile-fs-btn', 'mobile-chat-btn', 'refresh-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    ['pointerdown', 'touchstart', 'mousedown', 'mousemove'].forEach(evt => {
+      btn.addEventListener(evt, e => {
+        suppressControlsUntil = Date.now() + 600;
+        e.stopPropagation();
+      }, { passive: true });
     });
+  });
+});
+
+// ── Gate ─────────────────────────────────────────────────────
+document.getElementById('code-input')
+  .addEventListener('keydown', e => { if (e.key === 'Enter') checkCode(); });
+
+window.addEventListener('load', () => {
+  try {
+    const session = _N_jsonParse.call(JSON, localStorage.getItem('srzone_v2'));
+    if (session && session.code) {
+      const nowStr = getCurrentDateStr();
+      if (nowStr > session.expires || !session.startDate || !session.studyTime) {
+        localStorage.removeItem('srzone_v2');
+        return;
+      }
+
+      launchApp();
+
+      const verificationInterval = 12 * 60 * 60 * 1000; // 12 hours
+      if (Date.now() - (session.lastVerified || 0) >= verificationInterval) {
+        verifyLicenseRemotely(session.code);
+      }
+    }
+  } catch (e) {}
+});
+
+async function checkCode() {
+  const input = document.getElementById('code-input').value.trim();
+  if (!input) return;
+
+  const btn = document.querySelector('.gate-btn');
+  const originalText = btn.textContent;
+  btn.textContent = "Verifying...";
+  btn.disabled = true;
+
+  try {
+    const manifest = await _gm();
+    let validLicense = null;
+    
+    /* FIX 7 — indexed loop, no Array.prototype[Symbol.iterator] */
+    const ks = manifest.keys;
+    for (let i = 0; i < ks.length; i++) {
+      const lic = ks[i];
+      if (lic.code === input) {
+        validLicense = lic;
+        break;
+      }
+    }
+
+    if (!validLicense) {
+      showGateError("Invalid license code.");
+      return;
+    }
+
+    // 🛡️ SECURE TIME WINDOW CHECK (Uses GitHub Server Time)
+    const now = secureServerTime || new Date(); 
+    const windowStart = new Date(validLicense.window_start);
+    const windowEnd = new Date(validLicense.window_end);
+
+    if (now < windowStart || now > windowEnd) {
+      showGateError("Code window expired. Please contact support.");
+      return;
+    }
+
+    // Check expiry
+    const currentDate = getCurrentDateStr();
+    if (currentDate > validLicense.expires) {
+      showGateError("This license has expired.");
+      return;
+    }
+
+    if (!validLicense.startDate || !validLicense.studyTime) {
+      showGateError("Class schedule not assigned to this key. Contact support.");
+      return;
+    }
+
+    // ✅ ALL CHECKS PASSED - Save to Local Cache
+    const sessionData = {
+      code: input,
+      expires: validLicense.expires,
+      startDate: validLicense.startDate,
+      studyTime: validLicense.studyTime,
+      lastVerified: Date.now()
+    };
+    
+    localStorage.setItem('srzone_v2', JSON.stringify(sessionData));
+    
+    document.getElementById('gate').style.display = 'none';
+    launchApp();
+
+  } catch (err) {
+    console.error(err);
+    showGateError("Verification failed. Check your internet connection.");
+  } finally {
+    // always restore the button — runs on success, early return, or throw
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+// ── License Verification ─────────────────────────────────────
+let secureServerTime = null;
+let _w = false; // set when decoy is served — prevents a false-positive
+                // timing flag from silently revoking a legit session
+
+// Custom cipher + parsers. No Web Crypto, no JSON.parse/atob/TextDecoder
+// on the decrypted plaintext. Friction layer, not cryptographic security.
+// _gm() is the only entry point. Everything below lives in a closure so
+// there are no window.* names to hook, no importKey/decrypt to breakpoint
+// at the API level, and no recognizable "decrypt" identifier to grep for
+// (obfuscator.io will rename the rest).
+const _gm = (function () {
+    // Decoy key — MUST match DECOY_KEY in admin.html.
+    const _DK = 'SECURE_MASTER_KEY_2024';
+
+    // Real key — MUST equal admin.html Settings → Secret key.
+    // Split into 7 parts; concatenation must equal the exact admin string.
+    // The values below are placeholders — replace with your actual key
+    // split however you like (e.g. 3 segments for the new admin genkey
+    // format: "kx9" + "-vLp2" + "qR_7z" etc).
+    const _k1 = "fbee44";
+    const _k2 = "dea634bc";
+    const _k3 = "f199f39b8b";
+    const _k4 = "688250c";
+    const _k5 = "29d45d16b382c";
+    const _k6 = "742f0820e";
+    const _k7 = "34913d0ff17";
+    // Assembled lazily inside _rt so it isn't in scope while the network
+    // fetch is in flight (a breakpoint during fetch can otherwise read it).
+    function _RK() { return _k1 + _k2 + _k3 + _k4 + _k5 + _k6 + _k7; }
+
+    // ── FNV-1a ──
+    function _f(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+            h ^= _N_charCodeAt.call(str, i);
+            h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+        }
+        return h >>> 0;
+    }
+
+    // ── xorshift128 state + step ──
+    function _s(k, s) {
+        return {
+            s0: (_f(k + '::' + s) ^ 0x9e3779b9) >>> 0 || 1,
+            s1: (_f(s + k)       ^ 0x85ebca6b) >>> 0 || 1,
+            s2: (_f(k + k)       ^ 0xc2b2ae35) >>> 0 || 1,
+            s3: (_f(s + s)       ^ 0x27d4eb2f) >>> 0 || 1
+        };
+    }
+    function _n(st) {
+        let { s0, s1, s2, s3 } = st, t = s3, s = s0;
+        t ^= t << 11; t >>>= 0; t ^= t >>> 8;
+        st.s3 = s2; st.s2 = s1; st.s1 = s0;
+        t ^= s; t ^= t >>> 19;
+        st.s0 = t >>> 0;
+        return st.s0;
+    }
+    function _ks(k, s, len) {
+        const st = _s(k, s), out = new Uint8Array(len);
+        let i = 0;
+        while (i < len) {
+            const w = _n(st);
+            out[i++] =  w        & 0xff; if (i >= len) break;
+            out[i++] = (w >>> 8)  & 0xff; if (i >= len) break;
+            out[i++] = (w >>> 16) & 0xff; if (i >= len) break;
+            out[i++] = (w >>> 24) & 0xff;
+        }
+        return out;
+    }
+    function _x(d, ks) {
+        const o = new Uint8Array(d.length);
+        for (let i = 0; i < d.length; i++) o[i] = d[i] ^ ks[i];
+        return o;
+    }
+
+    /* FIX 4 — base64 decode via string-index table, no charCodeAt */
+    function _b(s) {
+        const T = _N_objCreate(null);
+        const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        for (let i = 0; i < A.length; i++) T[A[i]] = i;
+        let n = s.length;
+        while (n > 0 && s[n - 1] === '=') n--;
+        const o = new Uint8Array((n * 3) >> 2), ol = o.length;
+        let i = 0, j = 0;
+        while (i < n) {
+            const a = T[s[i++]] | 0, b = T[s[i++]] | 0;
+            const c = T[s[i++]] | 0, d = T[s[i++]] | 0;
+            o[j++] = (a << 2) | (b >> 4);
+            if (j < ol) o[j++] = ((b & 15) << 4) | (c >> 2);
+            if (j < ol) o[j++] = ((c & 3) << 6) | d;
+        }
+        return o;
+    }
+
+    /* FIX 2 — unpack: manual LE read, B2C for salts, no DataView */
+    function _unpack(bytes) {
+        if (bytes.length < 40) throw new Error("bad manifest");
+        let sa = '', sb = '';
+        for (let i = 0; i < 16; i++) sa += B2C[bytes[i]];
+        for (let i = 0; i < 16; i++) sb += B2C[bytes[16 + i]];
+        const aLen = (bytes[36] | (bytes[37] << 8) | (bytes[38] << 16) | (bytes[39] << 24)) >>> 0;
+        if (40 + aLen > bytes.length) throw new Error("bad manifest");
+        return { sa, sb, aBytes: bytes.slice(40, 40 + aLen), bBytes: bytes.slice(40 + aLen) };
+    }
+
+    /* FIX 3 — UTF-8 decode: B2C for <=0xFF, _N_fromChar fallback. */
+    /* NOTE: handoff's 2-byte branch used bare B2C[cp]; extended the */
+    /* same cp<256 guard the 3-byte branch uses, since 2-byte UTF-8 */
+    /* covers 0x80-0x7FF and would yield undefined otherwise.      */
+    function _u(b) {
+        let s = '';
+        for (let i = 0; i < b.length;) {
+            const x = b[i++];
+            if (x < 0x80) s += B2C[x];
+            else if (x < 0xE0) {
+                const cp = ((x & 0x1F) << 6) | (b[i++] & 0x3F);
+                s += cp < 256 ? B2C[cp] : _N_fromChar(cp);
+            }
+            else if (x < 0xF0) {
+                const y = b[i++], z = b[i++];
+                const cp = ((x & 0x0F) << 12) | ((y & 0x3F) << 6) | (z & 0x3F);
+                s += cp < 256 ? B2C[cp] : _N_fromChar(cp);
+            }
+            else {
+                const y = b[i++], z = b[i++], w = b[i++];
+                const cp = ((x & 7) << 18) | ((y & 0x3F) << 12) | ((z & 0x3F) << 6) | (w & 0x3F);
+                const off = cp - 0x10000;
+                s += _N_fromChar(0xD800 + (off >> 10)) + _N_fromChar(0xDC00 + (off & 0x3FF));
+            }
+        }
+        return s;
+    }
+
+    /* FIX 5 — JSON parse: null-proto objects, indexed literals, HEX table */
+    function _p(s) {
+        let i = 0;
+        function ws() { while (i < s.length && (s[i]===' '||s[i]==='\t'||s[i]==='\n'||s[i]==='\r')) i++; }
+        function str() {
+            i++; let r = '';
+            while (i < s.length && s[i] !== '"') {
+                if (s[i] === '\\') {
+                    i++; const c = s[i++];
+                    if (c === 'n') r += '\n';
+                    else if (c === 't') r += '\t';
+                    else if (c === 'r') r += '\r';
+                    else if (c === 'b') r += '\b';
+                    else if (c === 'f') r += '\f';
+                    else if (c === 'u') {
+                        const h = (HEX[s[i]] << 12) | (HEX[s[i+1]] << 8) | (HEX[s[i+2]] << 4) | HEX[s[i+3]];
+                        r += h < 256 ? B2C[h] : _N_fromChar(h);
+                        i += 4;
+                    }
+                    else r += c;
+                } else r += s[i++];
+            }
+            i++;
+            return r;
+        }
+        function val() {
+            ws(); const c = s[i];
+            if (c === '"') return str();
+            if (c === '{') {
+                i++; ws();
+                const o = _N_objCreate(null);
+                if (s[i] === '}') { i++; return o; }
+                while (i < s.length) {
+                    ws(); const k = str(); ws(); i++; /* skip : */
+                    o[k] = val(); ws();
+                    if (s[i] === ',') { i++; continue; }
+                    i++;
+                    return o;
+                }
+                return o;
+            }
+            if (c === '[') {
+                i++; ws();
+                const a = [];
+                if (s[i] === ']') { i++; return a; }
+                while (i < s.length) {
+                    a.push(val()); ws();
+                    if (s[i] === ',') { i++; continue; }
+                    i++;
+                    return a;
+                }
+                return a;
+            }
+            if (s[i]==='t'&&s[i+1]==='r'&&s[i+2]==='u'&&s[i+3]==='e')  { i += 4; return true; }
+            if (s[i]==='f'&&s[i+1]==='a'&&s[i+2]==='l'&&s[i+3]==='s'&&s[i+4]==='e') { i += 5; return false; }
+            if (s[i]==='n'&&s[i+1]==='u'&&s[i+2]==='l'&&s[i+3]==='l')  { i += 4; return null; }
+            let n = '';
+            while (i < s.length && '-+.0123456789eE'.indexOf(s[i]) >= 0) n += s[i++];
+            return +n;
+        }
+        return val();
+    }
+
+    // ── one ciphertext field → JSON object ──
+    function _dec(bytes, key, salt) {
+        const plain = _x(bytes, _ks(key, salt, bytes.length));
+        return _p(_u(plain));
+    }
+
+    // ── two-strike timing guard ──
+    // Two strikes + 300 ms. Genuine decrypt on the worst Android is <10 ms,
+    // so 300 ms gives 30× headroom against GC pauses. A breakpoint pause is
+    // 500 ms–seconds; it slows BOTH strikes and returns null → caller serves
+    // the decoy. A one-off GC pause slows only the first strike and the retry
+    // (warm) returns fast → no false positive.
+    function _rt(bytes, salt) {
+        for (let k = 0; k < 2; k++) {
+            const t0 = _N_perfNow.call(_N_perf);
+            const plain = _x(bytes, _ks(_RK(), salt, bytes.length));
+            const result = _p(_u(plain));
+            if (_N_perfNow.call(_N_perf) - t0 < 300) return result;
+        }
+        return null;
+    }
+
+    return async function () {
+        const res = await _N_fetch.call(window,
+            "https://live.thesrzone.com/course/manifest.txt?_=" + Date.now(),
+            { cache: 'no-store' }
+        );
+        if (!res.ok) throw new Error("Manifest fetch failed");
+
+        const dh = res.headers.get('date');
+        if (dh) secureServerTime = new Date(dh);
+
+        // Wrapper is opaque base64 of a packed binary:
+        // [sa:16 ASCII hex][sb:16 ASCII hex][t:4 uint32 LE][aLen:4 uint32 LE][a:aLen][b:rest]
+        // Outer base64 is decoded by _b (custom, no atob). Inner ciphertexts
+        // never touch JSON.parse, atob, or TextDecoder.
+        const w = _unpack(_b((await res.text()).trim()));
+
+        /* FIX 6 — native-integrity gate: any hook → silent decoy */
+        if (!_nativesClean()) {
+            _w = true;
+            try { return _dec(w.aBytes, _DK, w.sa); }
+            catch (e) { throw new Error("Verification failed."); }
+        }
+
+        if (!_w) {
+            try {
+                const real = _rt(w.bBytes, w.sb);
+                if (real) return real;
+            } catch (e) {
+                throw new Error("Verification failed.");
+            }
+            _w = true; // latch: both strikes slow → suspicious for rest of session
+        }
+
+        // Serve decoy silently — no log, no error, no hint of detection.
+        try { return _dec(w.aBytes, _DK, w.sa); }
+        catch (e) { throw new Error("Verification failed."); }
+    };
+})();
+
+async function verifyLicenseRemotely(savedCode) {
+  try {
+    const manifest = await _gm();
+    if (_w) return; // decoy was served earlier → keep cached access, do not revoke
+    let isValid = false;
+    let matchedLic = null;
+    const currentDate = getCurrentDateStr();
+
+    /* FIX 7 — indexed loop, no Array.prototype[Symbol.iterator] */
+    const ks = manifest.keys;
+    for (let i = 0; i < ks.length; i++) {
+      const lic = ks[i];
+      if (lic.code === savedCode) {
+        matchedLic = lic;
+        if (currentDate <= lic.expires) {
+          isValid = true;
+        }
+        break;
+      }
+    }
+
+    if (isValid && matchedLic) {
+      const session = _N_jsonParse.call(JSON, localStorage.getItem('srzone_v2'));
+      if (session) {
+        const scheduleChanged =
+          session.startDate !== matchedLic.startDate ||
+          session.studyTime !== matchedLic.studyTime;
+        session.expires = matchedLic.expires;
+        session.startDate = matchedLic.startDate;
+        session.studyTime = matchedLic.studyTime;
+        session.lastVerified = Date.now();
+        localStorage.setItem('srzone_v2', JSON.stringify(session));
+        if (scheduleChanged && !videoStarted) {
+          fetchSchedule().then(checkState);
+        }
+      }
+    } else {
+      handleRevocation("Your premium access has expired or been revoked.");
+    }
+  } catch (e) {
+    // Network failure fallback: Do nothing, let them keep watching using cache
+    console.warn("Background verification failed, using local cache.");
+  }
 }
 
-    // ── 6. SYNC / FORCE REFRESH ──────────────────────────────────────────────
-    document.getElementById('sync-btn').addEventListener('click', () => {
-        window.bypassUnloadGuard = true;
-        location.reload();
-    });
+function getCurrentDateStr() {
+  // Admin stores expiry strings via nptNow() (Date.now() + 5:45 shifted,
+  // then read through UTC getters). Convert "now" to the same NPT-as-UTC
+  // space so `currentDate > expires` is an NPT-vs-NPT comparison. Without
+  // this, keys stay alive 5h45m past their intended NPT expiry.
+  const ms = secureServerTime ? secureServerTime.getTime() : Date.now();
+  const d = new Date(ms + 345 * 60000); // +5h45m => UTC getters read as NPT
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const h = String(d.getUTCHours()).padStart(2, '0');
+  const min = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${y}${m}${day}${h}${min}`;
+}
 
-    // ── 7. SHARE WITH FAMILY & FRIENDS ───────────────────────────────────────
-    const SHARE_LINK = "https://www.yakitv.com";
-    const shareBtn       = document.getElementById('share-btn');
-    const shareModal      = document.getElementById('share-modal');
-    const shareLinkInput  = document.getElementById('share-link-input');
-    const closeShareBtn   = document.getElementById('close-share-btn');
-    const copyShareBtn    = document.getElementById('copy-share-btn');
+function showGateError(msg) {
+  const errorEl = document.getElementById('gate-error');
+  errorEl.textContent = msg;
+  errorEl.style.display = 'block';
+  
+  const inp = document.getElementById('code-input');
+  inp.style.borderColor = '#ea4335';
+  setTimeout(() => { inp.style.borderColor = ''; }, 1500);
+}
 
-    function openShareModal() {
-        shareLinkInput.value = SHARE_LINK;
-        shareModal.classList.add('active');
-        shareLinkInput.focus();
-        shareLinkInput.select();
+function handleRevocation(msg) {
+  localStorage.removeItem('srzone_v2');
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('gate').style.display = 'flex';
+  showGateError(msg);
+}
+
+// ── Schedule Engine & Synced Clock (Unified NPT Engine) ───────
+let todayClass = null;
+let activeLesson = null;
+let allLessons = [];
+let unlockedLessonCount = 0;
+let isRecordedMode = false;
+let serverTimeOffset = 0; // serverMs - localMs
+let classStartTime = null;
+let classEndTime = null;
+let scheduleStatus = "loading"; // "not_started" | "holiday" | "active" | "completed" | "no_schedule"
+let scheduleSubText = "";
+
+function getPassedLessons() {
+  if (!allLessons.length) return [];
+  let count = unlockedLessonCount;
+  if (scheduleStatus === "active" && classEndTime && syncedNow() >= classEndTime) {
+    count = Math.min(allLessons.length, unlockedLessonCount + 1);
+  }
+  return allLessons.slice(0, count);
+}
+
+function updatePastClassesBtn(isLiveWindow) {
+  const btn = document.getElementById('past-classes-btn');
+  if (!btn) return;
+  const passed = getPassedLessons();
+  btn.style.display = (!isLiveWindow && passed.length > 0) ? 'flex' : 'none';
+}
+
+function syncedNow() {
+  return new Date(Date.now() + serverTimeOffset);
+}
+
+function getNptParts(dateObj) {
+  const npt = new Date(dateObj.getTime() + 345 * 60000); // UTC+5:45
+  const y = npt.getUTCFullYear();
+  const m = npt.getUTCMonth() + 1;
+  const d = npt.getUTCDate();
+  return {
+    y, m, d,
+    ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+    dow: npt.getUTCDay()
+  };
+}
+
+function parseYmdUtc(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function formatYmdUtc(utcMs) {
+  const dt = new Date(utcMs);
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function nptDateTime(y, m, d, hh, mm) {
+  return new Date(Date.UTC(y, m - 1, d, hh, mm, 0, 0) - 345 * 60000);
+}
+
+async function fetchSchedule() {
+  let schedule = null;
+  todayClass = null;
+  allLessons = [];
+  unlockedLessonCount = 0;
+  classStartTime = null;
+  classEndTime = null;
+  scheduleStatus = "no_schedule";
+  scheduleSubText = "No schedule assigned to your account.";
+
+  try {
+    const t0 = Date.now();
+    const res = await fetch("https://live.thesrzone.com/course/course.json?_=" + t0, { cache: 'no-store' });
+    const t1 = Date.now();
+
+    const dateHdr = res.headers.get('date');
+    if (dateHdr) {
+      const serverMs = new Date(dateHdr).getTime() + Math.round((t1 - t0) / 2);
+      serverTimeOffset = serverMs - t1;
     }
 
-    function closeShareModal() {
-        shareModal.classList.remove('active');
+    if (res.ok) {
+      schedule = await res.json();
+      localStorage.setItem('srzone_schedule', JSON.stringify(schedule));
+    }
+  } catch (err) {
+    console.warn("Network failed, trying offline cache for schedule", err);
+  }
+
+  if (!schedule) {
+    const cached = localStorage.getItem('srzone_schedule');
+    if (cached) schedule = _N_jsonParse.call(JSON, cached);
+  }
+
+  let session = null;
+  try {
+    session = _N_jsonParse.call(JSON, localStorage.getItem('srzone_v2'));
+  } catch (e) {}
+
+  if (!schedule || !Array.isArray(schedule.lessons) || !session) return;
+
+  const lessons = schedule.lessons;
+  allLessons = lessons;
+  const holidaySet = new Set(schedule.holidays || []);
+  const now = syncedNow();
+  const today = getNptParts(now);
+  const [studyH, studyM] = session.studyTime.split(':').map(Number);
+
+  // 1. Before student's assigned start date
+  if (today.ymd < session.startDate) {
+    const [sy, sm, sd] = session.startDate.split('-').map(Number);
+    const firstClassTime = nptDateTime(sy, sm, sd, studyH, studyM);
+    scheduleStatus = "not_started";
+    scheduleSubText = `Your course begins on ${session.startDate} at ${fmtTime(firstClassTime)}.`;
+    return;
+  }
+
+  // Count non-Saturday, non-holiday study days elapsed prior to today
+  let lessonIndex = 0;
+  const todayUtc = parseYmdUtc(today.ymd);
+  for (let cursor = parseYmdUtc(session.startDate); cursor < todayUtc; cursor += 86400000) {
+    const dayOfWeek = new Date(cursor).getUTCDay();
+    if (dayOfWeek !== 6 && !holidaySet.has(formatYmdUtc(cursor))) {
+      lessonIndex++;
+    }
+  }
+
+  // 2. Saturday or listed holiday
+  if (today.dow === 6) {
+    unlockedLessonCount = Math.min(lessonIndex, lessons.length);
+    scheduleStatus = "holiday";
+    scheduleSubText = "Saturday is a weekly holiday. Your next class continues tomorrow!";
+    return;
+  }
+  if (holidaySet.has(today.ymd)) {
+    unlockedLessonCount = Math.min(lessonIndex, lessons.length);
+    scheduleStatus = "holiday";
+    scheduleSubText = "Today is a scheduled holiday. Your next class resumes on the next study day!";
+    return;
+  }
+
+  // 3. All lessons completed
+  if (lessonIndex >= lessons.length) {
+    unlockedLessonCount = lessons.length;
+    scheduleStatus = "completed";
+    scheduleSubText = "You have completed all scheduled classes in this course. 🎉";
+    return;
+  }
+
+  unlockedLessonCount = lessonIndex;
+  todayClass = lessons[lessonIndex];
+  scheduleStatus = "active";
+  if (!isRecordedMode) {
+    document.getElementById('tb-title').textContent = todayClass.title;
+  }
+
+  classStartTime = nptDateTime(today.y, today.m, today.d, studyH, studyM);
+  classEndTime = new Date(classStartTime.getTime() + (todayClass.length || 60) * 60000);
+}
+
+// ── App launch ────────────────────────────────────────────────
+function launchApp() {
+  document.getElementById('gate').style.display   = 'none';
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('main').style.display   = 'flex';
+  fetchSchedule().then(() => {
+    checkState();
+    statusTick = setInterval(checkState, 2000);
+  });
+}
+
+// ── State machine ─────────────────────────────────────────────
+function checkState() {
+  const now = syncedNow();
+
+  // Fast path while watching a recorded class: alert immediately if live class starts
+  if (videoStarted && isRecordedMode) {
+    const liveBtn = document.getElementById('live-now-btn');
+    const isLiveNow = scheduleStatus === "active" && todayClass && classStartTime && classEndTime
+      && now >= classStartTime && now < classEndTime;
+    if (liveBtn) liveBtn.style.display = isLiveNow ? 'flex' : 'none';
+    return;
+  }
+
+  // Fast path once inside the live classroom
+  if (videoStarted) {
+    if (classEndTime && now >= classEndTime) location.reload();
+    return;
+  }
+
+  // 1. Pre-start, Holiday, Completed, or Unassigned
+  if (scheduleStatus !== "active" || !todayClass || !classStartTime || !classEndTime) {
+    const titles = {
+      not_started: "Your Course Starts Soon",
+      holiday:     "No Class Today",
+      completed:   "Course Completed",
+      no_schedule: "Schedule Unavailable"
+    };
+    const icons = {
+      not_started: "event_upcoming",
+      holiday:     "event_busy",
+      completed:   "workspace_premium",
+      no_schedule: "event_busy"
+    };
+    showStatusScreen(
+      icons[scheduleStatus] || "event_busy",
+      titles[scheduleStatus] || "No Class Today",
+      scheduleSubText,
+      false,
+      0
+    );
+    document.getElementById('sync-btn').style.display = 'none';
+    updatePastClassesBtn(false);
+    document.getElementById('student-count-status').style.display = 'none';
+    document.getElementById('reset-key-btn').style.display = 'flex';
+    return;
+  }
+
+  // 2. Daily Study Window
+  if (now < classStartTime) {
+    const msLeft = classStartTime - now;
+    showStatusScreen('schedule', "Class hasn't started yet",
+      `Today's session begins at ${fmtTime(classStartTime)}.`, true, msLeft);
+
+    const countEl = document.getElementById('student-count-status');
+    countEl.style.display = 'block';
+    countEl.textContent = `👥 ${simulatedCount()} students are waiting`;
+    document.getElementById('sync-btn').style.display = 'none';
+    updatePastClassesBtn(false);
+    document.getElementById('reset-key-btn').style.display = 'flex';
+
+    if (msLeft > 0 && msLeft < 1000) {
+      setTimeout(() => location.reload(), msLeft);
     }
 
-    shareBtn.addEventListener('click', openShareModal);
-    closeShareBtn.addEventListener('click', closeShareModal);
+  } else if (now >= classStartTime && now < classEndTime) {
+    showStatusScreen('rocket_launch', "Class is Live!", "The session has started.", false, 0);
+    document.getElementById('sync-btn').style.display = 'flex';
+    updatePastClassesBtn(true);
+    document.getElementById('reset-key-btn').style.display = 'none';
+    startStudentCountUpdater();
 
-    shareModal.addEventListener('click', (e) => {
-        if (e.target === shareModal) closeShareModal();
+  } else {
+    showStatusScreen('check_circle', "Class has ended",
+      "Great session! See you tomorrow. 📚", false, 0);
+    document.getElementById('sync-btn').style.display = 'none';
+    updatePastClassesBtn(false);
+    document.getElementById('student-count-status').style.display = 'none';
+    document.getElementById('reset-key-btn').style.display = 'flex';
+    stopStudentCountUpdater();
+  }
+}
+
+let lastStatusState = "";
+
+function showStatusScreen(iconName, title, sub, countdown, msLeft) {
+  document.getElementById('status-screen').style.display = 'flex';
+  
+  // Only update heavy DOM text if the state actually changed
+  const currentState = iconName + title + sub;
+  if (lastStatusState !== currentState) {
+    document.getElementById('s-emoji').innerHTML = `<span class="material-symbols-outlined" style="font-size: 64px;">${iconName}</span>`;
+    document.getElementById('s-title').textContent = title;
+    document.getElementById('s-sub').textContent   = sub;
+    lastStatusState = currentState;
+  }
+
+  const box = document.getElementById('s-countdown');
+  if (countdown && msLeft > 0) {
+    box.style.display = 'flex';
+    const timeStr = msToClock(msLeft);
+    const countdownEl = document.getElementById('countdown-val');
+    // Only update the countdown text if the time string actually changed (i.e., a second passed)
+    if (countdownEl.textContent !== timeStr) {
+      countdownEl.textContent = timeStr;
+    }
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function hideStatusScreen() {
+  document.getElementById('status-screen').style.display = 'none';
+}
+
+// Manual fallback — if reload didn't fire on time (very slow device/network)
+const REC_SPEEDS = [1, 1.25, 1.5, 2];
+const REC_POS_KEY = 'srzone_rec_pos';
+let recSpeedIdx = 0;
+let recProgressTimer = null;
+let isScrubbingRec = false;
+
+function startRecTick() {
+  if (recProgressTimer || !isRecordedMode || !controlsVisible || document.hidden) return;
+  updateRecProgress();
+  recProgressTimer = setInterval(updateRecProgress, 1000);
+}
+
+function stopRecTick() {
+  clearInterval(recProgressTimer);
+  recProgressTimer = null;
+}
+
+function getSavedRecPos(vid) {
+  try {
+    const map = _N_jsonParse.call(JSON, localStorage.getItem(REC_POS_KEY) || '{}');
+    return Math.max(0, Math.floor(Number(map[vid]) || 0));
+  } catch { return 0; }
+}
+
+function saveRecPos(vid, sec) {
+  if (!vid) return;
+  try {
+    const map = _N_jsonParse.call(JSON, localStorage.getItem(REC_POS_KEY) || '{}');
+    if (sec <= 5) {
+      delete map[vid];
+    } else {
+      map[vid] = Math.floor(sec);
+      const keys = Object.keys(map);
+      if (keys.length > 30) delete map[keys[0]];
+    }
+    localStorage.setItem(REC_POS_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function openPastClassesModal() {
+  const listEl = document.getElementById('past-classes-list');
+  const passed = getPassedLessons();
+  if (!listEl || !passed.length) return;
+
+  listEl.innerHTML = '';
+  for (let i = passed.length - 1; i >= 0; i--) {
+    const lesson = passed[i];
+    const dayNum = i + 1;
+    const savedSec = getSavedRecPos(lesson.videoId);
+
+    const btn = document.createElement('button');
+    btn.className = 'past-item';
+
+    const left = document.createElement('div');
+    const dayEl = document.createElement('div');
+    dayEl.className = 'past-item-day';
+    dayEl.textContent = savedSec > 10 ? `Day ${dayNum} • Resume ${formatVideoTime(savedSec)}` : `Day ${dayNum}`;
+    const titleEl = document.createElement('div');
+    titleEl.className = 'past-item-title';
+    titleEl.textContent = lesson.title;
+    left.append(dayEl, titleEl);
+
+    const right = document.createElement('div');
+    right.className = 'past-item-meta';
+    right.innerHTML = `<span>${lesson.length || 60}m</span><span class="material-symbols-outlined">play_arrow</span>`;
+
+    btn.append(left, right);
+    btn.addEventListener('click', () => {
+      document.getElementById('past-classes-modal').classList.remove('active');
+      startRecordedClass(lesson, dayNum);
     });
+    listEl.appendChild(btn);
+  }
 
+  document.getElementById('past-classes-modal').classList.add('active');
+}
 
-    copyShareBtn.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(shareLinkInput.value);
-        } catch (err) {
-            shareLinkInput.select();
-            document.execCommand('copy');
-        }
-        const original = copyShareBtn.textContent;
-        copyShareBtn.textContent = 'Copied!';
-        setTimeout(() => { copyShareBtn.textContent = original; }, 1500);
-    });
+function startRecordedClass(lesson, dayNum) {
+  if (!lesson || !lesson.videoId) {
+    showToast("Error: Recording unavailable.");
+    return;
+  }
+  document.getElementById('main').style.display = 'flex';
+  clearInterval(statusTick);
+  statusTick = setInterval(checkState, 2000);
 
-    // ── Navigation guard for no-sandbox iframes ──────────────────────────
-    window.addEventListener('beforeunload', (e) => {
-        if (window.bypassUnloadGuard) return; // Bypass for Refresh/Change Link buttons
-        if (!document.body.classList.contains('unlocked-mode')) return;
-        e.preventDefault();
-        e.returnValue = '';
-        return '';
-    });
+  isRecordedMode = true;
+  document.body.classList.add('rec-mode');
+  document.querySelector('#play-prompt-inner p').textContent = 'Tap to play recording';
 
-// not let screen go off midwatch 
-    // ── 8. PREVENT SCREEN AUTO-SLEEP (Native Wake Lock API) ───────────────────
-    let wakeLockSentinel     = null;
-    let keepAwakeWanted      = false;
-    let isRequestingWakeLock = false;
+  const resumeSec = getSavedRecPos(lesson.videoId);
+  const totalSec = (lesson.length || 60) * 60;
+  document.getElementById('rec-seek').max = totalSec;
+  document.getElementById('rec-seek').value = resumeSec;
+  document.getElementById('rec-cur-time').textContent = formatVideoTime(resumeSec);
+  document.getElementById('rec-dur-time').textContent = formatVideoTime(totalSec);
 
-    async function engageKeepAwake() {
-        keepAwakeWanted = true;
-        if (!('wakeLock' in navigator) || isRequestingWakeLock) return;
+  activeLesson = { videoId: lesson.videoId, title: `Day ${dayNum}: ${lesson.title}` };
+  document.getElementById('tb-title').textContent = activeLesson.title;
 
-        try {
-            if (!wakeLockSentinel || wakeLockSentinel.released) {
-                isRequestingWakeLock = true;
-                wakeLockSentinel = await navigator.wakeLock.request('screen');
-                wakeLockSentinel.addEventListener('release', () => {
-                    wakeLockSentinel = null;
-                });
-            }
-        } catch (_) {
-            // Fails silently if Samsung Battery Saver blocks it or tab is hidden
-        } finally {
-            isRequestingWakeLock = false;
-        }
+  hideStatusScreen();
+  showClassroom(resumeSec);
+  checkState();
+}
+
+function updateRecProgress() {
+  if (!isRecordedMode || !player || !playerReady || isScrubbingRec) return;
+  if (typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
+  const cur = player.getCurrentTime() || 0;
+  const dur = player.getDuration() || 0;
+  const seekEl = document.getElementById('rec-seek');
+  if (dur > 0 && seekEl) {
+    seekEl.max = Math.floor(dur);
+    seekEl.value = Math.floor(cur);
+    document.getElementById('rec-dur-time').textContent = formatVideoTime(dur);
+  }
+  document.getElementById('rec-cur-time').textContent = formatVideoTime(cur);
+}
+
+function toggleRecPlayPause() {
+  if (!player || !playerReady) return;
+  if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+    player.pauseVideo();
+  } else {
+    lastSeekTime = Date.now();
+    player.playVideo();
+  }
+  showControls();
+}
+
+function skipRecSeconds(delta) {
+  if (!player || !playerReady || typeof player.getCurrentTime !== 'function') return;
+  const dur = typeof player.getDuration === 'function' ? player.getDuration() : Infinity;
+  const target = Math.max(0, Math.min(dur, player.getCurrentTime() + delta));
+  lastSeekTime = Date.now();
+  player.seekTo(target, true);
+  saveRecPos(activeLesson?.videoId, target);
+  updateRecProgress();
+  showControls();
+}
+
+function cycleRecSpeed() {
+  if (!player || !playerReady || typeof player.setPlaybackRate !== 'function') return;
+  recSpeedIdx = (recSpeedIdx + 1) % REC_SPEEDS.length;
+  const rate = REC_SPEEDS[recSpeedIdx];
+  player.setPlaybackRate(rate);
+  document.getElementById('rec-speed-btn').textContent = rate + 'x';
+  showToast(`Playback speed: ${rate}x`);
+  showControls();
+}
+
+function manualSync() {
+  if (!todayClass || !classStartTime) return;
+  activeLesson = todayClass;
+  document.getElementById('tb-title').textContent = todayClass.title;
+  const elapsed = Math.max(0, Math.floor((syncedNow() - classStartTime) / 1000));
+  hideStatusScreen();
+  showClassroom(elapsed);
+}
+
+// ── Classroom & Adaptive 1440p -> 1080p Stage Viewport ────────
+let virtualW = 2560, virtualH = 1440;
+let qualityDowngraded = false;
+let qualityGuardActive = false;
+let rebufferTimestamps = [];
+let hasPlayedOnce = false;
+let lastSeekTime = 0;
+
+function fitPlayerViewport() {
+  const wrap = document.getElementById('video-wrap');
+  const frame = document.getElementById('yt-player');
+  if (!wrap || !frame || !wrap.clientWidth || !wrap.clientHeight) return;
+  frame.style.width = virtualW + 'px';
+  frame.style.height = virtualH + 'px';
+  if (frame.tagName === 'IFRAME') {
+    frame.setAttribute('width', String(virtualW));
+    frame.setAttribute('height', String(virtualH));
+  }
+  const scale = Math.min(wrap.clientWidth / virtualW, wrap.clientHeight / virtualH);
+  frame.style.transform = `translate(-50%, -50%) scale(${scale})`;
+}
+
+function downgradeTo1080p() {
+  if (qualityDowngraded) return;
+  qualityDowngraded = true;
+  qualityGuardActive = false;
+  virtualW = 1920;
+  virtualH = 1080;
+  fitPlayerViewport();
+}
+
+function startQualityGuard() {
+  if (qualityDowngraded || qualityGuardActive) return;
+  qualityGuardActive = true;
+  const startedAt = performance.now();
+  let lastFrame = startedAt;
+  let jankFrames = 0;
+  let windowStart = startedAt;
+
+  function checkFrame(now) {
+    if (!qualityGuardActive || qualityDowngraded || !videoStarted) return;
+    // Stop monitoring after 60s of smooth 1080p playback to save battery
+    if (now - startedAt > 60000) {
+      qualityGuardActive = false;
+      return;
     }
 
-    ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
-        document.addEventListener(evt, engageKeepAwake, { passive: true });
-    });
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && keepAwakeWanted) {
-            engageKeepAwake();
+    if (!document.hidden && player && typeof player.getPlayerState === 'function' && player.getPlayerState() === 1) {
+      const delta = now - lastFrame;
+      if (delta > 120 && delta < 1000) jankFrames++; // < 11 FPS main-thread/decode stall
+      if (now - windowStart >= 5000) {
+        if (jankFrames >= 12) {
+          downgradeTo1080p();
+          return;
         }
-    });
+        jankFrames = 0;
+        windowStart = now;
+      }
+    }
+    lastFrame = now;
+    requestAnimationFrame(checkFrame);
+  }
+  requestAnimationFrame(checkFrame);
+}
 
+let soundActivated = false;
+
+function showClassroom(seekSecs) {
+  if (videoStarted) return;
+  const vid = activeLesson?.videoId;
+  if (!vid) {
+    showToast("Error: No video ID found.");
+    return;
+  }
+  videoStarted = true;
+  fitPlayerViewport();
+  showControls();
+
+  const wrap = document.getElementById('video-wrap');
+  if (wrap && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fitPlayerViewport).observe(wrap);
+  } else {
+    window.addEventListener('resize', fitPlayerViewport);
+  }
+
+  createYTPlayer(seekSecs, vid);
+}
+
+function createYTPlayer(seekSecs, vid) {
+  if (!window.YT || !window.YT.Player) {
+    setTimeout(() => createYTPlayer(seekSecs, vid), 300);
+    return;
+  }
+
+  player = new YT.Player('yt-player', {
+    width: String(virtualW),
+    height: String(virtualH),
+    videoId: vid,
+    playerVars: {
+      autoplay: 1, controls: 0, disablekb: 1,
+      modestbranding: 1, rel: 0, fs: 0,
+      playsinline: 1, start: seekSecs, mute: 1,
+      origin: window.location.origin,
+    },
+    events: {
+      onReady:       onReady,
+      onStateChange: onStateChange,
+      onError:       onPlayerError,
+    }
+  });
+}
+
+function onReady(e) {
+  playerReady = true;
+  fitPlayerViewport();
+  if (soundActivated) {
+    try { e.target.unMute(); e.target.setVolume(100); } catch {}
+  }
+  e.target.playVideo();
+
+  if (!soundActivated) {
+    showSoundPill();
+  }
+  if (isRecordedMode) {
+    updateRecProgress();
+  }
+}
+
+function onStateChange(e) {
+  if (e.data === YT.PlayerState.PLAYING) {
+    document.getElementById('play-prompt').style.display = 'none';
+    fitPlayerViewport();
+    hasPlayedOnce = true;
+    startQualityGuard();
+    if (isRecordedMode) {
+      const playIcon = document.querySelector('#rec-play-btn span');
+      if (playIcon) playIcon.textContent = 'pause';
+      if (typeof player.setPlaybackRate === 'function') {
+        player.setPlaybackRate(REC_SPEEDS[recSpeedIdx]);
+      }
+      if (controlsVisible) startRecTick();
+      else updateRecProgress();
+    } else {
+      startRefreshTipTimer();
+    }
+  }
+  if (e.data === YT.PlayerState.BUFFERING) {
+    if (isRecordedMode) {
+      stopRecTick();
+      updateRecProgress();
+    }
+    if (hasPlayedOnce && !qualityDowngraded && (Date.now() - lastSeekTime > 4000)) {
+      const now = Date.now();
+      rebufferTimestamps.push(now);
+      rebufferTimestamps = rebufferTimestamps.filter(t => now - t < 45000);
+      if (rebufferTimestamps.length >= 2) {
+        downgradeTo1080p();
+      }
+    }
+  }
+  if (e.data === YT.PlayerState.PAUSED) {
+    if (isRecordedMode) {
+      stopRecTick();
+      updateRecProgress();
+      const playIcon = document.querySelector('#rec-play-btn span');
+      if (playIcon) playIcon.textContent = 'play_arrow';
+      persistRecordedProgress();
+      showControls();
+    } else if (!document.hidden) {
+      setTimeout(() => {
+        if (player && videoStarted && !isRecordedMode && !document.hidden) {
+          lastSeekTime = Date.now();   // suppress rebuffer counting for 4s after our own resume
+          player.playVideo();
+        }
+      }, 150);
+    }
+  }
+  if (e.data === YT.PlayerState.ENDED) {
+    if (isRecordedMode) {
+      saveRecPos(activeLesson?.videoId, 0);
+      showToast("Recording finished!");
+      location.reload();
+      return;
+    }
+    clearInterval(statusTick);
+    stopStudentCountUpdater();
+    document.getElementById('main').style.display       = 'none';
+    document.getElementById('bottom-bar').style.display = 'none';
+    document.getElementById('sync-btn').style.display   = 'none';
+    showStatusScreen('check_circle', "Class has ended!", "Great work today. See you next class! 📚", false, 0);
+    updatePastClassesBtn(false);
+  }
+}
+
+function onPlayerError(e) {
+  console.warn('YT player error:', e.data);
+}
+
+function showSoundPill() {
+  document.getElementById('sound-pill').style.display = 'flex';
+}
+function hideSoundPill() {
+  document.getElementById('sound-pill').style.display = 'none';
+}
+function enableSound() {
+  soundActivated = true;
+  if (player && playerReady) {
+    try { player.unMute(); player.setVolume(100); } catch {}
+    player.playVideo();
+  }
+  hideSoundPill();
+  document.getElementById('play-prompt').style.display = 'none';
+  showControls();
+}
+
+function userInitiatedPlay() {
+  soundActivated = true;
+  document.getElementById('play-prompt').style.display = 'none';
+  hideSoundPill();
+  if (player && playerReady) {
+    try { player.unMute(); player.setVolume(100); } catch {}
+    player.playVideo();
+  }
+  showControls();
+}
+
+// ── Refresh tip: shown 15s into playback (Desktop Mode only, max 3 sessions) ──
+const TIP_COUNT = 'srzone_tip_n', TIP_MAX = 5;
+let refreshTipDone = false, refreshTipHideTimer = null;
+
+function hideRefreshTip() {
+  clearTimeout(refreshTipHideTimer);
+  document.getElementById('refresh-tip')?.classList.remove('show');
+}
+
+function startRefreshTipTimer() {
+  if (refreshTipDone) return;
+  refreshTipDone = true;
+
+  const isDesktopMode = window.matchMedia('(pointer: coarse) and (min-width: 769px)').matches;
+  const n = +localStorage.getItem(TIP_COUNT) || 0;
+  if (!isDesktopMode || n >= TIP_MAX) return;
+
+  setTimeout(() => {
+    const tip = document.getElementById('refresh-tip');
+    if (!tip) return;
+    tip.classList.add('show');
+    localStorage.setItem(TIP_COUNT, String(n + 1));
+    refreshTipHideTimer = setTimeout(hideRefreshTip, 15000);
+  }, 12000);
+}
+
+function toggleMic() {
+  micOn = !micOn;
+  const btn = document.getElementById('mic-btn');
+  btn.classList.toggle('cc-off', !micOn);
+  btn.querySelector('span').textContent = micOn ? 'mic' : 'mic_off';
+  showToast(micOn ? 'Microphone is on' : 'Microphone is muted');
+}
+
+function toggleCam() {
+  camOn = !camOn;
+  const btn = document.getElementById('cam-btn');
+  btn.classList.toggle('cc-off', !camOn);
+  btn.querySelector('span').textContent = camOn ? 'videocam' : 'videocam_off';
+  showToast(camOn ? 'Video is on' : 'Video is off');
+}
+
+const handNames = ["Shobhit", "Aayusha", "Rohan", "Sneha", "Kiran", "Samir", "Pradip", "Smriti"];
+let handQueue = [];
+
+function toggleHand() {
+  handUp = !handUp;
+  document.getElementById('hand-btn').className = handUp ? 'ctrl-circle cc-hand-on' : 'ctrl-circle';
+  if (handUp) {
+    showToast('✋ Hand raised!');
+    showHandNotif('You');
+    simulateOtherHands();       // ← new line
+  } else {
+    document.getElementById('hand-notif').style.display = 'none';
+    handQueue = [];
+  }
+}
+
+function simulateOtherHands() {
+  const n = Math.floor(Math.random() * 3) + 1; // 1–3 other students
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      if (!handUp) return; // user already lowered hand, don't add more
+      const name = handNames[Math.floor(Math.random() * handNames.length)];
+      showHandNotif(name);
+    }, (i + 1) * 2200); // staggered: 2.2s, 4.4s, 6.6s
+  }
+}
+
+function showHandNotif(name) {
+  handQueue.push(name);
+  const notif = document.getElementById('hand-notif');
+  const list  = handQueue.map(n => n === 'You' ? '<strong>You</strong>' : n).join(', ');
+  notif.innerHTML = `✋ ${list} raised hand${handQueue.length > 1 ? 's' : ''}`;
+  notif.style.display = 'block';
+}
+
+let chatDestroyTimer = null;
+
+function destroyChat() {
+  clearTimeout(chatDestroyTimer);
+  chatDestroyTimer = null;
+  const frame  = document.getElementById('yt-chat-frame');
+  const loader = document.getElementById('chat-loader');
+  if (frame) {
+    frame.onload = null;
+    frame.src = 'about:blank';
+    frame.remove();
+  }
+  if (loader) loader.style.display = 'flex';
+  chatLoaded = false;
+}
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const panel  = document.getElementById('chat-panel');
+  const btn    = document.getElementById('chat-btn');
+  const loader = document.getElementById('chat-loader');
+
+  if (chatOpen) {
+    clearTimeout(chatDestroyTimer);
+    chatDestroyTimer = null;
+    panel.classList.add('open');
+    btn.className = 'ctrl-circle cc-chat-on';
+
+    // Lazy-load on first open (or after Fullscreen / 30s idle destroyed it); instant within 30s
+    if (!chatLoaded) {
+      if (loader) loader.style.display = 'flex';
+      const frame = document.createElement('iframe');
+      frame.id = 'yt-chat-frame';
+      frame.allow = 'autoplay';
+      frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-popups');
+      frame.style.display = 'none';
+      frame.onload = () => {
+        if (loader) loader.style.display = 'none';
+        frame.style.display = 'block';
+      };
+      frame.src = `https://www.youtube.com/live_chat?v=${CONFIG.ytChatStreamId}&embed_domain=${CONFIG.domain}&dark_theme=1`;
+      panel.appendChild(frame);
+      chatLoaded = true;
+    }
+
+    if (isMobile()) {
+      document.getElementById('bottom-bar').style.display = 'none';
+      
+    } else {
+      clearTimeout(controlsTimeout);
+    }
+  } else {
+    // Keep iframe warm for 30s for accidental closes, then destroy to free RAM/CPU
+    panel.classList.remove('open');
+    btn.className = 'ctrl-circle';
+    panel.style.height = '';
+
+    clearTimeout(chatDestroyTimer);
+    chatDestroyTimer = setTimeout(() => {
+      if (!chatOpen && chatLoaded) destroyChat();
+    }, 30000);
+
+    if (isMobile()) {
+      showControls();
+    } else {
+      controlsTimeout = setTimeout(hideControls, 4000);
+    }
+  }
+}
+
+// sometimes yt does not let you send msg immediately after sending one, bug fixed. 
+let unstickingChat = false;
+
+function unstickChatFrame() {
+  if (!chatOpen || unstickingChat) return;
+  const frame = document.getElementById('yt-chat-frame');
+  if (!frame) return;
+
+  unstickingChat = true;
+  window.focus();
+  frame.style.display = 'none';
+
+  // Wait for one full frame to paint with display: none so the browser
+  // resets the iframe's touch/IME input bridge, then restore it
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (chatOpen) frame.style.display = 'block';
+      unstickingChat = false;
+    }, 40);
+  });
+}
+
+if (window.visualViewport) {
+  let lastVvHeight = window.visualViewport.height;
+  window.visualViewport.addEventListener('resize', () => {
+    const vv = window.visualViewport;
+    const keyboardClosed = vv.height > lastVvHeight + 50;
+    lastVvHeight = vv.height;
+
+    if (chatOpen && keyboardClosed) {
+      unstickChatFrame();
+    }
+  });
+}
+
+// ── Fullscreen & Orientation Lock ─────────────────────────────
+function toggleFullscreen() {
+  const container = document.getElementById('video-col');
+  
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    if (container.requestFullscreen) {
+      container.requestFullscreen().catch(() => {});
+    } else if (container.webkitRequestFullscreen) {
+      container.webkitRequestFullscreen();
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+}
+
+document.addEventListener('fullscreenchange', handleFsChange);
+document.addEventListener('webkitfullscreenchange', handleFsChange);
+
+function handleFsChange() {
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  const icon = document.querySelector('#fs-btn span');
+  const recIcon = document.querySelector('#rec-fs-btn span');
+  
+  if (isFs) {
+    if (icon) icon.textContent = 'fullscreen_exit';
+    if (recIcon) recIcon.textContent = 'fullscreen_exit';
+    showControls(); 
+    
+    // Hide Chat button in fullscreen
+    const chatBtn = document.getElementById('chat-btn');
+    if (chatBtn) chatBtn.style.display = 'none';
+    
+    // Close chat drawer if open, and destroy iframe to free RAM/CPU during fullscreen
+    if (chatOpen) toggleChat();
+    if (chatLoaded) destroyChat();
+
+    // Force Landscape on Mobile
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (e) {}
+  } else {
+    if (icon) icon.textContent = 'fullscreen';
+    if (recIcon) recIcon.textContent = 'fullscreen';
+    
+    // Restore Chat button when exiting fullscreen
+    const chatBtn = document.getElementById('chat-btn');
+    if (chatBtn) chatBtn.style.display = 'flex';
+
+    // Unlock Orientation
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch (e) {}
+  }
+}
+
+// ── WhatsApp Teacher Support ─────────────────────────────────
+let capturedAskContext = null;
+
+function formatVideoTime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function openAskTeacher() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {}
+  }
+  // Snapshot the class & exact video timestamp the moment "Ask Teacher" is tapped
+  let currentSec = 0;
+  if (player && playerReady && typeof player.getCurrentTime === 'function') {
+    currentSec = player.getCurrentTime();
+  } else if (classStartTime) {
+    currentSec = (syncedNow() - classStartTime) / 1000;
+  }
+
+  capturedAskContext = {
+    title: activeLesson?.title || document.getElementById('tb-title')?.textContent || 'Live Class',
+    videoId: activeLesson?.videoId || '',
+    timeStr: formatVideoTime(currentSec)
+  };
+
+  // On mobile, close & destroy the chat drawer first so the modal sits cleanly onscreen
+  if (chatOpen && isMobile()) toggleChat();
+  document.getElementById('bottom-bar').style.display = 'none';
+  
+  document.getElementById('ask-teacher-modal').classList.add('active');
+  setTimeout(() => document.getElementById('teacher-question').focus(), 100);
+}
+
+function sendWhatsAppQuestion() {
+  const question = document.getElementById('teacher-question').value.trim();
+  if (!question) {
+    showToast("Please type a question first.");
+    return;
+  }
+
+  const myPhoneNumber = "9779744259921"; 
+
+  const ctx = capturedAskContext || {
+    title: todayClass?.title || 'Live Class',
+    timeStr: '00:00'
+  };
+
+  const message =
+    `${ctx.title} ${ctx.timeStr} \n` +
+    `${question}`;
+    
+  const encodedMessage = encodeURIComponent(message);
+  window.open(`https://wa.me/${myPhoneNumber}?text=${encodedMessage}`, '_blank');
+  
+  // Clean up
+  document.getElementById('ask-teacher-modal').classList.remove('active');
+  document.getElementById('teacher-question').value = ''; // clear for next time
+  capturedAskContext = null;
+  showControls();
+}
+
+function leaveClass() {
+  if (!confirm('Leave the classroom?')) return;
+  // Because the license is safely in localStorage, we can simply reload.
+  // This guarantees a perfectly clean slate and drops them back into the app.
+  location.reload(); 
+}
+
+// ── Simulated student count ───────────────────────────────────
+function simulatedCount() {
+  return CONFIG.studentCountBase + Math.round(Math.sin(Date.now() / 90000) * 4);
+}
+function updateStudentChip() {
+  document.getElementById('live-count').textContent = ` ${simulatedCount()}`;
+}
+function startStudentCountUpdater() {
+  if (studentCountInterval) return;
+  updateStudentChip();
+  studentCountInterval = setInterval(updateStudentChip, 30000);
+}
+function stopStudentCountUpdater() {
+  clearInterval(studentCountInterval);
+  studentCountInterval = null;
+}
+
+// ── App-Switch & Return Recovery ──────────────────────────────
+let wasBackgrounded = false;
+let lastReturnTime = 0;
+
+function handleClassroomReturn() {
+  if (isRecordedMode) return;
+  if (!videoStarted || !player || !playerReady || !classStartTime) return;
+  const nowMs = Date.now();
+  if (nowMs - lastReturnTime < 800) return; // debounce visibilitychange + focus firing together
+  lastReturnTime = nowMs;
+  wasBackgrounded = false;
+
+  const expectedElapsed = Math.max(0, Math.floor((syncedNow() - classStartTime) / 1000));
+  try {
+    const currentPos = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+    lastSeekTime = Date.now();   // always — any resume action we trigger may fire BUFFERING
+    if (Math.abs(expectedElapsed - currentPos) > 4) {
+      player.seekTo(expectedElapsed, true);
+    }
+    player.playVideo();
+  } catch (e) {}
+
+  // If browser autoplay policy blocked resume without a gesture, show the tap-to-resume overlay
+  setTimeout(() => {
+    if (!player || typeof player.getPlayerState !== 'function') return;
+    const state = player.getPlayerState();
+    if (state !== 1 && state !== 3) { // 1 = PLAYING, 3 = BUFFERING
+      document.getElementById('play-prompt').style.display = 'flex';
+    }
+  }, 700);
+}
+
+function persistRecordedProgress() {
+  if (isRecordedMode && activeLesson?.videoId && player && playerReady && typeof player.getCurrentTime === 'function') {
+    saveRecPos(activeLesson.videoId, player.getCurrentTime());
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasBackgrounded = true;
+    stopRecTick();
+    persistRecordedProgress();
+  } else if (isRecordedMode) {
+    wasBackgrounded = false;
+    updateRecProgress();
+    if (controlsVisible && player && playerReady && typeof player.getPlayerState === 'function' && player.getPlayerState() === 1) {
+      startRecTick();
+    }
+  } else if (wasBackgrounded) {
+    handleClassroomReturn();
+  }
+});
+
+window.addEventListener('pagehide', persistRecordedProgress);
+
+window.addEventListener('focus', () => {
+  if (!document.hidden && wasBackgrounded) {
+    handleClassroomReturn();
+  }
+});
+
+window.addEventListener('pageshow', e => {
+  if (e.persisted && !document.hidden) {
+    handleClassroomReturn();
+  }
+});
+
+// ── Android back button intercept ────────────────────────────
+history.pushState(null, '', location.href);
+window.addEventListener('popstate', () => {
+  history.pushState(null, '', location.href);
+  if (videoStarted) {
+    showToast(isRecordedMode ? 'Use the Exit button to leave recording' : 'Use the Leave button to exit class');
+  }
+});
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Right-click block ─────────────────────────────────────────
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('#video-wrap')) e.preventDefault();
+});
+
+// ── Utils ─────────────────────────────────────────────────────
+function fmtTime(d) {
+  const npt = new Date(d.getTime() + 345 * 60000);
+  let h = npt.getUTCHours();
+  const m = String(npt.getUTCMinutes()).padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+}
+function msToClock(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return [h, m, sec].map(x => String(x).padStart(2, '0')).join(':');
+}
+
+// ── Full-Screen Desktop Mode Overlay ─────────────────────────
+function isDesktopModeActive() {
+  const ua = navigator.userAgent || '';
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)
+    || (navigator.userAgentData && navigator.userAgentData.mobile === true);
+  // Catches Firefox Android, Xiaomi/Oppo, etc. that widen viewport without changing UA
+  const w = window.innerWidth;
+  const isDesktopViewport = (window.innerHeight >= w) ? w >= 769 : w >= 960;
+  return !isMobileUA || isDesktopViewport;
+}
+
+function checkDesktopMode() {
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const ua = navigator.userAgent || '';
+
+  if (!isTouch || !isCoarse || isDesktopModeActive()) return;
+
+  const gate = document.getElementById('desktop-mode-gate');
+  const titleEl = document.getElementById('dmg-title');
+  const descEl = document.getElementById('dmg-desc');
+  const animBox = document.getElementById('dmg-anim-box');
+  const copyBtn = document.getElementById('dmg-copy-btn');
+  const copyLabel = document.getElementById('dmg-copy-label');
+  const bypassBtn = document.getElementById('dmg-bypass-btn');
+  if (!gate || !titleEl || !descEl) return;
+
+  const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  if (isInApp) {
+    // Hard block in-app browsers (no bypass button after 10s)
+    titleEl.textContent = 'Full HD मा हेर्न Chrome / Safari खोल्नुहोस्';
+    if (animBox) animBox.style.display = 'none';
+    descEl.classList.remove('dm-steps');
+    descEl.style.cssText = 'font-size:14px;color:var(--text2);line-height:1.6;';
+    descEl.innerHTML = `
+      WhatsApp / Messenger भित्रबाट HD चल्दैन।<br><br>
+      माथिको <strong style="color:#fff;">⋮</strong> थिचेर <strong style="color:#fff;">Open in Chrome / Safari</strong> गर्नुहोस्, अनि <strong style="color:#fff;">Desktop site</strong> ON गर्नुहोस्।
+    `;
+    if (copyBtn) {
+      copyBtn.style.display = 'flex';
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(location.href);
+        if (copyLabel) copyLabel.textContent = 'Link Copied! Chrome/Safari मा Paste गर्नुहोस्';
+      });
+    }
+  } else {
+    if (isIOS) {
+      if (animBox) animBox.style.display = 'none';
+      descEl.innerHTML = `
+        <div class="dm-step-row"><span class="dm-step-num">1</span><span>Safari को <strong>aA</strong> (वा <strong>•••</strong>) आइकन थिच्नुहोस्</span></div>
+        <div class="dm-step-row"><span class="dm-step-num">2</span><span><strong>Request Desktop Website</strong> थिच्नुहोस्</span></div>
+      `;
+    }
+    if (bypassBtn) {
+      bypassBtn.textContent = 'मैले Desktop site ON गरिसकें, भित्र जानुहोस् →';
+      setTimeout(() => {
+        if (gate.style.display !== 'none') bypassBtn.style.display = 'inline-block';
+      }, 10000);
+    }
+  }
+
+  gate.style.display = 'flex';
+
+  // Auto-dismiss if browser switches to Desktop Mode without reloading
+  const onResizeCheck = () => {
+    if (isDesktopModeActive()) {
+      gate.style.display = 'none';
+      window.removeEventListener('resize', onResizeCheck);
+    }
+  };
+  window.addEventListener('resize', onResizeCheck);
+
+bypassBtn?.addEventListener('click', () => {
+  window.removeEventListener('resize', onResizeCheck);
+  gate.style.display = 'none';
+  const reminder = document.getElementById('desktop-mode-reminder');
+  if (reminder) reminder.style.display = 'flex';
+});
+
+  document.getElementById('dmr-close')?.addEventListener('click', () => {
+    const reminder = document.getElementById('desktop-mode-reminder');
+    if (reminder) reminder.style.display = 'none';
+  });
+}
+
+// Run immediately on page load
+window.addEventListener('DOMContentLoaded', checkDesktopMode);
+
+// ── DOM Bindings (replaces all inline onclick handlers) ──
+document.addEventListener('DOMContentLoaded', () => {
+  const bind = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
+  
+  bind('btn-submit', checkCode);
+  bind('sync-btn', manualSync);
+  bind('past-classes-btn', openPastClassesModal);
+  bind('btn-past-close', () => {
+    document.getElementById('past-classes-modal').classList.remove('active');
+  });
+  document.getElementById('past-classes-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'past-classes-modal') {
+      e.target.classList.remove('active');
+    }
+  });
+  bind('exit-rec-btn', () => {
+    persistRecordedProgress();
+    location.reload();
+  });
+  bind('live-now-btn', () => {
+    persistRecordedProgress();
+    location.reload();
+  });
+  bind('rec-ask-btn', openAskTeacher);
+  bind('rec-play-btn', toggleRecPlayPause);
+  bind('rec-rew-btn', () => skipRecSeconds(-10));
+  bind('rec-fwd-btn', () => skipRecSeconds(10));
+  bind('rec-speed-btn', cycleRecSpeed);
+  bind('rec-fs-btn', toggleFullscreen);
+
+  const seekEl = document.getElementById('rec-seek');
+  if (seekEl) {
+    const commitSeek = () => {
+      if (!isScrubbingRec) return;
+      isScrubbingRec = false;
+      const target = Number(seekEl.value);
+      if (player && playerReady && typeof player.seekTo === 'function') {
+        lastSeekTime = Date.now();
+        player.seekTo(target, true);
+        saveRecPos(activeLesson?.videoId, target);
+      }
+      showControls();
+    };
+    seekEl.addEventListener('input', () => {
+      isScrubbingRec = true;
+      document.getElementById('rec-cur-time').textContent = formatVideoTime(Number(seekEl.value));
+      clearTimeout(controlsTimeout);
+    });
+    seekEl.addEventListener('change', commitSeek);
+    seekEl.addEventListener('pointercancel', () => { isScrubbingRec = false; showControls(); });
+  }
+
+  bind('reset-key-btn', () => {
+    if (!confirm('Delete license key?')) return;
+    localStorage.removeItem('srzone_v2');
+    location.reload();
+  });
+  
+  bind('play-prompt', userInitiatedPlay);
+  bind('sound-pill', enableSound);
+  bind('mobile-fs-btn', toggleFullscreen);
+  bind('mobile-chat-btn', toggleChat);
+  bind('refresh-btn', () => {
+    location.reload();
+  });
+  
+  bind('mic-btn', toggleMic);
+  bind('cam-btn', toggleCam);
+  bind('hand-btn', toggleHand);
+  bind('chat-btn', toggleChat);
+  bind('fs-btn', toggleFullscreen);
+  bind('btn-leave', leaveClass);
+  
+  bind('btn-chat-close', toggleChat);
+  bind('refresh-tip-close', hideRefreshTip);
+  bind('btn-talk-teacher', openAskTeacher);
+  
+  bind('btn-teacher-cancel', () => {
+    document.getElementById('ask-teacher-modal').classList.remove('active');
+    showControls();
+  });
+  bind('btn-teacher-send', sendWhatsAppQuestion);
+});
+
+})();
 </script>
-<!-- decouple audio because obfuscating it together with whole code introduces audio lag --> 
-<script src="style.js" defer></script>
-
 </body>
 </html>

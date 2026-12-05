@@ -739,7 +739,6 @@ body {
 #past-classes-btn {
   background: var(--accent); color: #fff;
   border: none; border-radius: 999px;
-  box-shadow: 0 4px 15px rgba(8, 102, 255, 0.4);
   padding: 12px 28px; font-family: inherit;
   font-size: 15px; font-weight: 600; cursor: pointer;
   transition: all 0.2s;
@@ -1041,7 +1040,7 @@ body.rec-mode #bottom-bar {
     <span class="material-symbols-outlined" style="font-size:20px;">login</span> Enter Classroom
   </button>
   <button id="past-classes-btn" style="display:none; align-items:center; justify-content:center; gap:8px;">
-    <span class="material-symbols-outlined" style="font-size:20px;">history</span> Past Classes
+    <span class="material-symbols-outlined" style="font-size:20px;">history</span> Recorded Classes
   </button>
   <div id="student-count-status"></div>
 </div>
@@ -1225,7 +1224,7 @@ body.rec-mode #bottom-bar {
 <div id="past-classes-modal" class="modal-overlay">
   <div class="modal-box" style="max-height:82vh; display:flex; flex-direction:column;">
     <div class="past-modal-head">
-      <h3>Past Classes</h3>
+      <h3>Classes</h3>
       <button id="btn-past-close" class="past-close-btn" aria-label="Close">✕</button>
     </div>
     <div id="past-classes-list"></div>

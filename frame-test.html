@@ -745,11 +745,21 @@ body {
 }
 #past-classes-btn:hover { background: var(--accent-hover); }
 
+#past-classes-modal {
+  display: none;
+  opacity: 1;
+  transition: none;
+}
+#past-classes-modal.active {
+  display: flex;
+}
 #past-classes-modal .modal-box {
-  background: #1c1c1e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0;
   overflow: hidden;
+  transform: none;
+  transition: none;
 }
 .past-modal-head {
   padding: 18px 20px 14px;
@@ -766,30 +776,46 @@ body {
 }
 #past-classes-list {
   overflow-y: auto; display: flex; flex-direction: column;
-  padding: 4px 0 16px;
+  gap: 10px; padding: 14px 16px 18px;
+  contain: content; overscroll-behavior: contain;
 }
 .past-item {
-  width: 100%; background: transparent; border: none; border-radius: 0;
-  padding: 14px 20px; position: relative;
+  width: 100%; background: #222429;
+  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px;
+  padding: 14px 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   color: var(--text); font-family: inherit; text-align: left; cursor: pointer;
-  transition: background 0.15s;
 }
-.past-item + .past-item::before {
-  content: ""; position: absolute; top: 0; left: 20px; right: 20px;
-  height: 1px; background: rgba(255, 255, 255, 0.08);
+.past-item:active { background: #2c2f36; }
+.past-item.is-active {
+  background: rgba(8, 102, 255, 0.12);
+  border-color: rgba(8, 102, 255, 0.45);
 }
-.past-item:hover { background: rgba(255, 255, 255, 0.04); }
-.past-item:active { background: rgba(255, 255, 255, 0.09); }
-.past-item-day {
-  font-size: 12px; font-weight: 500; color: var(--text2);
+.past-item-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.past-day-badge {
+  background: rgba(255, 255, 255, 0.08); color: var(--text);
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
   font-variant-numeric: tabular-nums;
 }
-.past-item-status { color: #3b82f6; font-weight: 600; }
-.past-item-title { font-size: 15px; font-weight: 600; line-height: 1.35; margin-top: 3px; }
+.past-item.is-active .past-day-badge {
+  background: var(--accent); color: #fff;
+}
+.past-item-dur {
+  font-size: 11px; font-weight: 500; color: var(--text2);
+  font-variant-numeric: tabular-nums;
+}
+.past-item-status {
+  font-size: 11px; color: #60a5fa; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.past-item-title {
+  font-size: 15px; font-weight: 600; line-height: 1.38; margin-top: 6px;
+}
 .past-play-circle {
-  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.09); color: var(--text);
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1); color: var(--text);
   display: flex; align-items: center; justify-content: center;
 }
 .past-item.is-active .past-play-circle { background: var(--accent); color: #fff; }
@@ -867,17 +893,18 @@ body.rec-mode #bottom-bar {
 @media (pointer: coarse) and (min-width: 769px) {
   #past-classes-btn { padding: 32px 72px; font-size: 40px; gap: 18px !important; }
   #past-classes-btn .material-symbols-outlined { font-size: 46px !important; }
-  #past-classes-modal .modal-box { padding: 0 !important; }
-  .past-modal-head { padding: 36px 40px 28px; }
-  .past-modal-head h3 { font-size: 42px !important; }
-  .past-close-btn { width: 64px; height: 64px; font-size: 30px; }
-  #past-classes-list { padding: 8px 0 32px; }
-  .past-item { padding: 28px 40px; gap: 28px; }
-  .past-item + .past-item::before { left: 40px; right: 40px; }
-  .past-item-day { font-size: 25px; }
-  .past-item-title { font-size: 32px; margin-top: 6px; }
-  .past-play-circle { width: 68px; height: 68px; }
-  .past-play-circle svg { width: 28px; height: 28px; }
+  #past-classes-modal .modal-box { padding: 0 !important; width: 920px; }
+  .past-modal-head { padding: 36px 40px 30px; }
+  .past-modal-head h3 { font-size: 46px !important; }
+  .past-close-btn { width: 76px; height: 76px; font-size: 34px; }
+  #past-classes-list { gap: 22px; padding: 26px 32px 38px; }
+  .past-item { padding: 32px 34px; gap: 28px; border-radius: 26px; border-width: 2px; }
+  .past-item-meta { gap: 16px; }
+  .past-day-badge { font-size: 26px; padding: 7px 20px; }
+  .past-item-dur, .past-item-status { font-size: 26px; }
+  .past-item-title { font-size: 38px; line-height: 1.38; margin-top: 14px; }
+  .past-play-circle { width: 92px; height: 92px; }
+  .past-play-circle svg { width: 38px; height: 38px; }
 
   #rec-top-pills { top: 24px; left: 24px; right: 24px; gap: 16px; }
   .tb-exit-rec { font-size: 28px; padding: 16px 30px; gap: 10px; }
@@ -895,17 +922,18 @@ body.rec-mode #bottom-bar {
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
   #past-classes-btn { padding: 12px 32px; font-size: 18px; }
   #past-classes-btn .material-symbols-outlined { font-size: 22px !important; }
-  #past-classes-modal .modal-box { padding: 0 !important; }
+  #past-classes-modal .modal-box { padding: 0 !important; width: 640px; }
   .past-modal-head { padding: 14px 20px 12px; }
-  .past-modal-head h3 { font-size: 20px !important; }
-  .past-close-btn { width: 32px; height: 32px; font-size: 15px; }
-  #past-classes-list { padding: 4px 0 14px; }
-  .past-item { padding: 12px 20px; gap: 14px; }
-  .past-item + .past-item::before { left: 20px; right: 20px; }
-  .past-item-day { font-size: 13px; }
-  .past-item-title { font-size: 16px; margin-top: 2px; }
-  .past-play-circle { width: 36px; height: 36px; }
-  .past-play-circle svg { width: 15px; height: 15px; }
+  .past-modal-head h3 { font-size: 22px !important; }
+  .past-close-btn { width: 36px; height: 36px; font-size: 16px; }
+  #past-classes-list { gap: 10px; padding: 12px 16px 16px; }
+  .past-item { padding: 14px 18px; gap: 14px; border-radius: 14px; border-width: 1px; }
+  .past-item-meta { gap: 8px; }
+  .past-day-badge { font-size: 12px; padding: 3px 10px; }
+  .past-item-dur, .past-item-status { font-size: 12px; }
+  .past-item-title { font-size: 17px; margin-top: 6px; }
+  .past-play-circle { width: 42px; height: 42px; }
+  .past-play-circle svg { width: 18px; height: 18px; }
 
   body.rec-mode #bottom-bar {
     width: min(92vw, 720px) !important;
@@ -2095,11 +2123,15 @@ function stopRecTick() {
   recProgressTimer = null;
 }
 
-function getSavedRecPos(vid) {
+function getAllSavedRecPos() {
   try {
-    const map = _N_jsonParse.call(JSON, localStorage.getItem(REC_POS_KEY) || '{}');
-    return Math.max(0, Math.floor(Number(map[vid]) || 0));
-  } catch { return 0; }
+    return _N_jsonParse.call(JSON, localStorage.getItem(REC_POS_KEY) || '{}') || {};
+  } catch { return {}; }
+}
+
+function getSavedRecPos(vid) {
+  const map = getAllSavedRecPos();
+  return Math.max(0, Math.floor(Number(map[vid]) || 0));
 }
 
 function saveRecPos(vid, sec) {
@@ -2116,54 +2148,80 @@ function saveRecPos(vid, sec) {
   } catch {}
 }
 
+let lastPastRenderSig = '';
+
 function openPastClassesModal() {
   if (isRecordedMode) persistRecordedProgress();
+  const modalEl = document.getElementById('past-classes-modal');
   const listEl = document.getElementById('past-classes-list');
   const passed = getPassedLessons();
-  if (!listEl || !passed.length) return;
+  if (!modalEl || !listEl || !passed.length) return;
 
-  listEl.innerHTML = '';
-  for (let i = passed.length - 1; i >= 0; i--) {
-    const lesson = passed[i];
-    const dayNum = i + 1;
-    const isCurrent = isRecordedMode && activeLesson?.videoId === lesson.videoId;
-    const savedSec = getSavedRecPos(lesson.videoId);
-    const hasResume = !isCurrent && savedSec > 10;
+  const posMap = getAllSavedRecPos();
+  const currentVid = isRecordedMode ? (activeLesson?.videoId || '') : '';
+  const renderSig = `${passed.length}|${currentVid}|${JSON.stringify(posMap)}`;
 
-    const btn = document.createElement('button');
-    btn.className = 'past-item' + (isCurrent || hasResume ? ' is-active' : '');
+  if (renderSig !== lastPastRenderSig) {
+    lastPastRenderSig = renderSig;
+    const frag = document.createDocumentFragment();
 
-    const left = document.createElement('div');
-    left.style.minWidth = '0';
+    for (let i = passed.length - 1; i >= 0; i--) {
+      const lesson = passed[i];
+      const dayNum = i + 1;
+      const isCurrent = currentVid === lesson.videoId;
+      const savedSec = Math.max(0, Math.floor(Number(posMap[lesson.videoId]) || 0));
+      const hasResume = !isCurrent && savedSec > 10;
 
-    const dayEl = document.createElement('div');
-    dayEl.className = 'past-item-day';
-    if (isCurrent) {
-      dayEl.innerHTML = `Day ${dayNum} · <span class="past-item-status">Playing</span>`;
-    } else if (hasResume) {
-      dayEl.innerHTML = `Day ${dayNum} · <span class="past-item-status">Resume ${formatVideoTime(savedSec)}</span>`;
-    } else {
-      dayEl.textContent = `Day ${dayNum}`;
+      const btn = document.createElement('button');
+      btn.className = 'past-item' + (isCurrent || hasResume ? ' is-active' : '');
+
+      const left = document.createElement('div');
+      left.style.minWidth = '0';
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'past-item-meta';
+
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'past-day-badge';
+      badgeEl.textContent = `Day ${dayNum}`;
+      metaEl.appendChild(badgeEl);
+
+      if (lesson.length) {
+        const durEl = document.createElement('span');
+        durEl.className = 'past-item-dur';
+        durEl.textContent = `${lesson.length} min`;
+        metaEl.appendChild(durEl);
+      }
+
+      if (isCurrent || hasResume) {
+        const statusEl = document.createElement('span');
+        statusEl.className = 'past-item-status';
+        statusEl.textContent = isCurrent ? '• Playing' : `• Resume ${formatVideoTime(savedSec)}`;
+        metaEl.appendChild(statusEl);
+      }
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'past-item-title';
+      titleEl.textContent = lesson.title;
+      left.append(metaEl, titleEl);
+
+      const right = document.createElement('div');
+      right.className = 'past-play-circle';
+      right.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>`;
+
+      btn.append(left, right);
+      btn.addEventListener('click', () => {
+        modalEl.classList.remove('active');
+        startRecordedClass(lesson, dayNum);
+      });
+      frag.appendChild(btn);
     }
 
-    const titleEl = document.createElement('div');
-    titleEl.className = 'past-item-title';
-    titleEl.textContent = lesson.title;
-    left.append(dayEl, titleEl);
-
-    const right = document.createElement('div');
-    right.className = 'past-play-circle';
-    right.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>`;
-
-    btn.append(left, right);
-    btn.addEventListener('click', () => {
-      document.getElementById('past-classes-modal').classList.remove('active');
-      startRecordedClass(lesson, dayNum);
-    });
-    listEl.appendChild(btn);
+    listEl.innerHTML = '';
+    listEl.appendChild(frag);
   }
 
-  document.getElementById('past-classes-modal').classList.add('active');
+  modalEl.classList.add('active');
 }
 
 function startRecordedClass(lesson, dayNum) {
@@ -2171,7 +2229,7 @@ function startRecordedClass(lesson, dayNum) {
     showToast("Error: Recording unavailable.");
     return;
   }
-  if (videoStarted && activeLesson?.videoId === lesson.videoId) {
+  if (videoStarted && isRecordedMode && activeLesson?.videoId === lesson.videoId) {
     showControls();
     return;
   }
@@ -2200,6 +2258,7 @@ function startRecordedClass(lesson, dayNum) {
 
   activeLesson = { videoId: lesson.videoId, title: `Day ${dayNum}: ${lesson.title}` };
   document.getElementById('tb-title').textContent = activeLesson.title;
+  hideStatusScreen();
 
   if (videoStarted) {
     if (player && playerReady && typeof player.loadVideoById === 'function') {
@@ -2210,13 +2269,13 @@ function startRecordedClass(lesson, dayNum) {
         try { player.unMute(); player.setVolume(100); } catch {}
       }
       showControls();
+      checkState();
     } else {
       location.reload();
     }
     return;
   }
 
-  hideStatusScreen();
   showClassroom(resumeSec);
   checkState();
 }
@@ -2462,9 +2521,10 @@ function onStateChange(e) {
     }
     clearInterval(statusTick);
     stopStudentCountUpdater();
-    document.getElementById('main').style.display       = 'none';
-    document.getElementById('bottom-bar').style.display = 'none';
-    document.getElementById('sync-btn').style.display   = 'none';
+    document.getElementById('main').style.display          = 'none';
+    document.getElementById('bottom-bar').style.display    = 'none';
+    document.getElementById('sync-btn').style.display      = 'none';
+    document.getElementById('reset-key-btn').style.display = 'flex';
     showStatusScreen('check_circle', "Class has ended!", "Great work today. See you next class! 📚", false, 0);
     updatePastClassesBtn(false);
   }

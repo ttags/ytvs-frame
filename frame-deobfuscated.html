@@ -581,7 +581,7 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
         .modal-actions button {
             width: 100%;
             padding: 9px 16px;
-            border-radius: 999px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -652,7 +652,7 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
         /* 15-Second Cooldown Animation (Stretched Pop) */
         .ad-strip.is-cooldown {
             border-color: #22c55e;
-            animation: cooldown-glow 15s linear forwards;
+            animation: cooldown-glow 8s linear forwards;
         }
         @keyframes cooldown-glow {
             0%   { box-shadow: 0 0 20px rgba(34, 197, 94, 0.6); }
@@ -662,7 +662,7 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
 
         /* Locked State */
         .ad-strip.is-locked {
-           border-color: #007aff;
+           border-color: #000;
         }
 
         /* The new score badge - Dark background so Gold always pops */
@@ -1771,7 +1771,7 @@ async function getKey() {
         strip.classList.remove('is-cooldown');
         strip.classList.add('is-locked');
         document.getElementById('ad-strip-text').innerHTML =
-            '🔒 Player locked<span>Tap on screen to unlock.</span>';
+            '🔒 Player locked<span>Double-tap screen to unlock.</span>';
     }
 
     function adReturnFromAd() {
@@ -1783,11 +1783,7 @@ async function getKey() {
         adUpdateCount(true);
         adShowCooldown(); // Triggers the 15s green breathing effect
         floatPlus();
-        playBlip(); // Audio hit
-        
-        // Match particle color to score tier
-        const pColor = adCount >= 5 ? '#a855f7' : adCount >= 3 ? '#ef4444' : '#22c55e';
-        spawnParticles(adCount >= 5 ? 16 : 8, pColor);
+        if (window.celebrateBig) celebrateBig(); else playBlip();
         
         armLockOrLockNow();
     }
@@ -1868,7 +1864,7 @@ async function getKey() {
         }
     }
 
-    const LOCK_QUIET_MS = 15000;
+    const LOCK_QUIET_MS = 8000;
     let lockTimer = null;
     let shieldLocked = false;
 
@@ -1931,8 +1927,25 @@ async function getKey() {
     const _shieldEl = document.getElementById('touch-shield');
     if (_shieldEl && !_shieldEl._wired) {
         _shieldEl._wired = true;
+        let firstTapAt = 0, tapResetTimer = null;
         _shieldEl.addEventListener('click', () => {
-            if (shieldLocked) showUnlockModal();
+            if (!shieldLocked) return;
+            const now = Date.now();
+            if (firstTapAt && now - firstTapAt <= 2000) {
+                firstTapAt = 0;
+                clearTimeout(tapResetTimer);
+                adShowLocked();
+                showUnlockModal();
+                return;
+            }
+            firstTapAt = now;
+            document.getElementById('ad-strip-text').innerHTML =
+                '🔒 Player locked<span>Tap again to unlock.</span>';
+            clearTimeout(tapResetTimer);
+            tapResetTimer = setTimeout(() => {
+                firstTapAt = 0;
+                if (shieldLocked) adShowLocked();
+            }, 2000);
         });
     }
 
@@ -2340,6 +2353,22 @@ window.addEventListener('blur', () => {
 
     async function handleServerButtonClick() {
         if (!serverModal || !serverListEl) return;
+        const _cp = new URLSearchParams(window.location.search);
+        const rawBack = _cp.get('back');
+        if (rawBack) {
+            try {
+                const decoded = rawBack.includes('%') ? decodeURIComponent(rawBack) : rawBack;
+                const backUrl = new URL(decoded, window.location.origin);
+                if (isHttpUrl(backUrl.toString())) {
+                    backUrl.hash = 'show_btn';
+                    window.bypassUnloadGuard = true;
+                    window.location.href = backUrl.toString();
+                    return;
+                }
+            } catch (_) { /* malformed → fall through to legacy path */ }
+        }
+
+        // ── Legacy path: inline fetch + list via `return` param ────────
         serverModal.classList.add('active');
 
         if (isFetchingServers) return;
@@ -2652,6 +2681,7 @@ if (themeBtn) {
 
 </script>
 <!-- decouple audio because obfuscating it together with whole code introduces audio lag --> 
+<script src="confetti.js" defer></script>
 <script src="style.js" defer></script>
 
 </body>

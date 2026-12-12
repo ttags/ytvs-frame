@@ -1788,6 +1788,16 @@ async function getKey() {
         armLockOrLockNow();
     }
 
+    function isLikelyFrameAd() {
+        if (shieldLocked) return false;
+        if (document.activeElement === contentFrame) return true;
+        // Handles both delayed activeElement updates on first tap and iOS Safari
+        // leaving activeElement on <body>. Clicking any parent button (Share,
+        // Server, Chat, Refresh, Fullscreen) moves activeElement off <body>.
+        if (document.activeElement === document.body || document.activeElement === null) return true;
+        return false;
+    }
+
     // Bulletproof return detection
     function handlePageReturn() {
         if (!adStateKey || !adStarted) return;
@@ -1800,7 +1810,7 @@ async function getKey() {
     document.addEventListener('visibilitychange', () => {
         if (!adStateKey || !adStarted) return;
         if (document.hidden) {
-            adClickedInFrame = (document.activeElement === contentFrame);
+            adClickedInFrame = isLikelyFrameAd();
             adNSset('cif', adClickedInFrame ? '1' : '0');
 
             if (adClickedInFrame && typeof window.adOpenedSound === 'function') {
@@ -1840,6 +1850,7 @@ async function getKey() {
                 adReturnFromAd();
             } else {
                 adShowWaiting();
+                armLockOrLockNow();
             }
             loadIntoFrame(url);
         } else {

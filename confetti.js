@@ -5,7 +5,8 @@
   /* 
   Did not use the buzz, or vibration as it feels cheap on low end android devices, 
   When leaving the site, add a fixed downward going chime so users in long term associate that with ad opening. 
-  Do not add the ad counter, as that might look like incentivizing or encouraging users to increase that number more. 
+  Do not add the ad counter, as that might look like incentivizing or encouraging users to increase that number more.
+  Plus UX wise, its not a score to celebrate, its the permanent memory of how much time they were interrupted so dont keep the numbers. 
   */
   
   const Z = 99999, COLORS = ['#FFD700', '#d900ff', '#ff0033', '#00e5ff', '#ffffff'];

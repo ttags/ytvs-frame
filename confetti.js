@@ -179,7 +179,7 @@
 
   /* ---------- Sound ---------- */
   const Snd = (function () {
-    let ac = null, master = null, enabled = true, volume = 0.5;
+    let ac = null, master = null, enabled = true, volume = 1.0;
     const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
     function init() {
       if (ac) return ac;
@@ -220,13 +220,33 @@
       }
     }
     
+    function thickNote(f, t, dur, g) {
+      const main = ac.createOscillator(), sub = ac.createOscillator();
+      const subGain = ac.createGain(), env = ac.createGain();
+      main.type = 'triangle';
+      sub.type = 'sine';
+      main.frequency.setValueAtTime(f, t);
+      sub.frequency.setValueAtTime(f * 0.5, t);
+      subGain.gain.value = 0.85;
+      main.connect(env);
+      sub.connect(subGain);
+      subGain.connect(env);
+      env.connect(master);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(g, t + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      main.start(t); sub.start(t);
+      main.stop(t + dur + 0.04); sub.stop(t + dur + 0.04);
+    }
+
     function playOpen() {
-  if (!enabled || !init()) return;
-  if (ac.state === 'suspended') ac.resume();
-  const t = ac.currentTime + 0.02;
-  note(784, t, 0.35, 0.11, 'triangle');          // G5
-  note(523.25, t + 0.16, 0.7, 0.11, 'triangle'); // C5
-}
+      if (!enabled || !init()) return;
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime;
+      thickNote(392.00, t, 0.18, 0.28);         // G4 + G3 (0ms)
+      thickNote(329.63, t + 0.065, 0.18, 0.30); // E4 + E3 (65ms)
+      thickNote(261.63, t + 0.13, 0.48, 0.34);  // C4 + C3 (130ms)
+    }
     
     function unlock() { if (init() && ac.state === 'suspended') ac.resume(); }
     addEventListener('pointerdown', unlock, { once: true, passive: true });

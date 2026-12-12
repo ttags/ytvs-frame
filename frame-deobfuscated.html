@@ -1802,6 +1802,10 @@ async function getKey() {
         if (document.hidden) {
             adClickedInFrame = (document.activeElement === contentFrame);
             adNSset('cif', adClickedInFrame ? '1' : '0');
+
+            if (adClickedInFrame && typeof window.adOpenedSound === 'function') {
+                window.adOpenedSound();
+            }
         } else {
             handlePageReturn();
         }
@@ -2182,6 +2186,15 @@ window.addEventListener('blur', () => {
         chatVisible = true;
         chatSection.classList.add('open');
         setChatButtonLabel(true);
+
+        // Scroll just past the logo so the toolbar, video, and chat input are all visible
+        requestAnimationFrame(() => {
+            const anchor = document.querySelector('.toolbar') || document.getElementById('player-container');
+            if (anchor) {
+                const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 8);
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        });
 
         // Lazy-load on first show only (site #2 pattern)
         if (!chatLoaded) {

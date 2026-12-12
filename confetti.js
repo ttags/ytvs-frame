@@ -1,6 +1,13 @@
 /* confetti.js: "AD CLOSED" celebration (dim + 4-side confetti + praise + chime) */
 (function () {
   'use strict';
+  
+  /* 
+  Did not use the buzz, or vibration as it feels cheap on low end android devices, 
+  When leaving the site, add a fixed downward going chime so users in long term associate that with ad opening. 
+  Do not add the ad counter, as that might look like incentivizing or encouraging users to increase that number more. 
+  */
+  
   const Z = 99999, COLORS = ['#FFD700', '#d900ff', '#ff0033', '#00e5ff', '#ffffff'];
   const MAX_PARTS = 700, SHOW_MS = 2400, COUNT = { 1: 120, 2: 180, 3: 260 };
   const BASE = { 1: 120, 2: 170, 3: 230 }, VW = { 1: 0.17, 2: 0.21, 3: 0.26 };
@@ -211,16 +218,27 @@
         note(2637, t0 + n * step + 0.07, 0.8, 0.03);
       }
     }
+    
+    function playOpen() {
+  if (!enabled || !init()) return;
+  if (ac.state === 'suspended') ac.resume();
+  const t = ac.currentTime + 0.02;
+  note(784, t, 0.35, 0.11, 'triangle');          // G5
+  note(523.25, t + 0.16, 0.7, 0.11, 'triangle'); // C5
+}
+    
     function unlock() { if (init() && ac.state === 'suspended') ac.resume(); }
     addEventListener('pointerdown', unlock, { once: true, passive: true });
     return {
       play: play,
+      open: playOpen,
+      
       set: function (on, v) { enabled = !!on; if (v != null) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; } }
     };
   })();
 
   // If the pop-under tab is in front, wait until the visitor comes back.
-  let pending = null, buzz = true;
+  let pending = null;
   function whenVisible(fn) {
     if (document.hidden) pending = fn; else fn();
   }
@@ -234,7 +252,7 @@
     fireConfetti(COUNT[tier]);
     showWord(tier);
     Snd.play(tier);
-    if (buzz && navigator.vibrate) { try { navigator.vibrate(tier === 1 ? 12 : tier === 2 ? [18, 30, 18] : [25, 40, 25, 40, 45]); } catch (e) {} }
+
   }
   function celebrate(tier) {
     tier = +tier;
@@ -257,6 +275,7 @@
   window.celebrate = celebrate;
   window.celebrateBig = celebrateBig;
   window.fireConfetti = fireConfetti;
-  window.setFxHaptics = function (on) { buzz = !!on; };
+  window.setFxHaptics = function () {}; // kept so old calls don't throw
   window.setFxSound = Snd.set;
+  window.adOpenedSound = Snd.open;
 })();

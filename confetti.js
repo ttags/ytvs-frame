@@ -1,17 +1,19 @@
 /* confetti.js: "AD CLOSED" celebration (dim + 4-side confetti + praise + chime) */
 (function () {
   'use strict';
-  
-  /* 
-  Did not use the buzz, or vibration as it feels cheap on low end android devices, 
-  When leaving the site, add a fixed downward going chime so users in long term associate that with ad opening. 
+
+  /*
+  Did not use the buzz, or vibration as it feels cheap on low end android devices,
+  When leaving the site, add a fixed downward going chime so users in long term associate that with ad opening.
   Do not add the ad counter, as that might look like incentivizing or encouraging users to increase that number more.
-  Plus UX wise, its not a score to celebrate, its the permanent memory of how much time they were interrupted so dont keep the numbers. 
+  Remoced tier system as not needed and only one is better
+  CPU, GPU aware optimization for low end devices 
+  Plus UX wise, its not a score to celebrate, its the permanent memory of how much time they were interrupted so dont keep the numbers.
   */
-  
+
   const Z = 99999, COLORS = ['#FFD700', '#d900ff', '#ff0033', '#00e5ff', '#ffffff'];
-  const MAX_PARTS = 700, SHOW_MS = 2400, COUNT = { 1: 120, 2: 180, 3: 260 };
-  const BASE = { 1: 120, 2: 170, 3: 230 }, VW = { 1: 0.17, 2: 0.21, 3: 0.26 };
+  const MAX_PARTS = 520, SHOW_MS = 2400, COUNT = 260, COUNT2 = 200;  // first wave, second wave
+  const BASE = 230, VW = 0.26;                                        // word size (px cap, share of screen width)
   const FONT = "'Fredoka',system-ui,Roboto,'Segoe UI',Arial,sans-serif";
   const THEMES = [
     ['#fff6a8', '#ffd21f', '#ff9d00', '#7a2d00'],
@@ -20,12 +22,13 @@
     ['#e4ffc7', '#7be83a', '#1fa84a', '#0b4a1f'],
     ['#f1deff', '#b565ff', '#6b21d9', '#2c0b66']
   ];
-  const WORDS = {
-    1: ['Nice!', 'Good!', 'Sweet!', 'Cool!', 'Yay!'],
-    2: ['Great!', 'Awesome!', 'Super!', 'Wow!'],
-    3: ['Amazing!', 'Legend!', 'Epic!', 'Superb!']
-  };
+  const WORDS = [
+    'Nice!', 'Good!', 'Sweet!', 'Cool!', 'Yay!',
+    'Great!', 'Awesome!', 'Super!', 'Wow!',
+    'Amazing!', 'Legend!', 'Epic!', 'Superb!'
+  ];
   const rnd = Math.random;
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const mk = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
 
   function css() {
@@ -35,7 +38,7 @@
 .gfx-dim,.gfx-canvas,.gfx-layer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .gfx-dim{z-index:${Z - 2};opacity:0;background:radial-gradient(ellipse at center,rgba(12,6,32,.62),rgba(5,2,16,.86));animation:gfx-dim ${SHOW_MS}ms ease-out both}
 @keyframes gfx-dim{0%{opacity:0}10%,78%{opacity:1}100%{opacity:0}}
-.gfx-canvas{z-index:${Z - 1}}
+.gfx-canvas{z-index:${Z - 1};display:none}
 .gfx-layer{z-index:${Z};overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .gfx-rays{position:absolute;left:50%;top:50%;width:130vmin;height:130vmin;margin:-65vmin 0 0 -65vmin;opacity:0;
   background:repeating-conic-gradient(rgba(255,220,120,.22) 0 10deg,transparent 10deg 20deg);
@@ -59,15 +62,18 @@
 .gfx-spark{position:absolute;left:50%;top:50%;line-height:1;opacity:0;animation:gfx-spark 1.2s ease-out both}
 @keyframes gfx-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%,65%{opacity:1}
   100%{opacity:0;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(var(--sr)) scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.gfx-rays,.gfx-spark,.gfx-canvas{display:none}.gfx-lw{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.gfx-rays,.gfx-spark,.gfx-canvas{display:none!important}.gfx-lw{animation:none}}`;
     document.head.appendChild(s);
   }
 
   /* ---------- Confetti ---------- */
   let cv, cx, W = 0, H = 0, running = false, prev = 0, ci = 0;
+  let q = 1, slow = 0;                       // [opt 1] quality factor + slow-frame counter
   const parts = [], pool = [];
 
   function resize() {
+    // [extra] ignore mobile address-bar show/hide (small height-only changes): avoids reallocating the canvas
+    if (cv.width && innerWidth === W && Math.abs(innerHeight - H) < 150) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight;
     cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
@@ -81,23 +87,44 @@
     cx = cv.getContext('2d');
     resize(); addEventListener('resize', resize);
   }
+  // [opt 1] low FPS detected: drop every 2nd particle
+  function thin() {
+    let k = 0;
+    for (let i = 0; i < parts.length; i++) { if (i & 1) pool.push(parts[i]); else parts[k++] = parts[i]; }
+    parts.length = k;
+  }
   function tick(now) {
-    const dt = Math.max(0, Math.min((now - prev) / 16.667, 3)); prev = now;
+    const ms = now - prev; prev = now;
+    const dt = Math.max(0, Math.min(ms / 16.667, 3));
     const drag = Math.pow(0.97, dt);
-    cx.clearRect(0, 0, W, H);
+    // [opt 1] if frames stay slow for ~8 frames, halve particles now and for all future bursts
+    if (ms > 34 && ms < 250) { if (++slow > 8 && q > 0.5) { q = 0.5; thin(); } } else if (slow > 0) slow--;
+
     let n = 0;
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
       p.vx *= drag; p.vy = p.vy * drag + 0.26 * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-      if (p.life <= 0 || (p.y > H + 30 && p.vy > 0)) { pool.push(p); continue; }
+      // [opt 3] also recycle particles that left the screen sideways
+      if (p.life <= 0 || (p.y > H + 30 && p.vy > 0) || p.x < -150 || p.x > W + 150) { pool.push(p); continue; }
       parts[n++] = p;
-      cx.globalAlpha = p.life < 30 ? p.life / 30 : 1;
-      cx.fillStyle = COLORS[p.c];
-      cx.fillRect(p.x, p.y, p.r, p.r * (0.25 + 0.55 * Math.abs(Math.sin(p.life * 0.18))));
     }
-    parts.length = n; cx.globalAlpha = 1;
-    if (n) requestAnimationFrame(tick); else running = false;
+    parts.length = n;
+
+    cx.clearRect(0, 0, W, H);
+    // [opt 2] draw one colour at a time: 5 style changes per frame instead of one per particle
+    for (let c = 0; c < COLORS.length; c++) {
+      cx.fillStyle = COLORS[c]; let la = -1;
+      for (let i = 0; i < n; i++) {
+        const p = parts[i]; if (p.c !== c) continue;
+        const a = p.life < 30 ? p.life / 30 : 1;
+        if (a !== la) { cx.globalAlpha = a; la = a; }
+        cx.fillRect(p.x, p.y, p.r, p.r * (0.25 + 0.55 * Math.abs(Math.sin(p.life * 0.18))));
+      }
+    }
+    cx.globalAlpha = 1;
+    if (n) requestAnimationFrame(tick);
+    else { running = false; cx.clearRect(0, 0, W, H); cv.style.display = 'none'; } // [extra] hide idle canvas
   }
   function add(x, y, vx, vy) {
     if (parts.length >= MAX_PARTS) return;
@@ -108,8 +135,10 @@
   }
   // With x,y: a burst from that point. Without: confetti from all four sides.
   function fireConfetti(count, x, y) {
+    if (REDUCED) return;                     // reduced-motion users: no confetti at all
     canvas();
     count = (count == null || isNaN(count)) ? 200 : Math.max(0, Math.floor(count));
+    count = Math.round(count * q);           // [opt 1] respect adaptive quality
     const burst = x != null && y != null && !isNaN(x) && !isNaN(y);
     for (let i = 0; i < count; i++) {
       const side = i % 4;
@@ -121,20 +150,20 @@
         add(dir === 1 ? -10 : W + 10, rnd() * H * 0.8, dir * W * (0.008 + rnd() * 0.014), -rnd() * 8);
       }
     }
-    if (!running && parts.length) { running = true; prev = performance.now(); requestAnimationFrame(tick); }
+    if (!running && parts.length) { running = true; prev = performance.now(); cv.style.display = 'block'; requestAnimationFrame(tick); }
   }
 
   /* ---------- Praise ---------- */
   let layer, dim, lastWord = '', rm = 0;
-  function pick(t) {
-    const l = WORDS[t]; let w;
-    do { w = l[(rnd() * l.length) | 0]; } while (w === lastWord && l.length > 1);
+  function pick() {
+    let w;
+    do { w = WORDS[(rnd() * WORDS.length) | 0]; } while (w === lastWord);
     return (lastWord = w);
   }
   const SPARKS = ['⭐', '✨', '💫'];
-  function sparkles(tier) {
+  function sparkles() {
     const reach = Math.min(innerWidth, innerHeight);
-    for (let i = 0; i < tier * 4; i++) {
+    for (let i = 0; i < 12; i++) {
       const sp = mk('span', 'gfx-spark'), a = rnd() * Math.PI * 2, d = reach * (0.28 + rnd() * 0.34) + 60;
       sp.textContent = SPARKS[(rnd() * 3) | 0];
       sp.style.setProperty('--dx', Math.cos(a) * d + 'px');
@@ -144,7 +173,7 @@
       layer.appendChild(sp);
     }
   }
-  function showWord(tier) {
+  function showWord() {
     css();
     if (!layer) { layer = mk('div', 'gfx-layer'); document.documentElement.appendChild(layer); }
     layer.textContent = '';
@@ -152,14 +181,14 @@
     dim = mk('div', 'gfx-dim');
     document.documentElement.appendChild(dim);
     layer.appendChild(mk('div', 'gfx-rays'));
-    sparkles(tier);
+    sparkles();
 
     const badge = mk('div', 'gfx-badge'), check = mk('span', 'gfx-tick');
     check.textContent = '✓';
     badge.append(check, 'AD CLOSED');
     layer.appendChild(badge);
 
-    const text = pick(tier).toUpperCase(), th = THEMES[(rnd() * THEMES.length) | 0];
+    const text = pick().toUpperCase(), th = THEMES[(rnd() * THEMES.length) | 0];
     const w = mk('div', 'gfx-word');
     for (let i = 0; i < text.length; i++) {
       const lw = mk('span', 'gfx-lw'); lw.style.setProperty('--i', i);
@@ -169,7 +198,7 @@
     w.style.setProperty('--rot', (rnd() * 8 - 4).toFixed(2) + 'deg');
     w.style.setProperty('--c1', th[0]); w.style.setProperty('--c2', th[1]);
     w.style.setProperty('--c3', th[2]); w.style.setProperty('--o', th[3]);
-    const fs = Math.min(BASE[tier], innerWidth * VW[tier]);
+    const fs = Math.min(BASE, innerWidth * VW);
     w.style.fontSize = fs + 'px';
     layer.appendChild(w);
     const avail = innerWidth * 0.92, nat = w.offsetWidth;
@@ -207,19 +236,17 @@
       e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
     }
-    function play(tier) {
+    function play() {
       if (!enabled || !init()) return;
       if (ac.state === 'suspended') ac.resume();
-      const n = tier === 1 ? 2 : tier === 2 ? 3 : 5, step = tier === 3 ? 0.07 : 0.085;
+      const n = 5, step = 0.07;
       const start = (rnd() * (SCALE.length - n + 1)) | 0, t0 = ac.currentTime + 0.02;
       for (let i = 0; i < n; i++) note(SCALE[start + i], t0 + i * step, i === n - 1 ? 1.6 : 0.9, 0.16 + i * 0.015);
-      if (tier === 3) {
-        note(261.63, t0, 1.9, 0.13, 'triangle');
-        note(2093, t0 + n * step, 0.7, 0.04);
-        note(2637, t0 + n * step + 0.07, 0.8, 0.03);
-      }
+      note(261.63, t0, 1.9, 0.13, 'triangle');
+      note(2093, t0 + n * step, 0.7, 0.04);
+      note(2637, t0 + n * step + 0.07, 0.8, 0.03);
     }
-    
+
     function thickNote(f, t, dur, g) {
       const main = ac.createOscillator(), sub = ac.createOscillator();
       const subGain = ac.createGain(), env = ac.createGain();
@@ -247,13 +274,13 @@
       thickNote(329.63, t + 0.065, 0.18, 0.30); // E4 + E3 (65ms)
       thickNote(261.63, t + 0.13, 0.48, 0.34);  // C4 + C3 (130ms)
     }
-    
+
     function unlock() { if (init() && ac.state === 'suspended') ac.resume(); }
     addEventListener('pointerdown', unlock, { once: true, passive: true });
     return {
       play: play,
       open: playOpen,
-      
+
       set: function (on, v) { enabled = !!on; if (v != null) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; } }
     };
   })();
@@ -269,31 +296,32 @@
     setTimeout(fn, 150);
   });
 
-  function run(tier) {
-    fireConfetti(COUNT[tier]);
-    showWord(tier);
-    Snd.play(tier);
-
-  }
-  function celebrate(tier) {
-    tier = +tier;
-    if (tier !== 1 && tier !== 2 && tier !== 3) { const r = rnd(); tier = r < 0.5 ? 1 : r < 0.85 ? 2 : 3; }
-    whenVisible(() => run(tier));
-    return tier;
-  }
-  // Big mode for ad close: tier 3 plus a second wave from all sides
+  // The one and only celebration: big confetti from all sides + second wave, random praise word, 5-note chime
+  let waveTimer = 0;
   function celebrateBig() {
-    whenVisible(() => { run(3); setTimeout(() => fireConfetti(200), 350); });
-    return 3;
+    whenVisible(() => {
+      clearTimeout(waveTimer);               // a re-trigger replaces the pending second wave
+      fireConfetti(COUNT);
+      showWord();
+      Snd.play();
+      waveTimer = setTimeout(() => fireConfetti(COUNT2), 350);
+    });
   }
 
   // Load the font early so it is ready before the first ad is closed
   const font = mk('link'); font.rel = 'stylesheet';
-  font.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap';
+  font.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap&text=' +
+    encodeURIComponent('ABCDEFGHIJKLMNOPQRSTUVWXYZ! '); // [extra] download only the glyphs we use
   font.onload = () => { if (document.fonts) document.fonts.load('700 40px Fredoka'); };
   document.head.appendChild(font);
 
-  window.celebrate = celebrate;
+  // [extra] pre-build the stylesheet and canvas while the browser is idle,
+  // so the first celebration doesn't pay that cost (the first-use hitch)
+  const warm = () => { css(); if (!REDUCED) canvas(); };
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 });
+  else setTimeout(warm, 1500);
+
+  window.celebrate = celebrateBig;      // old name still works
   window.celebrateBig = celebrateBig;
   window.fireConfetti = fireConfetti;
   window.setFxHaptics = function () {}; // kept so old calls don't throw

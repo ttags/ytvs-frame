@@ -586,11 +586,15 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
         }
 
         .modal-actions button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
-            padding: 9px 16px;
-            border-radius: 12px;
+            padding: 12px 16px;
+            border-radius: 999px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 500;
             cursor: pointer;
             border: 1px solid var(--border-color);
             background: var(--btn-gray);
@@ -1147,8 +1151,8 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
                 <h3>Screen locked</h3>
                 <p>Locked screen stops ads. If you unlock, ads can open when you tap the video.</p>
                 <div class="modal-actions">
-                    <button id="unlock-confirm">Unlock</button>
-                    <button class="primary" id="unlock-cancel">Keep locked</button>
+                    <button id="unlock-confirm"><i class="fas fa-lock-open"></i> Unlock</button>
+                    <button class="primary" id="unlock-cancel"><i class="fas fa-lock"></i> Keep locked</button>
                 </div>
             </div>
         </div>

@@ -3,6 +3,9 @@
   'use strict';
 
   /*
+  On the main website, we did not use the 
+
+  
   Did not use the buzz, or vibration as it feels cheap on low end android devices,
   When leaving the site, add a fixed downward going chime so users in long term associate that with ad opening.
   Do not add the ad counter, as that might look like incentivizing or encouraging users to increase that number more.
@@ -308,6 +311,118 @@
     });
   }
 
+  /* ---------- Ad notice overlay ---------- */
+  const AN_CSS = `
+#ad-notice-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 20% 15%,rgba(99,102,241,.28),transparent 55%),radial-gradient(circle at 80% 85%,rgba(236,72,153,.2),transparent 55%),radial-gradient(circle at 50% 50%,rgba(56,189,248,.12),transparent 60%),rgba(15,23,42,.84);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box}
+#ad-notice-overlay[hidden]{display:none!important}
+#ad-notice-overlay *{box-sizing:border-box}
+.an-card{width:100%;max-width:420px;max-height:94vh;overflow-y:auto;background:#fff;border-radius:24px;padding:20px 18px 18px;box-shadow:0 24px 60px rgba(2,6,23,.38);text-align:center}
+.an-title{margin:0 0 4px;font-size:clamp(22px,6vw,26px);line-height:1.2;font-weight:800;color:#0f172a}
+.an-sub{margin:0;font-size:clamp(16px,4.4vw,18px);line-height:1.4;color:#475569}
+.an-sub b{color:#dc2626}
+.an-ph{position:relative;width:150px;height:236px;margin:14px auto;background:#fff;border:4px solid #0f172a;border-radius:24px;overflow:hidden}
+.an-top{position:absolute;left:0;right:0;top:0;height:30px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.an-url{width:74px;height:14px;border-radius:8px;background:#e2e8f0}
+.an-cnt{position:relative;width:20px;height:20px;border:2px solid #334155;border-radius:6px;background:#fff;animation:an-cb 5s infinite}
+.an-cnt i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#334155}
+.an-cnt .an-d1{animation:an-d1 5s infinite}.an-cnt .an-d2{opacity:0;color:#92400e;animation:an-d2 5s infinite}
+.an-site{position:absolute;left:0;right:0;top:30px;bottom:32px;padding:10px 9px;display:flex;flex-direction:column;gap:8px;background:#f8fafc}
+.an-bar{height:8px;border-radius:4px;background:#e2e8f0}
+.an-tile{position:relative;height:90px;border-radius:12px;background:#dbe4f0;display:flex;align-items:center;justify-content:center}
+.an-pb{position:relative;width:44px;height:44px;border-radius:50%;background:#0050c8;display:flex;align-items:center;justify-content:center;animation:an-pp 5s infinite}
+.an-pb::before{content:"";margin-left:4px;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.an-rip{position:absolute;inset:0;border-radius:50%;border:3px solid #0050c8;opacity:0}
+.an-rip.an-r1{animation:an-t1 5s infinite}.an-rip.an-r2{border-color:#4ade80;animation:an-t2 5s infinite}
+.an-adp{position:absolute;left:0;right:0;top:30px;bottom:32px;z-index:3;padding:12px 10px;background:#fde047;border-left:3px solid #ca8a04;box-shadow:-6px 0 14px rgba(15,23,42,.2);display:flex;flex-direction:column;gap:8px;transform:translateX(105%);animation:an-ad 5s infinite}
+.an-adp .an-tag{align-self:flex-start;background:#78350f;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:5px}
+.an-adp .an-hero{height:52px;border-radius:8px;background:#facc15}
+.an-adp .an-ln{height:8px;border-radius:4px;background:#eab308}
+.an-adp .an-cta{height:20px;width:60%;border-radius:7px;background:#ca8a04;margin-top:4px}
+.an-nav{position:absolute;left:0;right:0;bottom:0;height:32px;background:#0f172a;z-index:5;display:flex;align-items:center;justify-content:space-around}
+.an-bk{position:relative;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:an-bg 5s infinite}
+.an-bk::before{content:"";margin-right:2px;border-right:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.an-home{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5)}
+.an-rec{width:11px;height:11px;border:2px solid rgba(255,255,255,.5);border-radius:3px}
+.an-hand{position:absolute;z-index:9;left:0;top:0;font-size:30px;line-height:1;opacity:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(15,23,42,.3));animation:an-hd 5s infinite}
+.an-caps{position:relative;height:34px;margin:0 0 12px;font-weight:800;font-size:clamp(20px,5.6vw,24px)}
+.an-caps span{position:absolute;inset:0;opacity:0;animation-duration:5s;animation-iteration-count:infinite}
+.an-c2{color:#b45309;animation-name:an-c2}.an-c3{color:#16a34a;animation-name:an-c3}.an-c4{color:#0f172a;animation-name:an-c4}
+.an-btn{width:100%;border:0;cursor:pointer;padding:15px 18px;border-radius:999px;font-family:inherit;font-size:clamp(18px,4.8vw,20px);font-weight:800;color:#fff;background:#0050c8;box-shadow:0 10px 22px rgba(0,80,200,.35)}
+.an-btn:active{transform:translateY(1px)}
+.an-btn:focus-visible{outline:3px solid #1e1b4b;outline-offset:3px}
+@keyframes an-hd{
+0%{opacity:0;transform:translate(calc(113.6px - 50%),200.6px) scale(1)}
+8%{opacity:1;transform:translate(calc(71px - 50%),102.6px) scale(1)}
+12%{transform:translate(calc(71px - 50%),102.6px) scale(.8)}
+16%,32%{opacity:1;transform:translate(calc(71px - 50%),102.6px) scale(1)}
+44%{opacity:1;transform:translate(calc(31.2px - 50%),209.8px) scale(1)}
+50%{transform:translate(calc(31.2px - 50%),209.8px) scale(.8)}
+56%,70%{opacity:1;transform:translate(calc(31.2px - 50%),209.8px) scale(1)}
+78%,100%{opacity:0;transform:translate(calc(31.2px - 50%),209.8px) scale(1)}}
+@keyframes an-ad{0%,16%{transform:translateX(105%)}24%,58%{transform:translateX(0)}66%,100%{transform:translateX(105%)}}
+@keyframes an-pp{0%,10%{transform:scale(1)}12%{transform:scale(.86)}16%,100%{transform:scale(1)}}
+@keyframes an-t1{0%,11%{opacity:0;transform:scale(.6)}13%{opacity:.9;transform:scale(.8)}22%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes an-t2{0%,49%{opacity:0;transform:scale(.7)}51%{opacity:.95;transform:scale(.8)}60%,100%{opacity:0;transform:scale(2)}}
+@keyframes an-bg{0%,34%{background:transparent;box-shadow:none}40%,58%{background:#16a34a;box-shadow:0 0 0 5px rgba(74,222,128,.45)}66%,100%{background:transparent;box-shadow:none}}
+@keyframes an-d1{0%,22%{opacity:1}24%,64%{opacity:0}66%,100%{opacity:1}}
+@keyframes an-d2{0%,22%{opacity:0}24%,64%{opacity:1}66%,100%{opacity:0}}
+@keyframes an-cb{0%,22%{border-color:#334155;background:#fff}24%,64%{border-color:#ca8a04;background:#fef08a}66%,100%{border-color:#334155;background:#fff}}
+@keyframes an-c2{0%,24%{opacity:0}28%,40%{opacity:1}44%,100%{opacity:0}}
+@keyframes an-c3{0%,44%{opacity:0}48%,62%{opacity:1}66%,100%{opacity:0}}
+@keyframes an-c4{0%,68%{opacity:0}74%,94%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.an-hand,.an-adp,.an-pb,.an-rip,.an-bk,.an-cnt,.an-cnt i,.an-caps span{animation:none!important}.an-hand,.an-rip{display:none}.an-adp{transform:none}.an-cnt .an-d1{opacity:0}.an-cnt .an-d2{opacity:1}.an-c2{opacity:1}}`;
+
+  const AN_HTML = `
+<div class="an-card">
+  <h2 class="an-title" id="anTitle">Ads can open.</h2>
+  <p class="an-sub" id="anSub">Ads are <b>not from us</b>. Tap Back.</p>
+  <div class="an-ph" role="img" aria-label="Tap play. An ad opens in a new tab. The tab number changes from 1 to 2. Tap Back to close the ad.">
+    <div class="an-top"><div class="an-url"></div><div class="an-cnt"><i class="an-d1">1</i><i class="an-d2">2</i></div></div>
+    <div class="an-site">
+      <div class="an-bar" style="width:70%"></div>
+      <div class="an-tile"><div class="an-pb"><span class="an-rip an-r1"></span></div></div>
+      <div class="an-bar" style="width:85%"></div>
+      <div class="an-bar" style="width:55%"></div>
+    </div>
+    <div class="an-adp" aria-hidden="true"><span class="an-tag">AD</span><div class="an-hero"></div><div class="an-ln" style="width:88%"></div><div class="an-ln" style="width:62%"></div><div class="an-cta"></div></div>
+    <div class="an-nav"><div class="an-bk"><span class="an-rip an-r2"></span></div><i class="an-home"></i><i class="an-rec"></i></div>
+    <div class="an-hand" aria-hidden="true">👆</div>
+  </div>
+  <div class="an-caps" aria-hidden="true"><span class="an-c2">New tab = AD</span><span class="an-c3">Tap Back</span><span class="an-c4">✅ Done. Play.</span></div>
+  <button class="an-btn" id="ad-start-btn" type="button">OK</button>
+</div>`;
+
+  let anPrevFocus = null;
+  function hideAdNotice() {
+    const ov = document.getElementById('ad-notice-overlay');
+    if (ov) ov.remove();
+    if (anPrevFocus && anPrevFocus.focus) { try { anPrevFocus.focus(); } catch (e) {} }
+    anPrevFocus = null;
+  }
+  // Shows the "ads can open" notice. onOk (optional) runs after the user taps OK.
+  function showAdNotice(onOk) {
+    if (!document.getElementById('an-css')) {
+      const s = mk('style'); s.id = 'an-css'; s.textContent = AN_CSS;
+      document.head.appendChild(s);
+    }
+    const old = document.getElementById('ad-notice-overlay');
+    if (old) old.remove();                     // never stack two overlays
+    anPrevFocus = document.activeElement;
+    const ov = mk('div'); ov.id = 'ad-notice-overlay';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'anTitle');
+    ov.setAttribute('aria-describedby', 'anSub');
+    ov.innerHTML = AN_HTML;
+    document.body.appendChild(ov);
+    const btn = ov.querySelector('#ad-start-btn');
+    btn.addEventListener('click', () => {
+      hideAdNotice();
+      if (typeof onOk === 'function') { try { onOk(); } catch (e) { console.error(e); } }
+    });
+    try { btn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
   // Load the font early so it is ready before the first ad is closed
   const font = mk('link'); font.rel = 'stylesheet';
   font.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap&text=' +
@@ -327,4 +442,6 @@
   window.setFxHaptics = function () {}; // kept so old calls don't throw
   window.setFxSound = Snd.set;
   window.adOpenedSound = Snd.open;
+  window.showAdNotice = showAdNotice;   // show the "ads can open" overlay; optional onOk callback
+  window.hideAdNotice = hideAdNotice;   // close it from code
 })();

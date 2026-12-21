@@ -1064,7 +1064,7 @@ Deliberate decision - the toolbar buttons moving above the player, the hidechat 
                 font-size: 11px;
             }
             body.chat-is-open #chat-frame {
-                height: clamp(230px, calc(100dvh - 185px), 420px);
+                height: clamp(230px, calc(100dvh - 185px), var(--chat-max-h, 420px));
             }
             .frame-box:fullscreen { height: 100vh !important; position: fixed; }
         }        
@@ -1938,7 +1938,9 @@ window.addEventListener('blur', () => {
 
     // true  = top part of the chat is covered so swipes scroll the page
     // false = chat is fully touchable (shield removed)
-    const CHAT_SCROLL_SHIELD_ENABLED = true;
+    const CHAT_SCROLL_SHIELD_ENABLED = false;
+    const CHAT_MAX_HEIGHT_PHONE = "500px";  // for yt chat version, it was 420px
+    document.documentElement.style.setProperty('--chat-max-h', CHAT_MAX_HEIGHT_PHONE);
     const chatScrollShield = document.querySelector('.chat-scroll-shield');
     if (chatScrollShield) chatScrollShield.style.display = CHAT_SCROLL_SHIELD_ENABLED ? '' : 'none';
 

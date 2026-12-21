@@ -96,10 +96,9 @@ html,body{height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:v
 .tb{flex:1;height:8px;border-radius:4px;background:#2563eb;overflow:hidden}
 .tb i{display:block;height:100%;width:50%;background:var(--acc);transition:width .6s}
 .info{display:flex;justify-content:space-between;gap:8px;padding:0 10px 4px;font-size:10px;font-weight:600;color:var(--tx2);flex-shrink:0}
-.gold{background:linear-gradient(#fde047,#f59e0b)!important;border-color:#f59e0b!important;animation:gp .6s infinite alternate}
 @keyframes gp{to{transform:scale(1.15)}}
 .rx button.wv{border-color:var(--acc);animation:gp .5s infinite alternate}
-@media (prefers-reduced-motion:reduce){.pt,.fl,.gold,.rx button.wv{animation:none}.pt,.fl{display:none}}
+@media (prefers-reduced-motion:reduce){.pt,.fl,.rx button.wv{animation:none}.pt,.fl{display:none}}
 .rp{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid var(--c,#f59e0b);border-radius:50%;pointer-events:none;z-index:39;animation:rp .5s ease-out forwards}
 @keyframes rp{to{transform:scale(var(--s,5));opacity:0}}
 .pl{position:fixed;font-weight:900;color:var(--c,#f59e0b);pointer-events:none;z-index:46;text-shadow:0 1px 3px rgba(0,0,0,.5);animation:pl .8s ease-out forwards}
@@ -153,96 +152,33 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
 .inp2{padding:4px 8px 6px}.row input{padding:7px 12px}
 .bar{height:3px}
 }
-
-
-/* 1. Color roles (green seed, blue for team B) */
-:root{
-  --bg:#f5fbf3;--bg2:#eff5ed;--bg3:#e3eae2;--bd:#c1c9be;--tx:#171d18;--tx2:#414941;
-  --acc:#006d37;--on-acc:#fff;--me:#006d37;--men:#fff;
-  --pc:#9af6b0;--on-pc:#00210c;
-  --b:#00629d;--on-b:#fff;--bc:#cfe5ff;--on-bc:#001d34;
-  --fan:#ffdea6;--on-fan:#271900;--fan2:#7a5900;--on-fan2:#fff;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1510;--bg2:#1b211c;--bg3:#303630;--bd:#414941;--tx:#dfe4dc;--tx2:#c1c9be;
-    --acc:#7eda96;--on-acc:#003919;--me:#005228;--men:#9af6b0;
-    --pc:#005228;--on-pc:#9af6b0;
-    --b:#9acbff;--on-b:#003355;--bc:#004a78;--on-bc:#cfe5ff;
-    --fan:#5c4200;--on-fan:#ffdea6;--fan2:#f5be48;--on-fan2:#412d00;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0f1510;--bg2:#1b211c;--bg3:#303630;--bd:#414941;--tx:#dfe4dc;--tx2:#c1c9be;
-  --acc:#7eda96;--on-acc:#003919;--me:#005228;--men:#9af6b0;
-  --pc:#005228;--on-pc:#9af6b0;
-  --b:#9acbff;--on-b:#003355;--bc:#004a78;--on-bc:#cfe5ff;
-  --fan:#5c4200;--on-fan:#ffdea6;--fan2:#f5be48;--on-fan2:#412d00;
-}
-html,body{font-family:Roboto,system-ui,sans-serif}
-
-/* 2. Team battle: flat tonal card, no outlines */
-.vt{margin:8px 8px 0;padding:12px;border:0;border-radius:20px;background:var(--bg2)}
-.vt .hd{font-size:11px;font-weight:500;letter-spacing:.5px;margin-bottom:8px}
-.vt button{border:0;border-radius:16px;min-height:52px;padding:8px;font-size:14px;font-weight:500;
-  transition:border-radius .2s,background-color .2s,color .2s}
-#va{background:var(--pc);color:var(--on-pc)}
-#vb{background:var(--bc);color:var(--on-bc)}
-.vt button small{color:inherit;font-size:11px;font-weight:500}
-#va.sel{background:var(--acc);color:var(--on-acc);border-radius:100px}
-#vb.sel{background:var(--b);color:var(--on-b);border-radius:100px}
+/* Flat fits better than outlines here: solid team colors match the battle bar and are easier to tap. */
+.vt{background:transparent;border:0;padding:0}
+.vt button{border:0;color:#fff}
+.vt button small{color:#fff}
+.vt #va,.vt .pb i{background:#15803d}
+.vt #vb,.vt .pb{background:#2563eb}
 .vt button.sel span::before{content:"✓ "}
-.vt .vs{font-weight:500;font-size:11px}
-.vt .pb{display:flex;gap:4px;height:8px;margin-top:10px;border-radius:0;background:none}
-.vt .pb i{flex:none;background:var(--acc);border-radius:4px}
-.vt .pb::after{content:"";flex:1;background:var(--b);border-radius:4px}
-
-/* 3. Top fan: one filled container */
-.tr{margin:8px 8px 4px;padding:10px 16px 10px 12px;gap:12px;border:0;border-radius:20px;
-  background:var(--fan);color:var(--on-fan);box-shadow:none}
-.crown{width:40px;height:40px;flex-shrink:0;border-radius:14px;background:var(--fan2);
-  display:grid;place-items:center;font-size:20px}
-.tl{font-size:11px;font-weight:500;letter-spacing:.5px;color:inherit;opacity:1}
-.tn{font-size:16px;font-weight:500}
-.t2{font-size:11px;font-weight:400;color:inherit;opacity:1}
-.tt{font-size:12px;font-weight:700;padding:6px 12px;border-radius:100px;
-  background:var(--fan2);color:var(--on-fan2)}
-
-/* 4. Rest of the screen, so the two cards don't look out of place */
-.score{border-bottom:0}
-.name-chip{border:0;border-radius:8px;min-height:32px;padding:6px 12px;font-weight:500}
-.rx{border-top:0;gap:8px}
-.rx button{border:0;border-radius:12px}
-.rx button.hot,.rx button.wv{background:var(--pc);color:var(--on-pc);box-shadow:none}
-.m.me .tx{color:var(--men);padding:8px 12px;border-radius:20px 20px 4px 20px}
-.m.adm .tx{border:0;box-shadow:none;background:var(--fan);color:var(--on-fan);padding:8px 12px;border-radius:4px 16px 16px 16px}
-.sys{font-size:11px;font-weight:500;padding:4px 12px}
-.row input{border:0;border-radius:28px;padding:12px 16px}
-.row .send{border-radius:100px;min-height:48px;padding:0 24px}
-.send,.namebar button,.mb button,.nw{color:var(--on-acc);font-weight:500}
-.mb{border:0;border-radius:28px;padding:24px;background:var(--bg2)}
-.mb input{border:1px solid var(--bd);border-radius:4px;background:transparent}
-.mb button{border-radius:100px}
-.mb button.sk{color:var(--acc)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-
-/* 5. Short screens (keyboard open, landscape) */
-@media (max-height:680px){
-  .tr{margin:4px 8px 0;padding:6px 12px 6px 8px;border-radius:16px}
-  .crown{width:32px;height:32px;border-radius:10px;font-size:16px}
+.vt button:active{filter:brightness(1.15)}
+/* Phones: Top Fan becomes a small right-side pill sharing the rank row */
+@media (max-width:560px){
+.tr{align-self:flex-end;height:24px;max-width:45%;margin:4px 0 -28px auto;padding:0 8px 0 10px;gap:5px;border-radius:100px 0 0 100px;background:rgba(245,158,11,.18);box-shadow:none;position:relative;z-index:6}
+.crown{font-size:13px}
+.tl,.t2{display:none}
+.tn{font-size:11px}
+.tt{font-size:10px;margin-left:0;flex-shrink:0}
+.info{height:24px;align-items:center;justify-content:flex-start;margin-top:4px;padding:0 calc(45% + 4px) 0 10px}
+#t1{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sn{flex-shrink:0}
 }
-@media (max-height:520px){
-  .vt{margin:3px 8px 0;padding:6px;border-radius:14px}
-  .vt button{min-height:32px;padding:4px 6px;font-size:12px}
-  .vt .pb{height:6px;margin-top:4px}
-  .tr{margin:3px 8px 0;padding:3px 8px}
-  .crown{width:26px;height:26px;font-size:14px}
-  .tt{padding:2px 8px}
-  .row input{padding:7px 12px}
-  .row .send{min-height:36px}
+@media (max-width:560px){
+.tr{position:absolute;right:6px;top:48%;flex-direction:column;gap:0;height:auto;max-width:84px;margin:0;padding:5px 8px;border-radius:12px;text-align:center;pointer-events:none}
+.tm{max-width:100%}
+.tl{display:block}
+.tn{max-width:68px}
+.info{padding:0 10px}
+.feed .m.me{padding-right:88px}
 }
-@media (prefers-reduced-motion:reduce){.vt button{transition:none}}
-
 </style>
 </head>
 <body>
@@ -305,16 +241,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     BUSY_COOLDOWN: [14000, 32000],
     ENERGY_MIN: 0.6,
     ENERGY_MAX: 1.4,
-    PAUSE_MIN: 15000,
-    PAUSE_MAX: 25000,
+    PAUSE_MIN: 20000,
+    PAUSE_MAX: 30000,
     PAUSE_EXTEND_MIN: 5000,
     PAUSE_EXTEND_MAX: 9000,
-    PAUSE_MAX_TOTAL: 34000,
+    PAUSE_MAX_TOTAL: 40000,
     REPLY_FIRST: [6000, 25000],
-    REPLY_NEXT: [5000, 30000],
-    GREET_FIRST: [3000, 8000],
-    THANKS_FIRST: [4000, 9500],
-    PROFANITY_FIRST: [3000, 9500],
+    REPLY_NEXT: [8000, 35000],
+    GREET_FIRST: [5000, 11000],
+    THANKS_FIRST: [6000, 12000],
+    PROFANITY_FIRST: [5000, 12000],
     FOLLOWUP_TTL: 90000,
     CPS_MIN: 1.2,
     CPS_MAX: 4.5,
@@ -2584,7 +2520,7 @@ let TEAMGEN=null;
 })();
 const MSGS=[
 ["Jaycsa78","helloooooo"],["Jaycsa78","live kata ho???"],["honnyboy","Kvo"],["Shreebahadur","Where is live??"],["Tenzing","Hi"],["Tenzing","What happened"],["Sidhu","Khaile live hunxa"],["HariStha","Ke vo"],["Ganesh","Khoi live"],["DawaSherpa","Why not giving live Namibia Vs UAE ?"],["Sagar","Live t dekhaudaina ta"],["Aayush","Mero ma pani dekhi aan"],["Lalijan","Hello"],["Dubanath","NO LIVE..WHY"],["Tirtharaj","Live?"],["Anuja","Live xaina kina ho"],["Bhagilal","Live dekhaudai t"],["Pokhar","Congratulations 👏 UAE"],["Kamal","K vairako xain aako xain ho"],["Kusum","One goalll plzz siu"],["Kusum","Now Ronaldo turnsss"],["Aryan","Aaja Cristiano Ronaldo ley goal scorer garla ta guys"],["Kusum","Garnu paryo ni Ronaldo le"],["Whiteiverson","Hello"],["Manbahadur","hy"],["Dil","I'm from Sindhuli"],["Rohan","Nepal ley jitxa aaja 🇳🇵"],["Prabin","Ref ko decision ekdam bekar 😤"],["Sujan","Penalty ho yo!"],["Anish","Kasto save 🔥"],["Bibek","Corner ma goal aaucha jasto lagyo"]];
-const EM=["⚽","🏏","🔥","👏","🇳🇵","😮","🙌","💯","😭"];
+const EM=["🔥","👏","🇳🇵","😮","🙌","💯","😭"];
 const REPL=["Same question 😅","Ha ni, mero pani yehi","Lets goooo 🔥","Haha sahi ho","Exactly bro","Live ekdam ramro xa!"];
 let NAMES=[...new Set(MSGS.map(m=>m[0]))];
 const COL=["#2563eb","#16a34a","#dc2626","#d97706","#7c3aed","#0f766e","#be185d","#0369a1"];
@@ -2690,11 +2626,6 @@ function fx(e,b,cx,cy){
  if(combo%10===0&&(!LITE||combo%25===0)){const g=$("gl");g.style.setProperty("--c",t);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");}
 }
 function onTap(e){mine+=1;addDay(1);if(window.pushSide)pushSide(2+Math.floor(combo/5));if(wave&&wave.e===e&&Date.now()<wave.t){combo+=1;mine+=1}}
-function gold(){if($("rx").querySelector(".gold"))return;const b=document.createElement("button");b.className="gold";b.textContent="🌟";
- b.onclick=()=>{b.remove();banner("🌟 GOLDEN TAP! +50 taps for "+me);addDay(50);mine+=50;
-  for(let k=0;k<(LITE?4:12);k++)setTimeout(()=>fl(R(EM)),k*100)};
- $("rx").prepend(b);$("rx").scrollLeft=0;setTimeout(()=>b.remove(),6000);setTimeout(gold,6000+40000+Math.random()*30000)}
-setTimeout(gold,20000);
 sys("Welcome to the live match chat 👋");
 sys("Tip: tap your name at the top to change it ✏️");
 if(!window.ChatBrain)for(let i=0;i<5;i++){const m=nx();add(m[0],m[1])}

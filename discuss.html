@@ -11,11 +11,11 @@
 :root[data-theme="dark"]{--bg:#0b0f14;--bg2:#141a22;--bg3:#1e2630;--bd:rgba(255,255,255,.08);--tx:#e8edf3;--tx2:#8996a8;--pin:rgba(34,197,94,.14);--acc:#22c55e;--me:#15803d}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
-.wrap{position:relative;display:flex;flex-direction:column;height:100%;height:100dvh;max-width:560px;margin:0 auto}
-.score{background:var(--bg2);border-bottom:1px solid var(--bd);padding:6px 10px;flex-shrink:0}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:0;font-size:11px;color:var(--tx2)}
-.live{background:var(--red);color:#fff;font-weight:800;font-size:10px;letter-spacing:.8px;padding:2px 7px;border-radius:4px;display:flex;align-items:center;gap:4px}
+html,body{height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{position:relative;display:flex;flex-direction:column;height:var(--vh,100%);max-width:560px;margin:0 auto}
+.score{background:var(--bg2);border-bottom:1px solid var(--bd);padding:10px 12px;flex-shrink:0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--tx2)}
+.live{background:var(--red);color:#fff;font-weight:800;font-size:10px;letter-spacing:.8px;padding:2px 9px;border-radius:999px;display:flex;align-items:center;gap:4px}
 .live i{width:5px;height:5px;border-radius:50%;background:#fff;animation:b 1.2s infinite}
 @keyframes b{50%{opacity:.2}}
 .top .sp{flex:1}
@@ -38,52 +38,30 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-
 .av{width:24px;height:24px;border-radius:50%;flex-shrink:0;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .nm{font-size:11px;font-weight:700;margin-bottom:1px}
 .tg{font-size:8px;font-weight:800;padding:1px 5px;border-radius:3px;margin-left:4px;color:#fff;background:var(--red);text-transform:uppercase}
-.tx{font-size:clamp(12px,3.6vw,13px);line-height:1.4;word-break:break-word}
+.m.adm .tx{border:1.5px solid #f59e0b;background:rgba(245,158,11,.12);padding:5px 10px;border-radius:10px;box-shadow:0 0 0 2px rgba(245,158,11,.15)}
+.m.adm .nm{color:#d97706!important}
+.tx{font-size:13px;line-height:1.4;word-break:break-word}
 .m.big .tx{font-size:20px}
 .m.me{flex-direction:row-reverse}
 .m.me .tx{background:var(--me);color:#fff;padding:5px 10px;border-radius:12px 12px 3px 12px}
 .m.me .b{display:flex;flex-direction:column;align-items:flex-end}
 .sys{align-self:center;font-size:10px;color:var(--tx2);background:var(--bg3);padding:3px 10px;border-radius:100px}
 .goal{align-self:stretch;text-align:center;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:6px;border-radius:8px;animation:in .3s}
-.typing{position:absolute;left:10px;bottom:2px;z-index:2;padding:1px 8px;border-radius:100px;font-size:10px;color:var(--tx2);background:var(--bg2);pointer-events:none}
+.typing{padding:2px 12px;font-size:10px;color:var(--tx2);height:16px;flex-shrink:0}
 .rx{display:flex;gap:6px;padding:6px 8px;border-top:1px solid var(--bd);background:var(--bg2);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
-.rx button{flex-shrink:0;background:var(--bg3);border:1px solid var(--bd);border-radius:100px;padding:3px 8px;font-size:clamp(13px,4vw,15px);color:var(--tx);cursor:pointer;transition:transform .12s}
+.rx button{flex-shrink:0;background:var(--bg3);border:1px solid var(--bd);border-radius:100px;padding:4px 10px;font-size:15px;color:var(--tx);cursor:pointer;transition:transform .12s}
 .rx button:active{transform:scale(1.2)}
 .rx span{font-size:10px;font-weight:700;color:var(--tx2);margin-left:3px}
-.fw{position:relative;flex:1;min-height:35dvh;display:flex;flex-direction:column}
-.fw .feed{min-height:0}
-.vwp{position:absolute;top:6px;right:8px;z-index:3;background:var(--bg2);border:1px solid var(--bd);border-radius:100px;padding:2px 9px;font-size:10px;font-weight:700;color:var(--tx2);pointer-events:none;opacity:.92}
-.typing:empty{display:none}
-body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
-.nm-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
-.nm-ov.on{display:flex}
-.nm-box{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--bg2);border-radius:18px 18px 0 0;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;animation:nmup .22s ease}
-@keyframes nmup{from{transform:translateY(40px);opacity:0}}
-.nm-t{font-size:clamp(16px,5vw,19px);font-weight:800}
-.nm-s{font-size:12px;color:var(--tx2);margin-top:-6px}
-.nm-pv{background:var(--bg3);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.nm-card{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid #f59e0b;background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(239,68,68,.12))}
-.nm-cr{font-size:22px}
-.nm-tl{font-size:9px;font-weight:800;letter-spacing:.8px;color:#d97706}
-.nm-tn{font-size:15px;font-weight:800;word-break:break-all}
-.nm-row{display:flex;gap:6px}
-.nm-row input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);outline:none}
-.nm-row input:focus{border-color:var(--acc)}
-.nm-dice{border:1px solid var(--bd);background:var(--bg3);border-radius:12px;font-size:20px;width:46px;cursor:pointer}
-.nm-err{font-size:12px;color:var(--red);font-weight:600}
-.nm-err:empty{display:none}
-.nm-go{background:var(--acc);color:#fff;border:0;border-radius:12px;height:46px;font-size:15px;font-weight:800;cursor:pointer}
-.nm-x{background:none;border:0;color:var(--tx2);font-size:12px;cursor:pointer;padding:2px}
-.vt{display:none;margin:4px 8px 0;padding:5px 8px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);flex-shrink:0}
+.vt{display:none;margin:6px 8px 0;padding:8px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);flex-shrink:0}
 .vt.on{display:block}
 .vt .hd{font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--tx2);text-align:center;margin-bottom:6px}
 .vt .bt{display:flex;gap:8px;align-items:stretch}
-.vt button{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:10px;padding:4px 6px;font-weight:800;font-size:clamp(12px,3.6vw,13px);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vt button{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:10px;padding:7px 6px;font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .vt button small{font-size:10px;font-weight:700;color:var(--tx2)}
 .vt button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vt button.sel{border-color:var(--acc);background:var(--pin)}
 .vt .vs{align-self:center;font-weight:900;font-size:12px;color:var(--tx2)}
-.vt .pb{height:8px;border-radius:4px;background:#2563eb;overflow:hidden;margin-top:5px}
+.vt .pb{height:8px;border-radius:4px;background:#2563eb;overflow:hidden;margin-top:7px}
 .vt .pb i{display:block;height:100%;width:50%;background:var(--acc);transition:width .5s}
 .inp{display:flex;gap:6px;padding:6px 8px 8px;background:var(--bg2)}
 .inp input{flex:1;font-size:14px;padding:9px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);outline:none}
@@ -92,7 +70,7 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
 .inp2>input,.row input{font-size:14px;padding:9px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);outline:none}
 .row{display:flex;gap:6px}.row input{flex:1;min-width:0}
 .row .send{border-radius:12px;width:auto;height:auto;padding:0 16px}
-.pt{position:fixed;font-size:22px;pointer-events:none;z-index:40;animation:pt .9s ease-out forwards}
+.pt{position:fixed;font-size:26px;pointer-events:none;z-index:40;animation:pt .9s ease-out forwards}
 @keyframes pt{to{transform:translate(var(--x),var(--y)) scale(.4) rotate(var(--r));opacity:0}}
 .combo{position:fixed;left:50%;bottom:130px;transform:translateX(-50%) scale(.6);font-weight:900;font-size:22px;color:#fff;background:linear-gradient(90deg,#f59e0b,#ef4444);padding:4px 16px;border-radius:100px;opacity:0;pointer-events:none;z-index:45;transition:all .15s;white-space:nowrap}
 .combo.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -101,6 +79,17 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
 .rx button.hot{box-shadow:0 0 12px var(--acc);border-color:var(--acc)}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.vt .pb{height:10px}
+.vt .pb.pu{animation:pu .25s}
+@keyframes pu{50%{transform:scaleY(1.7)}}
+.md{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px}
+.md.on{display:flex}
+.mb{width:100%;max-width:340px;background:var(--bg2);border:1px solid var(--bd);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.mt{font-size:20px;font-weight:800}
+.ms{font-size:12px;color:var(--tx2);margin-bottom:4px}
+.mb input{font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);outline:none;text-align:center}
+.mb button{border:0;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;background:var(--acc);color:#fff}
+.mb button.sk{background:none;color:var(--tx2);font-weight:600;font-size:12px;padding:6px}
 .tug{display:flex;align-items:center;gap:6px;padding:4px 8px;flex-shrink:0}
 .tug button{flex-shrink:0;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:8px;font-size:11px;font-weight:700;padding:4px 8px;cursor:pointer}
 .tug button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -119,49 +108,2289 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
 .glow{position:fixed;inset:0;pointer-events:none;z-index:44;opacity:0;box-shadow:inset 0 0 70px var(--c,#f59e0b)}
 .glow.on{animation:gw .5s ease-out}
 @keyframes gw{30%{opacity:.9}to{opacity:0}}
-.tr{display:flex;align-items:center;gap:10px;margin:4px 8px 0;padding:5px 10px;border-radius:12px;background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(239,68,68,.12));border:1px solid #f59e0b;flex-shrink:0}
-.crown{font-size:22px;animation:bob .9s infinite alternate}
+.tr{display:flex;align-items:center;gap:10px;margin:6px 8px 2px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(239,68,68,.12));border:1px solid #f59e0b;flex-shrink:0}
+.crown{font-size:28px;animation:bob .9s infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-6deg)}}
 .tm{min-width:0}.tl{font-size:9px;font-weight:800;letter-spacing:.8px;color:#d97706}
-.tn{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t2{font-size:10px;color:var(--tx2);font-weight:600}
-.tt{margin-left:auto;font-size:15px;font-weight:900;color:#d97706;white-space:nowrap}
+.tn{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:11px;color:var(--tx2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{margin-left:auto;font-size:18px;font-weight:900;color:#d97706;white-space:nowrap}
 .tr.flash{animation:fl2 .8s}
+.tr{gap:8px;margin:5px 8px 0;padding:6px 10px;border-radius:10px;border:0;background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(245,158,11,.04));box-shadow:inset 3px 0 0 #f59e0b}
+.crown{font-size:20px;animation:none}
+.tl{font-size:8px;letter-spacing:1px;opacity:.85}
+.tn{font-size:14px}
+.t2{font-size:10px;font-weight:500;opacity:.85}
+.tt{font-size:14px}
 @keyframes fl2{30%{transform:scale(1.04);box-shadow:0 0 18px #f59e0b}}
 .fl{position:fixed;bottom:110px;right:16px;font-size:24px;pointer-events:none;animation:up 2.6s ease-out forwards}
 @keyframes up{to{transform:translateY(-130px) rotate(10deg);opacity:0}}
+.typing{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#vw{font-weight:700;white-space:nowrap}
+#vw::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:5px;vertical-align:middle}
+.namebar input,.inp input,.row input{font-size:16px}
+.rx button{min-height:38px}
+.name-chip{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.namebar button{min-height:36px}
+@media (max-height:680px){.pinned{display:none}.tr{padding:4px 10px;margin:4px 8px 0}.crown{font-size:20px}.tn{font-size:14px}.score{padding:6px 12px}.top{margin-bottom:4px}}
+@media (max-width:360px){.pts{font-size:20px}.rx button{padding:4px 8px}}
+body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
+.nwc{position:relative;height:0;flex-shrink:0;z-index:5}
+.nw{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--acc);color:#fff;border:0;border-radius:100px;padding:5px 14px;font-size:11px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+@media (max-height:520px){
+.score{padding:4px 10px}.top{margin-bottom:0}.live{font-size:9px;padding:1px 6px}.name-chip{padding:2px 9px}
+.pinned{display:none}
+.vt{margin:3px 8px 0;padding:4px 8px}.vt .hd{display:none}
+.vt button{flex-direction:row;justify-content:center;gap:6px;padding:4px 6px;font-size:12px}
+.vt button small{font-size:10px}
+.vt .pb,.vt .pb.pu{height:6px;margin-top:4px}
+.tr{margin:3px 8px 0;padding:3px 10px;gap:8px;border-radius:10px}
+.crown{font-size:18px}.tl,.t2{display:none}.tn{font-size:13px}.tt{font-size:13px}
+.info{padding:0 10px 2px;font-size:9px}
+.feed{padding:6px 8px;gap:5px}
+.typing{height:14px;padding:1px 10px}
+.rx{padding:4px 8px;gap:5px}.rx button{min-height:32px;padding:2px 9px;font-size:14px}
+.inp2{padding:4px 8px 6px}.row input{padding:7px 12px}
+.bar{height:3px}
+}
 </style>
 </head>
 <body>
+<div class="md" id="md"><div class="mb"><div class="mt">👋 Welcome to the chat!</div><div class="ms">Pick a name for the chat, Top Fan board and team battle</div><input id="mn" maxlength="18" placeholder="Your username" autocomplete="off"><button id="mg">Join chat</button><button class="sk" id="mk">Skip, use a random name</button></div></div>
 <div class="wrap">
   <div class="score">
-    <div class="top"><span class="live"><i></i>LIVE</span><span class="sp"></span><button class="name-chip" id="nc" type="button"></button></div>
+    <div class="top"><span class="live"><i></i>LIVE</span><span id="vw">— watching</span><span class="sp"></span><button class="name-chip" id="nc"></button></div>
   </div>
-  <div class="pinned">📌 Live ma ramro behave garnus. Spam ra gali nagarnus — goal ma celebrate garam! ⚽</div>
-  <div class="vt" id="vt"><div class="bt"><button id="va"><span></span><small></small></button><div class="vs">VS</div><button id="vb"><span></span><small></small></button></div><div class="pb"><i id="vpb"></i></div></div>
-  <div class="tr" id="tr"><div class="crown">👑</div><div class="tm"><div class="tl">TOP FAN</div><div class="tn" id="tn">—</div><div class="t2" id="t1"></div></div><div class="tt" id="tk">0</div></div>
-  <div class="info"><span id="bd"></span><button id="sn" style="background:none;border:0;font-size:13px;cursor:pointer">🔊</button></div>
-  <div class="fw"><div class="vwp">🟢 <span id="vw">— watching</span></div><div class="feed" id="feed"></div><div class="typing" id="ty"></div></div>
+  <div class="namebar" id="nb"><input id="ni" maxlength="18" placeholder="Your username" autocomplete="off"><button id="ns">Save</button></div>
+  <div class="vt" id="vt"><div class="hd">⚔️ TEAM BATTLE · PICK A SIDE, TAP TO PUSH THE BAR</div><div class="bt"><button id="va"><span></span><small></small></button><div class="vs">VS</div><button id="vb"><span></span><small></small></button></div><div class="pb"><i id="vpb"></i></div></div>
+  <div class="tr" id="tr"><div class="crown">👑</div><div class="tm"><div class="tl">TOP FAN</div><div class="tn" id="tn">—</div><div class="t2" id="t2"></div></div><div class="tt" id="tk">0</div></div>
+  <div class="info"><span id="t1"></span><button id="sn" style="background:none;border:0;font-size:13px;cursor:pointer">🔊</button></div>
+  <div class="feed" id="feed"></div>
+  <div class="nwc"><button class="nw" id="nw">↓ New messages</button></div>
+  <div class="typing"><span id="ty"></span></div>
   <div class="bar"><i id="bi"></i></div>
   <div class="rx" id="rx"></div>
   <div class="glow" id="gl"></div><div class="combo" id="cb"></div>
-  <div class="nm-ov" id="nmo"><div class="nm-box">
-    <div class="nm-t">Pick your fan name 👑</div>
-    <div class="nm-s">This is how you'll appear on the Top Fan board.</div>
-    <div class="nm-pv">
-      <div class="nm-card"><span class="nm-cr">👑</span><div><div class="nm-tl">TOP FAN</div><div class="nm-tn" id="pvn">YourName</div></div></div>
-      <div class="m"><div class="av" id="pva">Y</div><div class="b"><div class="nm" id="pvb">YourName</div><div class="tx">Goalll!! 🔥</div></div></div>
-    </div>
-    <div class="nm-row"><input id="ni" maxlength="18" placeholder="Type your name" autocomplete="off"><button class="nm-dice" id="dice" type="button" aria-label="Name ideas">🎲</button></div>
-    <div class="nm-err" id="nme"></div>
-    <button class="nm-go" id="ng" type="button">Join the chat ⚽</button>
-    <button class="nm-x" id="nmx" type="button">Just watching</button>
-  </div></div>
   <div class="inp2">
   <div class="row"><input id="mi" maxlength="200" placeholder="Type a message…" autocomplete="off"><button class="send" id="sb">Send</button></div></div>
 </div>
 <script>
+/*
+ * chatbrain.js — Sport-agnostic simulated live chat engine
+ *
+ * Tunable constants (see CFG below):
+ * - Mood state durations (ms):
+ *     DEAD   : 60000 - 240000  (silent room; viewer count still drifts)
+ *     QUIET  : 45000 - 180000  (1 msg every 20 - 60s)
+ *     NORMAL : 60000 - 210000  (1 msg every 6 - 20s)
+ *     BUSY   : 25000 - 90000   (bursts of 3 - 8 msgs in 5 - 15s + cool-down)
+ * - Room energy multiplier: 0.6 - 1.4 (match-key baseline + session jitter)
+ * - Pause window (PAUSE_TOPIC): 15000 - 25000 ms after real user message
+ * - Pause resolution weights: ~70% helpful / ~20% low-effort / ~10% ignore
+ * - Reply delays: first 6 - 25s (greeting 3 - 8s, thanks 4 - 10s, profanity 3 - 10s), next 5 - 30s
+ * - Human typing: 1.2 - 4.5 chars/sec + 0.5 - 3.0s thinking time
+ * - Dedup ring buffer: 60 messages; Match bot pool: 25 - 45 users
+ * - Follow-up reply window: 90s (one extra reply from the asking bot max)
+ * - Bot-to-bot threads: 18% base chance (BUSY x1.5, NORMAL x1, QUIET x0.6, DEAD off), max 3 replies (lite 1)
+ * - Thread delays: first 5 - 22s, next 6 - 25s (skewed, min 4s), 60% @mention, 30% OP close, 10% silent abandon
+ * - Thread cooldown: 40s min between starts + 2 - 3 independent ambient messages after thread ends
+ */
+(function (root) {
+  "use strict";
+
+  const CFG = {
+    STATE_DUR: {
+      DEAD:   [60000, 240000, 0.34, 0.68],
+      QUIET:  [45000, 180000, 0.38, 0.62],
+      NORMAL: [60000, 210000, 0.42, 0.58],
+      BUSY:   [25000,  90000, 0.36, 0.60]
+    },
+    MSG_GAP: {
+      QUIET:  [20000, 60000, 0.35, 0.62],
+      NORMAL: [ 6000, 20000, 0.36, 0.60]
+    },
+    BUSY_BURST_COUNT: [3, 8],
+    BUSY_BURST_COUNT_LITE: [3, 5],
+    BUSY_BURST_SPAN: [5000, 15000],
+    BUSY_COOLDOWN: [14000, 32000],
+    ENERGY_MIN: 0.6,
+    ENERGY_MAX: 1.4,
+    PAUSE_MIN: 15000,
+    PAUSE_MAX: 25000,
+    PAUSE_EXTEND_MIN: 5000,
+    PAUSE_EXTEND_MAX: 9000,
+    PAUSE_MAX_TOTAL: 34000,
+    REPLY_FIRST: [6000, 25000],
+    REPLY_NEXT: [5000, 30000],
+    GREET_FIRST: [3000, 8000],
+    THANKS_FIRST: [4000, 9500],
+    PROFANITY_FIRST: [3000, 9500],
+    FOLLOWUP_TTL: 90000,
+    CPS_MIN: 1.2,
+    CPS_MAX: 4.5,
+    THINK_MIN: 500,
+    THINK_MAX: 3000,
+    TYPE_MIN: 900,
+    TYPE_MAX: 9500,
+    DEDUP_LIMIT: 60,
+    POOL_MIN: 25,
+    POOL_MAX: 45,
+    SPAM_WINDOW: 30000,
+    THREAD_CHANCE: 0.35,
+    THREAD_MOOD_MULT: { BUSY: 1.5, NORMAL: 1.0, QUIET: 0.6, DEAD: 0 },
+    THREAD_MAX_REPLIES: 3,
+    THREAD_MAX_REPLIES_LITE: 1,
+    THREAD_FIRST_DELAY: [5000, 22000],
+    THREAD_NEXT_DELAY: [6000, 25000],
+    THREAD_MIN_DELAY: 4000,
+    THREAD_MENTION_PROB: 0.70,
+    THREAD_OP_CLOSE_PROB: 0.30,
+    THREAD_ABANDON_PROB: 0.10,
+    THREAD_COOLDOWN: 20000,
+    THREAD_MIN_AMBIENT_GAP: [1, 2]
+  };
+
+  // Weighted Markov transition matrix (no fixed loop; includes rare NORMAL->DEAD)
+  const TRANSITIONS = {
+    DEAD:   [["QUIET", 0.72], ["NORMAL", 0.24], ["BUSY", 0.04]],
+    QUIET:  [["NORMAL", 0.64], ["DEAD", 0.20], ["BUSY", 0.16]],
+    NORMAL: [["QUIET", 0.38], ["BUSY", 0.34], ["NORMAL", 0.18], ["DEAD", 0.10]],
+    BUSY:   [["NORMAL", 0.68], ["QUIET", 0.22], ["BUSY", 0.06], ["DEAD", 0.04]]
+  };
+
+  // ---------- RNG & math helpers ----------
+  function hashStr(s) {
+    let h = 0;
+    const str = String(s || "");
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function rand(min, max, r) {
+    return min + (r ? r() : Math.random()) * (max - min);
+  }
+
+  function randInt(min, max, r) {
+    return Math.floor(rand(min, max + 1, r));
+  }
+
+  function pick(arr, r) {
+    return arr[Math.floor((r ? r() : Math.random()) * arr.length)];
+  }
+
+  function shuffle(arr, r) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor((r ? r() : Math.random()) * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  // Skewed log-normal sample bounded to [min, max]
+  function randLogNorm(min, max, medRatio, sigma, r) {
+    const rng = r || Math.random;
+    const u1 = Math.max(1e-7, rng());
+    const u2 = rng();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    const v = (medRatio || 0.35) * Math.exp((sigma || 0.62) * z);
+    return clamp(min + v * (max - min), min, max);
+  }
+
+  function randExp(min, max, skew) {
+    const u = Math.min(0.9999, Math.random());
+    const x = -Math.log(1 - u) / (skew || 2.4);
+    return min + Math.min(1, x) * (max - min);
+  }
+
+  function weightedPick(pairs) {
+    let total = 0;
+    for (let i = 0; i < pairs.length; i++) total += pairs[i][1];
+    let x = Math.random() * total;
+    for (let i = 0; i < pairs.length; i++) {
+      x -= pairs[i][1];
+      if (x <= 0) return pairs[i][0];
+    }
+    return pairs[pairs.length - 1][0];
+  }
+
+  let EMOJI_RE = null;
+  try {
+    EMOJI_RE = new RegExp("^[\\p{Extended_Pictographic}\\uFE0F\\u200D\\s]+$", "u");
+  } catch (e) {
+    EMOJI_RE = null;
+  }
+
+  function isEmojiOnly(s) {
+    const t = String(s || "").trim();
+    if (!t) return false;
+    if (EMOJI_RE) return EMOJI_RE.test(t);
+    return !/[a-zA-Z0-9]/.test(t) && t.length <= 16;
+  }
+
+  function squeeze(s) {
+    return s.replace(/(.)\1{2,}/g, "$1$1");
+  }
+
+  function squeezeSingle(s) {
+    return s.replace(/(.)\1+/g, "$1");
+  }
+
+  function normKey(s) {
+    return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function normSpam(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function isNearDup(a, b) {
+    const na = normSpam(a);
+    const nb = normSpam(b);
+    if (!na || !nb) return normKey(a) === normKey(b);
+    if (na === nb) return true;
+    const sa = new Set(na.split(" "));
+    const sb = new Set(nb.split(" "));
+    let inter = 0;
+    sa.forEach(w => { if (sb.has(w)) inter++; });
+    const union = sa.size + sb.size - inter;
+    return union > 0 && inter / union >= 0.82;
+  }
+
+  // ---------- Username pool (sport-event-free) ----------
+  const NAME_BANK = [
+    "Aarav", "Aayush", "Abhishek", "Ajay", "Amit", "Anish", "Anuja", "Anmol",
+    "Arjun", "Aryan", "Ashish", "Asmita", "Bibek", "Bikash", "Bimal", "Binod",
+    "Bishal", "Chandra", "DawaSherpa", "Deepak", "Dev", "Dil", "Dinesh", "Dipesh",
+    "Ganesh", "Gaurav", "Govinda", "HariStha", "Hemant", "Hira", "Ishwor",
+    "Jaycsa78", "Jivan", "Kamal", "Karna", "Kiran", "Kriti", "Kshitij", "Kumar",
+    "Kusum", "Laxman", "Lalijan", "Lokesh", "Madan", "Mahesh", "Manish", "Manoj",
+    "Milan", "Mina", "Mukesh", "Nabin", "Narayan", "Nikhil", "Niraj", "Nirmal",
+    "Nischal", "Pawan", "Pooja", "Prabin", "Pradeep", "Prakash", "Prakriti",
+    "Prajwal", "Pratik", "Prem", "Pujan", "Rabin", "Rahul", "Raj", "Rajesh",
+    "Raju", "Ramesh", "Ravi", "Rina", "Ritesh", "Rohan", "Roshan", "Rupesh",
+    "Sabin", "Sagar", "Sahil", "Samir", "Sandip", "Sanjay", "Santosh", "Saroj",
+    "Saurav", "Shankar", "Shristi", "Shyam", "Sidhu", "Sita", "Sneha", "Srijana",
+    "Subash", "Sudip", "Sujan", "Suman", "Sunil", "Suraj", "Suresh", "Tenzing",
+    "Tirtharaj", "Ujjwal", "Umesh", "Vikash", "Vivek", "Yogesh",
+    "bikash_99", "suman07", "rohan_ktm", "dipesh_np", "raj_pokhara", "anuj123",
+    "kiran_24", "pratik98", "nitesh_bht", "sabin_x", "samir420", "ashish_7",
+    "sujan01", "prajwal88", "binod_ji", "dinesh_m", "subash_k", "bishal_09",
+    "ravi_ktm", "nabin77", "hemant_r", "honnyboy", "whiteiverson", "nep_viewer",
+    "nightowl_np", "chillguy99", "streamfan", "wifi_gone", "low_ping", "zero_lag",
+    "midnight_ktm", "chiyafan", "momo_lover", "pokhara_boy", "chitwan_bro",
+    "jhapa_don", "butwal_king", "patan_guy", "dharan_01", "birat_boy", "ilam_tea",
+    "kaski_07", "gorkha_boy", "everest_np", "shadow_07", "dark_knight", "ghost_np"
+  ];
+
+  // ---------- Female names (~30% of every room) ----------
+  const FEMALE_NAMES = [
+    "Anuja", "Asmita", "Kriti", "Kusum", "Mina", "Pooja", "Prakriti", "Rina", "Shristi", "Sita", "Sneha", "Srijana",
+    "Anjali", "Sabina", "Rejina", "Nisha", "Samikshya", "Barsha", "Manisha", "Susmita", "Rashmi", "Sarita",
+    "Bipana", "Sapana", "Rachana", "Sushma", "Anita", "Sunita", "Kabita", "Laxmi", "Gita", "Rupa", "Binita",
+    "Sabitri", "Puja", "Ritu", "Nirmala", "Sangita", "Karuna", "Aastha", "Bina", "Sandhya", "Alisha", "Smriti",
+    "Ramita", "Dikshya", "Nikita", "Swastika", "Muna", "Sujata", "Apsara", "Roshani", "Pratima", "Shilpa",
+    "Janaki", "Reshma", "Ishika", "Trisha", "Pragya", "Archana", "Salina", "Yanisha", "Diya", "Priya", "Neha",
+    "Simran", "Sushmita", "Elina", "Bhawana", "Mamata", "Radhika", "Uma",
+    "nisha_ktm", "sabina_07", "anju_pkr", "pinky_np", "sweety_99", "princess_ktm", "riya_x", "aasha_01", "momo_girl"
+  ];
+  const FEMALE_SET = new Set(FEMALE_NAMES);
+
+  // ---------- Ambient pools (strictly sport-event-free) ----------
+  const EMOJIS = ["🔥", "🙌", "👏", "😂", "😅", "😭", "😮", "💯", "😤", "🙏", "👀", "⚡", "👍", "😎", "🥲", "💀"];
+
+  const AMBIENT = {
+    where_live: {
+      ne: ["live kata ho", "khoi live", "live xaina kina ho", "live t dekhaudaina ta", "kahile start hunxa", "kati baje suru hunxa", "aako xaina ajhai", "mero ma dekhi ra xaina", "kina start vayena", "black screen matra aauxa", "blank dekhairaxa", "k vairaxa guys", "live aayo ki xaina", "shuru bhayo?", "ajhai load hudai xa", "liveee kata ho"],
+      en: ["where is live", "live not showing", "when will it start", "why not started yet", "still waiting for live", "anyone got live yet", "black screen here", "blank screen only", "no live why", "is it started", "link pls", "when does it start", "waiting waiting", "loading forever"],
+      mix: ["sir live not coming", "when start please tell", "live where is please", "link give me link", "screen only black showing"]
+    },
+    server: {
+      ne: ["kun server ramro xa", "server 2 try gara", "mero ma server 2 chalyo", "server 1 slow xa", "server 3 check gara bro", "link kaam gareko xaina", "aruko server chaliraxa?", "server 1 banda xa jasto", "mero ma server 3 smooth xa", "server change gara", "kun link ma heriraxau", "yo server dherai slow"],
+      en: ["which server is working", "try server 2 guys", "server 2 works better", "server 1 is dead", "anyone on server 3", "switch server bro", "server 2 is smooth for me", "new link anyone", "all servers slow today", "backup server working", "try switching server"],
+      mix: ["server two is working yes", "server one not good", "which server is best sir"]
+    },
+    lag: {
+      ne: ["dherai lag vayo yaar", "buffer vako vai xa", "atkyo mero ma", "atkiraxa kina ho", "mero ma matra ho ki sabko ma lag", "freeze vayo screen", "load matra gari raxa", "ekdam slow chalyo", "ruki ruki chaliraxa", "net ramro xa tara buffer xa", "hang vayo video", "lagggg"],
+      en: ["lagging so much", "buffering every 5 sec", "video stuck", "freezing again", "mine keeps loading", "so slow today", "anyone else lagging", "stuck on loading", "stream keeps hanging", "buffer buffer buffer", "lags like crazy"],
+      mix: ["too much buffer happening", "video is stopping stopping", "lag lag only lag"]
+    },
+    audio: {
+      ne: ["awaz aayena", "sound xaina mero ma", "audio late aairaxa", "commentary kun language ma xa", "english commentary xa?", "hindi awaz xaina", "sound katyo", "audio sync xaina"],
+      en: ["no sound here", "audio is late", "anyone hearing sound", "commentary missing", "volume full but no audio", "english commentary available?", "audio out of sync", "hindi audio pls", "sound keeps cutting"],
+      mix: ["sound not coming here", "sound coming late only", "commentary is off or what"]
+    },
+    quality: {
+      ne: ["720 ma rakha smooth chalxa", "1080 xa ki xaina", "data dherai sakiyo", "mobile data ma chalxa?", "wifi slow xa mero", "quality ghataera hera", "auto quality ramro xa", "ekdam dhundhlo dekhiraxa", "hd xaina?", "mb sabai janxa yaar"],
+      en: ["720p is fine for me", "1080p lagging", "anyone watching in hd", "eating too much data", "using mobile data here", "auto quality works best", "wifi acting weird", "picture looks blurry", "lower quality to 480p", "hd smooth on wifi"],
+      mix: ["mobile data 480 is best", "1080 not running here", "picture is not clear sir"]
+    },
+    ads: {
+      ne: ["ad dherai aauxa yaar", "popup le dikka lagyo", "aruko page khulxa click garda", "redirect vako vai xa", "close gara popup ani chalxa", "brave browser ma ad kam aauxa", "back button thicha"],
+      en: ["too many ads", "popups everywhere", "keeps redirecting me", "random tabs opening", "use brave for less ads", "just close the popup", "ads are annoying", "redirect again ugh"],
+      mix: ["too much popup coming", "page is going other page", "use brave browser sir"]
+    },
+    tech_tips: {
+      ne: ["refresh garera hera", "chrome ma ramro chalxa", "cache clear gara bro", "browser change gara", "app xa ki website matra", "ekchoti reload gara", "fullscreen ma herda ramro", "incognito ma try gara"],
+      en: ["try refreshing", "clear cache once", "switch to chrome", "app or website", "better in browser", "reload the page", "try incognito mode", "desktop site helps sometimes", "restart your wifi maybe"],
+      mix: ["one time refresh and see", "change browser then try", "not app, website you watch"]
+    },
+    greetings: {
+      ne: ["namaste sabai lai", "k xa guys", "hello kta ho", "first time yeta", "kathmandu bata ko ko xa", "pokhara bata herirako", "chitwan bata hai", "jhapa bata ko xa", "butwal bata hello", "dharan bata hai guys", "biratnagar bata", "gulf bata herirako xu", "dubai bata hai", "qatar bata hello", "saudi bata heriraxa", "sabai thik xa?", "helloooo"],
+      en: ["hello everyone", "hi guys", "first time here", "who is watching from nepal", "watching from kathmandu", "anyone from pokhara", "greetings from chitwan", "hi from dubai", "hey all", "good evening guys", "namaste from abroad", "whats up everyone"],
+      mix: ["hello friends all", "from where you watching", "all are fine or not"]
+    },
+    small_talk: {
+      ne: ["same here bro", "mero pani yehi", "ho ni", "sahi ho", "khatra xa", "mazza aayo", "chya yaar", "haha k ho yo", "babal", "thikai xa", "la la", "ekdam", "tyo ta ho", "arre bhai", "khai k ho", "kura sahi ho", "chiya piudai herirako"],
+      en: ["same here", "same problem", "lol", "lmao", "fr", "true", "+1", "facts", "relatable", "nice", "cool", "finally", "lets go", "bruh", "idk man", "same question", "haha true", "yes bro"],
+      mix: ["yes yes correct", "same is happening me", "oh my god", "very correct"]
+    },
+    thanks: {
+      ne: ["dhanyabad bro", "chalyo chalyo", "aba chaliraxa", "thanks yaar kaam garyo", "thank u bro"],
+      en: ["thanks bro it worked", "working now thanks", "thank you", "fixed now", "oh nice it works", "tysm"],
+      mix: ["thank you now is working", "thanks brother it is run now"]
+    }
+  };
+
+  const ECHO_LINES = ["same here", "same bro", "mero ni", "+1", "lol", "true", "ho ni", "sahi ho", "same question 😅", "haan bhai", "same"];
+
+  const TEAM_LINES = {
+    a: ["{a} fans kata xan", "go {a}", "{a} ko support ma ko ko", "{a} ramro xa lagxa", "watching for {a}", "{a} zindabad", "cheering for {a}", "{a} fans here?", "who supports {a}", "{a} all the way", "lets go {a}", "supporting {a} from home"],
+    b: ["{b} fans haru aaunus", "go {b}", "{b} ko support ma hai", "{b} ramro xa lagxa", "watching for {b}", "{b} zindabad", "cheering for {b}", "{b} fans here?", "who supports {b}", "{b} all the way", "lets go {b}", "supporting {b} today"],
+    n: ["{a} vs {b} tonight", "aaja {a} ki {b}", "{a} vs {b} mazza aauxa", "kasto hype xa {a} vs {b}", "ko jitxa hola {a} ki {b}", "{a} vs {b} hype", "ready for {a} vs {b}", "{a} ki {b} guys?"]
+  };
+
+  const ARRIVAL_LINES = [
+    "live kata?", "hello", "hi guys", "start bhayo?", "link xa?",
+    "namaste", "live xaina?", "hy", "anyone here?", "k xa guys",
+    "hello all", "is live working?", "kun server?", "just joined",
+    "where is live", "helloooo"
+  ];
+
+  const BURST_SEQS = [
+    ["hello", "live kata ho", "??"],
+    ["arre yaar", "lag vayo"],
+    ["server 2", "try gara", "ramro chalyo"],
+    ["bro", "sound aauxa timro ma?", "mero ma mute xa"],
+    ["wait", "black screen", "refresh gare paxi aayo"],
+    ["hey", "first time here"],
+    ["buffer", "buffer", "net thik xa tara"],
+    ["ads dherai", "popup banda gardai xu"],
+    ["hi guys", "kata bata heriraxau?"],
+    ["refresh gara", "chalyo mero ma"]
+  ];
+
+  const SELF_FIXES = ["*ho", "*xa", "*link", "*server 2", "*working", "*kata", "*lag", "*sound", "*refresh"];
+
+  // ---------- Bot-to-bot threads ----------
+  const BOT_THREAD_POOLS = {
+    where_live: {
+      HELP: [
+        "ekchoti refresh garera hera",
+        "server 2 try gara, mero ma dekhyo",
+        "black screen ho vane browser change gara",
+        "cache clear garera reload gara maybe",
+        "one time reload and check server two",
+        "incognito ma try garera hera",
+        "wait 1 min then refresh maybe"
+      ],
+      AGREE: [
+        "mero ma pani dekhaudaina",
+        "same here bro, load hudai xa",
+        "ho ni, ajhai black screen xa",
+        "same problem is coming here",
+        "mero ni testai xa yaar",
+        "still blank for me too"
+      ],
+      QUESTION: [
+        "kun server ma heriraxau?",
+        "phone ma ki laptop ma?",
+        "kun browser use gardai xau?",
+        "wifi ki mobile data ho?",
+        "which device you watching sir",
+        "black screen aauxa ki loading?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma ta chalyo ahile",
+        "mine is showing fine bro",
+        "server 2 ma ta dekhiraxa mero",
+        "working yes, reload once maybe",
+        "mero ma thik xa, net check gara",
+        "smooth xa yaar yeta ta"
+      ]
+    },
+    lag: {
+      HELP: [
+        "try server 2, mero ma smooth chalyo",
+        "lower quality to 480p maybe",
+        "refresh gara ekchoti bro",
+        "wifi off on garera hera kaile kahi thik hunxa",
+        "auto quality ma rakha, better chalxa hola",
+        "one time refresh and lower quality sir",
+        "close extra tabs, helps sometimes"
+      ],
+      AGREE: [
+        "same here bro, buffer vako vai xa",
+        "mero ni atkiraxa yaar",
+        "ho ni testai xa ahile",
+        "too much buffering here also",
+        "mine keeps hanging too",
+        "mero ma pani slow chalyo"
+      ],
+      QUESTION: [
+        "kun server ma lag xa?",
+        "wifi ki data ma heriraxau?",
+        "720p ki 1080p ma xa?",
+        "phone ma ki laptop?",
+        "which server you using bro",
+        "net speed thik xa timro?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma ta thik chalyo",
+        "not for me, smooth xa ahile",
+        "maybe your net bro, mine ok",
+        "no buffer here, try server two",
+        "yeta ta ramro chaliraxa",
+        "fine on my side right now"
+      ]
+    },
+    server: {
+      HELP: [
+        "try server 2, mero ma chalyo",
+        "server 3 check gara ekchoti",
+        "reload garera server change gara",
+        "server two is working yes",
+        "switch server and wait a bit maybe",
+        "incognito ma server 2 kholera hera",
+        "close popup ani server 3 try gara"
+      ],
+      AGREE: [
+        "same here bro, server 1 slow xa",
+        "mero ni server 1 chaldaina",
+        "ho ni, sabai load huda time lagxa",
+        "same problem with server one",
+        "mero ma pani tei vayo",
+        "yeah server 1 looks busy"
+      ],
+      QUESTION: [
+        "kun server ma xau ahile?",
+        "server 2 try garyau?",
+        "kun browser ma kholexau?",
+        "phone ki laptop ma?",
+        "which server giving problem sir",
+        "server 3 pani slow xa timro ma?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma server 2 thik chalyo",
+        "server 1 works fine for me",
+        "not down here, reload once",
+        "server three is good yes",
+        "mero ma ta smooth xa bro",
+        "maybe busy for some users only"
+      ]
+    },
+    quality: {
+      HELP: [
+        "auto ma rakha, net anusar chalxa",
+        "lower quality to 480p maybe",
+        "mobile data ma 480p smooth xa hola",
+        "wifi ma 720p try gara ekchoti",
+        "wait few sec, sometimes clears up",
+        "low quality setting put sir",
+        "refresh garera quality icon hera"
+      ],
+      AGREE: [
+        "same here bro, dhundhlo xa alik",
+        "mero ni data dherai sakiyo",
+        "ho ni 1080p lag hunxa",
+        "picture not clear here too",
+        "same, hd buffers for me",
+        "mero ma pani auto nai thik"
+      ],
+      QUESTION: [
+        "wifi ki mobile data ho?",
+        "kun quality ma rakhexau?",
+        "kun server ma heriraxau?",
+        "phone screen ki laptop?",
+        "how much speed coming bro",
+        "720p pani blurry xa?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma 720p clear chalyo",
+        "looks sharp on my side",
+        "server 2 ko picture ramro xa mero",
+        "auto working fine yes",
+        "maybe net dip vayo hola",
+        "thik xa mero ma ta"
+      ]
+    },
+    audio: {
+      HELP: [
+        "refresh gara ekchoti, awaz aauxa hola",
+        "tab mute xaina ki check gara",
+        "server change garera hera maybe",
+        "player ko volume icon click gara",
+        "headphone nikali pheri lagayera hera",
+        "one time sound icon press sir",
+        "phone volume ra browser duitai check gara"
+      ],
+      AGREE: [
+        "same here bro, awaz late xa",
+        "mero ma pani sound xaina",
+        "ho ni halka out of sync xa",
+        "sound not coming here also",
+        "mero ni kati kati katxa",
+        "yeah audio feels delayed"
+      ],
+      QUESTION: [
+        "kun server ma sound xaina?",
+        "tab mute vako xaina ni?",
+        "headphone ma ki speaker ma?",
+        "phone ma ki laptop?",
+        "audio late ki zero sound sir",
+        "kun browser use gariraxau?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma ta awaz thik xa",
+        "audio is fine for me bro",
+        "server 2 ma sync xa mero",
+        "sound coming good yes",
+        "maybe tab muted vayo hola",
+        "yeta clear aairaxa awaz"
+      ]
+    },
+    ads: {
+      HELP: [
+        "brave browser try gara, kam aauxa",
+        "popup close garera back thicha",
+        "naya tab khulyo vane close gara",
+        "2-3 choti close gare paxi chalxa hola",
+        "back button press and try again",
+        "just close popup, no click sir",
+        "ad blocker wala browser try gara"
+      ],
+      AGREE: [
+        "same here bro, dherai popup xa",
+        "mero ma pani redirect vayo",
+        "ho ni dikka lagxa kaile kahi",
+        "too much popup coming here",
+        "yeah random tabs open hunxa",
+        "same problem yaar"
+      ],
+      QUESTION: [
+        "kun browser ma heriraxau?",
+        "phone ki laptop ma?",
+        "brave try garyau?",
+        "redirect hunxa ki popup matra?",
+        "which browser you use sir",
+        "server 2 ma pani testai xa?"
+      ],
+      DISAGREE_SOFT: [
+        "brave ma ta kam aauxa bro",
+        "not many ads on my browser",
+        "ekchoti close paxi smooth chalyo",
+        "mine only one popup came",
+        "firefox ma alik thik xa mero",
+        "manageable xa yaar yeta ta"
+      ]
+    },
+    tech_tips: {
+      HELP: [
+        "cache clear garera reload gara",
+        "chrome ya brave ma try gara maybe",
+        "incognito tab ma kholera hera",
+        "ekchoti page refresh gara",
+        "browser update xa ki check gara",
+        "website open direct in browser sir",
+        "wifi off on garera try gara"
+      ],
+      AGREE: [
+        "ho ni tyo trick chalyo",
+        "same here, refresh works sometimes",
+        "sahi kura ho bro",
+        "yes chrome is working better",
+        "mero ma ni brave ramro chalyo",
+        "true that, helps a lot"
+      ],
+      QUESTION: [
+        "phone ki laptop ma ramro?",
+        "kun browser best xa?",
+        "incognito ma ad kam hunxa?",
+        "chrome ki brave use garxau?",
+        "app xaina website matra ho?",
+        "cache clear kasari garne phone ma?"
+      ],
+      DISAGREE_SOFT: [
+        "mero ma firefox ramro chalyo",
+        "safari ma pani thik xa",
+        "refresh le matra vayena mero ma",
+        "not always working, depends on net",
+        "incognito ma ni testai lagyo",
+        "server change gare paxi chalyo mero"
+      ]
+    },
+    greetings: {
+      WARM: [
+        "hello bro",
+        "namaste",
+        "welcome hai",
+        "hey welcome bro",
+        "namaste sabai thik?",
+        "hi there",
+        "hello friend welcome",
+        "k xa bro"
+      ],
+      QUESTION: [
+        "kata bata?",
+        "kata bata heriraxau?",
+        "watching from where bro?",
+        "nepal bata ki bahira?",
+        "from which place sir",
+        "stream chaliraxa timro ma?"
+      ]
+    },
+    small_talk: {
+      AGREE: [
+        "ho ni",
+        "sahi ho bro",
+        "same here",
+        "ekdam",
+        "true that",
+        "yes yes correct",
+        "mero pani tei bichar"
+      ],
+      JOKE: [
+        "chiya piudai hera bro",
+        "net le ta suspense banauxa",
+        "refresh button thaki sakyo",
+        "buffering le yoga sikaauxa",
+        "sabai jana technician vaye yeta",
+        "wifi lai ni nindra lagyo jasto"
+      ]
+    },
+    team: {
+      AGREE: [
+        "hype xa aaja",
+        "fans dherai xan yeta",
+        "same energy bro",
+        "heram kasto hunxa",
+        "nice support xa",
+        "yes full hype",
+        "sabai ready xan jasto"
+      ],
+      JOKE: [
+        "chiya ready rakhum hai",
+        "chat ta ekdam active vayo",
+        "net smooth vaye sabai khusi",
+        "keyboard war nagara hai guys",
+        "wifi le decide garla jasto",
+        "chill ma heram sabai"
+      ]
+    },
+    thanks: {
+      WARM: [
+        "welcome bro",
+        "ke xaina bro",
+        "no problem yaar",
+        "enjoy gara",
+        "nice ramro vayo",
+        "happy to help",
+        "welcome brother",
+        "babal aba hera"
+      ],
+      AGREE: [
+        "ramro vayo",
+        "glad it worked",
+        "thik vaye paxi mazza",
+        "nice one bro",
+        "yes good now",
+        "awesome"
+      ]
+    }
+  };
+
+  const THREAD_TYPE_WEIGHTS = {
+    where_live: [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    lag:        [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    server:     [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    quality:    [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    audio:      [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    ads:        [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    tech_tips:  [["HELP", 0.40], ["AGREE", 0.30], ["QUESTION", 0.15], ["DISAGREE_SOFT", 0.15]],
+    greetings:  [["WARM", 0.65], ["QUESTION", 0.35]],
+    small_talk: [["AGREE", 0.62], ["JOKE", 0.38]],
+    team:       [["AGREE", 0.62], ["JOKE", 0.38]],
+    thanks:     [["WARM", 0.80], ["AGREE", 0.20]]
+  };
+
+  const THREAD_ANSWERS = {
+    server: ["server 1 ma", "server 2 ma try gare", "server 1 ma xu", "server 2 ma pani slow xa", "server 3 herina ajhai", "server 1 ho bro"],
+    net: ["wifi ma ho", "mobile data ma xu", "wifi ma herirako", "data ma chaliraxu", "wifi ho tara slow xa", "data ho bro"],
+    device: ["phone ma ho", "laptop ma herirako", "mobile ma xu bro", "phone ma ho yaar", "pc ma ho", "phone ho"],
+    browser: ["chrome ma ho", "brave try garexaina", "default browser ma xu", "chrome ma herirako", "incognito ma herina", "chrome ho bro"],
+    place: ["kathmandu bata bro", "pokhara bata ho", "chitwan bata", "dubai bata herirako", "butwal bata hai", "jhapa bata ho"],
+    stream: ["thik xa ahile", "halka lag xa", "chalyo mero ma", "load hudai xa", "ramro chaliraxa"],
+    blurry: ["ho halka blurry xa", "ahile clear vayo", "alik dhundhlo xa", "net dip huda hunxa"],
+    quality: ["auto ma xa", "720p ma ho", "1080p try gare", "480p ma rakhexu", "hd ma rakhda lag", "auto ho bro"],
+    audio: ["mute ta xaina", "speaker ma ho", "headphone lagaxu", "late aairaxa", "volume full xa", "check gare, thik xa"],
+    ads: ["redirect hunxa", "popup dherai aauxa", "naya tab khulxa", "duitai aauxa bro", "server 2 ma ni xa"],
+    loading: ["black screen xa", "load matra gari raxa", "spinner ghumiraxa", "blank dekhauxa", "loading ma atkyo"],
+    tech: ["website ho bro", "browser bata ho", "settings bata clear hunxa", "app use gardina"],
+    generic: ["server 1 ma", "phone ma", "wifi ma ho", "chrome ma xu", "auto ma xa", "testai xa bro"]
+  };
+
+  const THREAD_OP_CLOSE = {
+    HELP: ["thanks bro try garxu", "ok refresh garxu", "dhanyabad check garxu", "thanks let me try", "huss try garera herxu", "thanks brother"],
+    AGREE: ["ho ni", "tehi ta", "khai k hunxa", "wait garera heram", "ahile thik hola ki", "sahi ho yaar"],
+    DISAGREE_SOFT: ["oh refresh garxu ta", "maybe mero net hola", "thik xa feri check garxu", "ok server 2 herxu", "luck ramro xa timro", "ahh try garxu ma ni"],
+    WARM: ["dhanyabad bro", "thanks hai", "namaste bro", "welcome yaar", "ramro xa"],
+    JOKE: ["haha sahi ho", "haha ho ni", "ekdam", "chiya ready xa", "true haha"]
+  };
+
+  // ---------- Intent lexicons (compiled once) ----------
+  const INTENT_KW = {
+    PROFANITY: {
+      abbr: ["mc", "bc", "mf", "bsdk", "bkl", "mkl", "stfu", "rndi", "ldo", "mchkne", "mji", "mkc", "bkmc"],
+      phrases: ["fuck you", "fuck off", "fck you", "fuk off", "f off", "f you", "mother fucker", "mother fucking", "son of a bitch", "suck my", "eat shit", "piece of shit", "bull shit", "dick head", "ass hole", "arse hole", "f*ck", "f**k", "f_ck", "f-ck", "f@ck", "f.u.c.k", "f u c k", "m*ji", "m**i", "m@ji", "m.u.j.i", "m u j i", "l*do", "l a d o", "p*ti", "p u t i", "r*ndi", "b*tch", "sh*t", "c*nt", "ch*t", "ch*tiya", "a**hole", "a*shole", "m*chikne", "ma chikne", "maa chikne", "muji ko", "randi ko", "lado kha", "puti ko"],
+      words: ["muji", "mooji", "muzi", "muzii", "mujhii", "lado", "laado", "laudo", "lauda", "laude", "loda", "lodu", "lund", "lnd", "puti", "putti", "puuti", "machikne", "machikney", "machikni", "machekne", "machik", "chikne", "chikney", "chikni", "chike", "chiki", "chik", "randi", "raandi", "randiko", "kando", "kandho", "jhat", "jhatu", "jhaat", "jhaatu", "bhalu", "beshya", "besya", "khate", "khatey", "madarchod", "maderchod", "madarchodh", "bhenchod", "behenchod", "bhosdi", "bhosdike", "bhosadike", "chutiya", "chutia", "chutiyapa", "chut", "choot", "gaand", "gand", "gandu", "gaandu", "harami", "haraami", "kamina", "kameena", "bakchod", "bakchodi", "randwa", "fuck", "fucking", "fucked", "fucker", "fuckers", "fucks", "fuckin", "fck", "fuk", "fvck", "fuq", "phuck", "phuk", "fuking", "fcking", "motherfucker", "motherfucking", "mtherfucker", "mofo", "bitch", "bitches", "bitching", "btch", "biatch", "asshole", "arsehole", "bastard", "bastards", "dick", "dickhead", "dicks", "pussy", "pussies", "cock", "cocksucker", "cunt", "cunts", "whore", "slut", "bullshit", "shit", "shitty", "shitting", "dumbass", "jackass", "dipshit", "blowjob", "handjob", "porn", "pornhub", "xnxx", "xvideos", "boobs", "tits", "nudes", "dickpic"],
+      devanagari: ["मुजी", "मुजि", "लाडो", "पुती", "पुति", "माचिक्ने", "चिक्ने", "रन्डी", "रंडी", "काण्डो", "झात", "झाँट", "झाटु", "भालु", "वेश्या", "मादरचोद", "बहनचोद", "भोसडी", "भोसडीके", "चुतिया", "गाण्डु", "गांड", "लंड", "लौडा", "चूत"]
+    },
+    THANKS: {
+      phrases: ["thank you", "thank u", "working now", "now working", "it worked", "chal gaya", "kaam garyo", "kaam gareko", "ab smooth"],
+      words: ["thanks", "thankyou", "thx", "tnx", "ty", "tysm", "dhanyabad", "dhanyawad", "shukriya", "worked", "chalyo", "chaliraxa", "fixed", "solved"]
+    },
+    AUDIO: {
+      phrases: ["no sound", "no audio", "audio late", "out of sync", "sound xaina", "awaz aayena", "awaz nahi", "sound nahi", "sound missing", "audio delay", "no commentary"],
+      words: ["sound", "audio", "awaz", "awaaz", "volume", "mute", "muted", "silent", "silence", "voice", "commentary", "commentry", "sync", "hindi", "language"]
+    },
+    ADS: {
+      phrases: ["pop up", "pop-up", "new tab", "ad block", "ad blocker", "dherai ad", "keeps redirecting"],
+      words: ["ad", "ads", "popup", "popups", "redirect", "redirects", "redirecting", "virus", "spam", "adblock", "bigyapan", "prachar", "annoying"]
+    },
+    QUALITY: {
+      phrases: ["mobile data", "low quality", "high quality", "hd quality", "auto quality", "data dherai", "too much data"],
+      words: ["quality", "720", "720p", "1080", "1080p", "480", "480p", "360", "360p", "hd", "fhd", "4k", "blur", "blurry", "pixel", "pixelated", "resolution", "data", "wifi", "mb", "gb", "dhundhlo"]
+    },
+    LAG: {
+      phrases: ["video stuck", "keeps loading", "stuck loading", "not smooth", "ruk gaya", "buffer vako", "load matra", "slow today", "very slow"],
+      words: ["lag", "lagging", "laggy", "lagged", "buffer", "buffering", "buff", "slow", "freeze", "freezing", "froze", "frozen", "hang", "hanging", "stuck", "loading", "choppy", "stutter", "atkyo", "atkiraxa", "atkirako", "adkyo", "ghatera", "dhilo", "rukyo", "fasira", "ruk"]
+    },
+    SERVER: {
+      phrases: ["which server", "kun server", "konsa server", "server 1", "server 2", "server 3", "not working", "kaam garena", "chaleko xaina", "change server", "switch server", "new link", "backup link"],
+      words: ["server", "servers", "srv", "link", "links", "mirror", "backup", "chaldaina", "down", "broken", "s1", "s2", "s3", "working"]
+    },
+    WHERE_LIVE: {
+      phrases: ["live kata", "khoi live", "live xaina", "no live", "where live", "where is live", "not started", "black screen", "blank screen", "white screen", "dark screen", "stream off", "aako xaina", "dekhi ra xaina", "dekhaudaina", "why not", "when will", "start bhayo", "suru bhayo", "kab start"],
+      words: ["kata", "khoi", "kahile", "khaile", "kab", "start", "started", "starting", "shuru", "suru", "blank", "black", "offline", "error", "dekhina", "aaudaina", "kaha"]
+    },
+    HOW_TO: {
+      phrases: ["where to watch", "how to", "clear cache", "full screen", "desktop site", "how can i", "kasari herne"],
+      words: ["how", "kasari", "kaise", "app", "apk", "download", "install", "browser", "chrome", "safari", "firefox", "brave", "phone", "mobile", "laptop", "pc", "cast", "fullscreen", "rotate", "cache", "vpn", "website", "site", "login", "incognito"]
+    },
+    TEAM_OPINION: {
+      phrases: ["who will win", "who wins", "ko jitxa", "ko jitcha", "kaun jeetega", "who is better", "which team"],
+      words: ["support", "supporting", "fan", "fans", "win", "jitxa", "jitcha", "tonight", "vs"]
+    },
+    GREETING: {
+      phrases: ["kasto xa", "k xa", "k cha", "good morning", "good evening", "good night", "anyone here", "first time", "new here", "whats up", "what's up", "how are you", "sabai thik", "watching from", "kata bata"],
+      words: ["hi", "hii", "hiii", "hello", "helloo", "hey", "heyy", "hy", "namaste", "namaskar", "salaam", "salam", "yo", "sup", "greetings", "evening", "morning", "hola"]
+    }
+  };
+
+  const QUESTION_WORDS = ["why", "where", "when", "which", "what", "how", "who", "anyone", "anybody", "help", "can", "does", "kata", "khoi", "kahile", "khaile", "kina", "kun", "kasari", "kasto", "kaha", "kab", "kaise", "kaun", "kyu"];
+
+  const GENERIC_TEAM_STOP = new Set(["fc", "cf", "afc", "sc", "ac", "as", "cd", "fk", "bk", "de", "del", "da", "do", "of", "la", "vs", "the", "and", "club", "city", "united"]);
+  INTENT_KW.PROFANITY.abbrSet = new Set(INTENT_KW.PROFANITY.abbr);
+  INTENT_KW.PROFANITY.wordSet = new Set(INTENT_KW.PROFANITY.words);
+
+  // ---------- Reply pools (10 - 13 varied safe/hedged replies per intent) ----------
+  const REPLY_POOLS = {
+    PROFANITY: [
+      { t: "xada nabolam hai guys, sabai le heriraxan" },
+      { t: "xada nabol bro, chill gara" },
+      { t: "gali nagaram yaar, ramro sanga heram" },
+      { t: "oi xada nabolam hai, respectful rakhum chat" },
+      { t: "bro chill, gali nagara yeta" },
+      { t: "chat ma xada nabolam guys, enjoy gara" },
+      { t: "language bro 😅 sabai khalko manxe xan yeta" },
+      { t: "no abusive words please, keep it clean" },
+      { t: "xada words nagara yaar, report handinxan" },
+      { t: "gali garera ke hunxa ra, shanti sanga heram" },
+      { t: "mind your language bro, live chat ho yo" },
+      { t: "family sanga herirako xan hola kati le, xada nabolam" },
+      { t: "chya xada nabolam hai guys" },
+      { t: "no abuse words please, all are watching" },
+      { t: "keep it respectful guys, no swearing pls" },
+      { t: "gali nagaram, pin message hera na" }
+    ],
+    LAG: [
+      { t: "mero ma ni testai lag xa, ekchoti refresh gara" },
+      { t: "try switching to server 2, mero ma smooth chalyo" },
+      { t: "lower quality to 480p or auto, helps a lot" },
+      { t: "same problem here yaar, maybe server load" },
+      { t: "ekchoti wifi off on garera hera, kaile kahi thik hunxa" },
+      { t: "clear cache or try chrome browser bro" },
+      { t: "mero ma thik xa ahile, wait 1 minute" },
+      { t: "mobile data ma ho ki wifi ma? quality ghatauda better hunxa", followUp: true },
+      { t: "buffer sabko ma alik alik xa jasto lagxa" },
+      { t: "server 3 check garera herum, sometimes less busy" },
+      { t: "kun server ma heriraxau bro?", followUp: true },
+      { t: "browser restart gara ani pheri load gara" }
+    ],
+    SERVER: [
+      { t: "mero ma server 2 ramro chalyo, try garera herum" },
+      { t: "server 1 slow xa jasto, server 2 ya 3 ma switch gara" },
+      { t: "same, link ekchoti reload garnu parxa" },
+      { t: "server 2 working for me right now, try that" },
+      { t: "try server 3 if 2 is buffering" },
+      { t: "sabai server check gara ekchoti, kaile kahi kunai banda hunxa" },
+      { t: "mero ma ni server change gardai heriraxu" },
+      { t: "close extra tabs and refresh, helps sometimes" },
+      { t: "kun server ma problem aairaxa?", followUp: true },
+      { t: "brave or chrome ma kholera hera bro" },
+      { t: "wait a minute and retry, server might be busy" },
+      { t: "server 2 ma try gara, halka late aauxa tara chalxa" }
+    ],
+    WHERE_LIVE: [
+      { t: "ekchoti page refresh gara, mero ma aayo paxi" },
+      { t: "switch server to 2 or 3, blank screen jane garxa" },
+      { t: "abhi start huna alik time xa ki kya ho, wait a min" },
+      { t: "black screen aayo vane browser change garera hera" },
+      { t: "same question 😅 mero ma pani load hudai xa" },
+      { t: "server 2 click gara, kaile kahi 1 ma dekhaudaina" },
+      { t: "cache clear garera reload gara ekchoti" },
+      { t: "incognito tab ma try garera hera bro" },
+      { t: "net speed check gara ani 1-2 min paxi refresh gara" },
+      { t: "kun browser use gariraxau?", followUp: true },
+      { t: "mero ma chalyo ahile, refresh gara pheri" },
+      { t: "phone ki laptop ma heriraxau?", followUp: true }
+    ],
+    AUDIO: [
+      { t: "player ko volume icon check gara, mute hunxa kaile kahi" },
+      { t: "refresh gara ekchoti, mero ma awaz paxi aayo" },
+      { t: "server change garera hera, kunai ma sound ramro xa" },
+      { t: "phone volume ra tab mute duitai check gara bro" },
+      { t: "same here, audio halka late aairaxa" },
+      { t: "headphone plug in out garera hera" },
+      { t: "browser ma tab mute vako xaina ni?", followUp: true },
+      { t: "server 2 ma awaz sync xa mero ma" },
+      { t: "commentary language server anusar farak huna sakxa" },
+      { t: "reload garera sound icon click garnu parxa kaile kahi" },
+      { t: "awaz ahile thik xa mero ma, ekchoti retry gara" }
+    ],
+    QUALITY: [
+      { t: "auto ma rakha, net anusar adjust hunxa" },
+      { t: "720p best xa yaar, data pani kam janxa" },
+      { t: "mobile data ma 480p smooth chalxa, 1080p lag hunxa" },
+      { t: "quality icon bata ghataera hera ekchoti" },
+      { t: "1080p wifi ma matra ramro chalxa jasto" },
+      { t: "data bachaaunu xa vane low quality try gara" },
+      { t: "blurry xa vane 10-15 sec wait gara, clear hunxa" },
+      { t: "wifi ki mobile data use gardai xau?", followUp: true },
+      { t: "server 2 ko picture mero ma clear xa" },
+      { t: "refresh gare paxi quality option dekhauxa" },
+      { t: "same, hd ma buffer hunxa mero pani" }
+    ],
+    ADS: [
+      { t: "popup aayo vane just close gara ani back aau" },
+      { t: "brave browser use gara bro, ads dherai kam hunxa" },
+      { t: "redirect vayo vane back button thicha" },
+      { t: "naya tab khulyo vane close garera pheri click gara" },
+      { t: "same yaar, ads alik dherai nai xa" },
+      { t: "2-3 choti close gare paxi player chalxa" },
+      { t: "ad blocker wala browser try gara ekchoti" },
+      { t: "dont click random popups, just press back" },
+      { t: "kun browser ma heriraxau? brave ma smooth xa", followUp: true },
+      { t: "ho ni, free stream ma ads ta aauxa alik" }
+    ],
+    HOW_TO: [
+      { t: "browser mai herne ho bro, app download garnu pardaina" },
+      { t: "chrome ya brave ma ramro chalxa, try gara" },
+      { t: "page refresh garera server 2 select gara" },
+      { t: "cache clear garera pheri kholera hera" },
+      { t: "phone rotate gara fullscreen ko lagi" },
+      { t: "website link bata nai direct herna milxa" },
+      { t: "which device ma try gardai xau?", followUp: true },
+      { t: "internet thik xa vane incognito ma kholera hera" },
+      { t: "wifi off on garera try garera herum" },
+      { t: "ad close garera play button click garnu" },
+      { t: "laptop ki mobile ma ho bro?", followUp: true }
+    ],
+    THANKS: [
+      { t: "welcome bro 🙌" },
+      { t: "enjoy the stream!" },
+      { t: "nice, ramro vayo" },
+      { t: "ke xaina bro 😄" },
+      { t: "glad it worked!" },
+      { t: "babal, aba majjale hera" },
+      { t: "no problem yaar" },
+      { t: "no problem brother" },
+      { t: "awesome 👍" },
+      { t: "happy to help!" },
+      { t: "chalyo vane ramro ho!" }
+    ],
+    GREETING: [
+      { t: "hello bro! welcome" },
+      { t: "namaste 🙏 kata bata heriraxau?", followUp: true },
+      { t: "hey! welcome to the chat" },
+      { t: "k xa bro, sabai thik?" },
+      { t: "hi! stream chaliraxa timro ma?", followUp: true },
+      { t: "helloooo" },
+      { t: "namaste yaar" },
+      { t: "yo! enjoying so far?" },
+      { t: "hi, welcome! {a} ki {b} ko support ma?", team: true, followUp: true },
+      { t: "hello! {a} vs {b} ko lagi ready?", team: true },
+      { t: "hey bro, first time yeta?" },
+      { t: "namaste, ramro sanga chaliraxa timro ma?" },
+      { t: "welcome hai!" }
+    ],
+    TEAM_OPINION: [
+      { t: "go {a}! hype xa", team: true },
+      { t: "{b} ko support ma xu ma ta", team: true },
+      { t: "duitei ramro xa, tight hunxa jasto" },
+      { t: "{a} fans dherai xan jasto yeta", team: true },
+      { t: "{b} all the way today!", team: true },
+      { t: "heram aaja {a} ki {b}!", team: true },
+      { t: "hard to pick yaar, {a} vs {b} interesting xa", team: true },
+      { t: "im cheering for {a} 🙌", team: true },
+      { t: "meri support {b} lai ho bro", team: true },
+      { t: "{a} ko chances ramro xa lagxa", team: true },
+      { t: "{b} fans kata xan?", team: true },
+      { t: "just enjoying {a} vs {b} tbh", team: true }
+    ],
+    TEAM_OPINION_GENERIC: [
+      { t: "hard to say bro, heram" },
+      { t: "duitei side ramro xa lagxa" },
+      { t: "just here to watch and chill" },
+      { t: "no idea yaar, exciting xa" },
+      { t: "lets see what happens" },
+      { t: "both look good today" },
+      { t: "ko jitxa ta khai" },
+      { t: "neutral xu ma ta, enjoy gara" }
+    ],
+    FALLBACK: [
+      { t: "same yaar 😅" },
+      { t: "ho ni bro" },
+      { t: "sahi kura ho" },
+      { t: "haha maybe" },
+      { t: "ekchoti refresh garera hera" },
+      { t: "server 2 try garera herum" },
+      { t: "khai bro malai ni tha vayena" },
+      { t: "true that" },
+      { t: "wait garera heram ekxin" },
+      { t: "mero ma ni testai lagxa" },
+      { t: "hmm interesting" },
+      { t: "k vayo bro?", followUp: true }
+    ]
+  };
+
+  const LOW_EFFORT = {
+    PROFANITY: ["xada nabol", "chill bro", "xada nabolam", "gali nagara", "language bro", "no gali pls"],
+    DEFAULT: ["same bro", "mero ni", "same here", "idk yaar", "true", "ho ni", "khai bro"],
+    LAG: ["try server 2", "refresh gara", "mero ma ni testai", "same problem"],
+    SERVER: ["try server 2", "refresh gara", "same bro", "server 3 maybe"],
+    WHERE_LIVE: ["refresh gara", "same question", "wait ekxin", "mero ma ni load"],
+    AUDIO: ["mute check gara", "mero ma ni slow xa", "refresh gara"],
+    QUALITY: ["auto ma rakha", "720p try gara", "same bro"],
+    ADS: ["close popup", "brave try gara", "same yaar"],
+    HOW_TO: ["chrome try gara", "refresh gara", "browser mai hera"],
+    THANKS: ["welcome", "nice", "🙌"],
+    GREETING: ["hi", "hello", "namaste"]
+  };
+
+  const FOLLOWUP_CLOSE = {
+    PROFANITY: ["ho, ramro sanga heram aba", "chill gara bro, enjoy the stream"],
+    LAG: ["ahh, 480p ya auto try gara, usually smooth chalxa", "server 2 ma switch garera refresh gara ekchoti bro", "ekchoti wifi off on garera hera hai"],
+    SERVER: ["eheh server 2 ya 3 ma try gara, halka wait garnu parxa", "refresh garera incognito ma kholera hera bro"],
+    WHERE_LIVE: ["eheh chrome ya brave ma try garera hera, cache clear garnu", "ekchoti page reload gara ani server 2 click gara"],
+    AUDIO: ["tab mute xaina vane player volume icon off on gara ekchoti", "server change garera hera bro, chalnu parxa"],
+    QUALITY: ["mobile data ma 480p/auto best, wifi ma 720p try gara", "net steady vaye paxi refresh garera hera"],
+    ADS: ["brave browser try gara bro, popup ekdam kam aauxa", "back button thichera close garnu parxa"],
+    HOW_TO: ["chrome ma direct khulxa, app chaiyena bro", "landscape ma full screen garda ramro dekhxa"],
+    GREETING: ["nice! ramro sanga hera bro 🙌", "welcome yaar, problem vaye vana hai", "ekdam ramro, enjoy the stream!"],
+    FALLBACK: ["ahh bujhe, ekchoti refresh garera try gara", "eheh thanks, hope it stays smooth"]
+  };
+
+  const ON_TOPIC_ECHO = {
+    PROFANITY: ["xada nabolam hai", "chill bro", "gali nagaram guys", "no swearing pls", "keep chat clean", "language bro", "xada nabol"],
+    LAG: ["mero ma ni lag xa", "same buffer yaar", "lagging here too", "atkiraxa mero pani"],
+    SERVER: ["kun server chalyo?", "server 2 check gara", "link reload gara"],
+    WHERE_LIVE: ["same question 😅", "khoi live", "still loading here", "mero ma pani dekhaudaina"],
+    AUDIO: ["sound problem yeta ni", "awaz late xa", "no audio here too"],
+    QUALITY: ["720p ma heriraxu", "auto quality best", "data dherai khayo"],
+    ADS: ["ads dherai xa yaar", "popup everywhere", "same redirect issue"],
+    HOW_TO: ["browser mai hera", "chrome ramro chalxa"],
+    TEAM_OPINION: ["hype xa aaja", "duitei ramro xa"],
+    GREETING: ["hello everyone", "hi guys"],
+    THANKS: ["nice!", "good to hear"],
+    FALLBACK: ["same here", "mero ni"]
+  };
+
+  // ---------- Engine state ----------
+  let schedTimer = null;
+  let tasks = [];
+  let nextTaskId = 1;
+
+  const state = {
+    initialized: false,
+    key: "",
+    teamA: "",
+    teamB: "",
+    lite: false,
+    addMessage: null,
+    addSys: null,
+    setTyping: null,
+    bots: [],
+    names: [],
+    roomEnergy: 1.0,
+    baseEnergy: 1.0,
+    mood: "NORMAL",
+    lastStateDur: 0,
+    recentList: [],
+    recentSet: new Set(),
+    usedUserReplies: new Set(),
+    lastAuthors: [],
+    activeTypers: new Map(), // name -> tag
+    paused: false,
+    pauseStartedAt: 0,
+    pauseUntil: 0,
+    pauseFold: null,
+    pauseEchoSent: false,
+    lastWasIgnored: false,
+    lastUserMsg: "",
+    lastUserAt: 0,
+    pendingFollowUp: null,
+    arrivalCount: 0,
+    seedSent: false,
+    thread: null,
+    threadsStarted: 0,
+    lastThreadStartAt: 0,
+    lastThreadEndAt: 0,
+    ambientSinceThread: 99,
+    threadGapReq: 0
+  };
+
+  // ---------- Single scheduler (zero per-bot intervals) ----------
+  function schedule(delayMs, tag, fn) {
+    const at = Date.now() + Math.max(20, Math.round(delayMs));
+    tasks.push({ id: nextTaskId++, at: at, tag: tag || "misc", fn: fn });
+    pump();
+  }
+
+  function cancelTag(tag) {
+    clearTypersByTag(tag);
+    if (!tasks.length) return;
+    tasks = tasks.filter(t => t.tag !== tag);
+    pump();
+  }
+
+  function clearAllTasks() {
+    tasks = [];
+    if (schedTimer !== null) {
+      clearTimeout(schedTimer);
+      schedTimer = null;
+    }
+  }
+
+  function pump() {
+    if (schedTimer !== null) {
+      clearTimeout(schedTimer);
+      schedTimer = null;
+    }
+    if (!tasks.length) return;
+    let earliest = tasks[0];
+    for (let i = 1; i < tasks.length; i++) {
+      if (tasks[i].at < earliest.at) earliest = tasks[i];
+    }
+    const wait = Math.max(20, earliest.at - Date.now());
+    schedTimer = setTimeout(() => {
+      schedTimer = null;
+      const now = Date.now();
+      const due = [];
+      const keep = [];
+      for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].at <= now + 15) due.push(tasks[i]);
+        else keep.push(tasks[i]);
+      }
+      tasks = keep;
+      due.sort((a, b) => a.at - b.at);
+      for (let i = 0; i < due.length; i++) {
+        try { due[i].fn(); } catch (e) {}
+      }
+      pump();
+    }, wait);
+  }
+
+  // ---------- Typing indicator manager ----------
+  function refreshTyping() {
+    if (typeof state.setTyping !== "function") return;
+    if (!state.activeTypers.size) {
+      state.setTyping("");
+      return;
+    }
+    const arr = Array.from(state.activeTypers.keys());
+    if (arr.length === 1) state.setTyping(arr[0] + " is typing…");
+    else if (arr.length === 2) state.setTyping(arr[0] + ", " + arr[1] + " typing…");
+    else state.setTyping(arr[0] + " + " + (arr.length - 1) + " typing…");
+  }
+
+  function addTyper(name, tag) {
+    if (state.lite && state.activeTypers.size >= 1 && !state.activeTypers.has(name)) return;
+    state.activeTypers.set(name, tag || "misc");
+    refreshTyping();
+  }
+
+  function removeTyper(name) {
+    if (state.activeTypers.delete(name)) refreshTyping();
+  }
+
+  function clearTypersByTag(tag) {
+    let changed = false;
+    state.activeTypers.forEach((t, name) => {
+      if (t === tag) {
+        state.activeTypers.delete(name);
+        changed = true;
+      }
+    });
+    if (changed) refreshTyping();
+  }
+
+  // ---------- Dedup & emission ----------
+  function recordText(text) {
+    const k = normKey(text);
+    if (!k) return;
+    state.recentList.push(k);
+    state.recentSet.add(k);
+    while (state.recentList.length > CFG.DEDUP_LIMIT) {
+      const old = state.recentList.shift();
+      if (state.recentList.indexOf(old) === -1) state.recentSet.delete(old);
+    }
+  }
+
+  function pickNonDup(candidates, allowDup) {
+    if (!candidates.length) return null;
+    if (allowDup) return pick(candidates);
+    const fresh = [];
+    for (let i = 0; i < candidates.length; i++) {
+      if (!state.recentSet.has(normKey(candidates[i]))) fresh.push(candidates[i]);
+    }
+    return fresh.length ? pick(fresh) : pick(candidates);
+  }
+
+  function fillTeams(s) {
+    return s.replace(/\{a\}/g, state.teamA).replace(/\{b\}/g, state.teamB);
+  }
+
+  function hasTeams() {
+    return !!(state.teamA && state.teamB);
+  }
+
+  function emitMsg(bot, text, isEcho) {
+    if (!bot || !text) return;
+    const clean = String(text).trim();
+    if (!clean) return;
+    if (!isEcho) recordText(clean);
+    bot.seen = true;
+    state.lastAuthors.push(bot.name);
+    if (state.lastAuthors.length > 6) state.lastAuthors.shift();
+    if (typeof state.addMessage === "function") state.addMessage(bot.name, clean);
+  }
+
+  // ---------- Persona & text stylization ----------
+  function buildPool(key, teamA, teamB) {
+    const seed = hashStr(key || "generic");
+    const rng = mulberry32(seed);
+    const poolSize = randInt(CFG.POOL_MIN, CFG.POOL_MAX, rng);
+    const femCount = Math.round(poolSize * 0.3);
+    const chosen = shuffle(
+      shuffle(FEMALE_NAMES, rng).slice(0, femCount).concat(
+        shuffle(NAME_BANK.filter(n => !FEMALE_SET.has(n)), rng).slice(0, poolSize - femCount)
+      ),
+      rng
+    );
+    const styles = ["lower", "lower", "lower", "cap", "emoji", "oneword", "long"];
+    const langs = ["ne", "mix", "mix", "en", "ne", "mix"];
+    const bots = chosen.map(name => ({
+      name: name,
+      cps: +(CFG.CPS_MIN + rng() * (CFG.CPS_MAX - CFG.CPS_MIN)).toFixed(2),
+      errRate: 0.02 + rng() * 0.19,
+      style: pick(styles, rng),
+      lang: pick(langs, rng),
+      weight: 0.4 + Math.pow(rng(), 2.3) * 9.0,
+      lean: "n",
+      seen: false
+    }));
+    state.bots = bots;
+    state.names = chosen;
+    state.baseEnergy = 0.78 + rng() * 0.44;
+    // Per-session jitter clamped to [0.6, 1.4]
+    state.roomEnergy = clamp(state.baseEnergy * rand(0.80, 1.22), CFG.ENERGY_MIN, CFG.ENERGY_MAX);
+    assignTeamLeans(key, teamA, teamB);
+  }
+
+  function assignTeamLeans(key, teamA, teamB) {
+    const valid = !!(teamA && teamB);
+    const rng = mulberry32(hashStr((key || "generic") + ":lean"));
+    for (let i = 0; i < state.bots.length; i++) {
+      if (!valid) {
+        state.bots[i].lean = "n";
+      } else {
+        const r = rng();
+        state.bots[i].lean = r < 0.25 ? "a" : r < 0.50 ? "b" : "n";
+      }
+    }
+  }
+
+  function pickBot(opts) {
+    opts = opts || {};
+    let forbid = null;
+    if (!opts.allowRecent && state.lastAuthors.length >= 2) {
+      const n = state.lastAuthors.length;
+      if (state.lastAuthors[n - 1] === state.lastAuthors[n - 2]) {
+        forbid = state.lastAuthors[n - 1];
+      }
+    }
+    let total = 0;
+    const cands = [];
+    for (let i = 0; i < state.bots.length; i++) {
+      const b = state.bots[i];
+      if (forbid && b.name === forbid) continue;
+      if (opts.exclude && opts.exclude.has(b.name)) continue;
+      if (opts.onlyNew && b.seen) continue;
+      let w = b.weight;
+      if (opts.preferLean && b.lean === opts.preferLean) w *= 2.8;
+      if (!opts.allowRecent && state.lastAuthors.length && b.name === state.lastAuthors[state.lastAuthors.length - 1]) {
+        w *= 0.22;
+      }
+      cands.push([b, w]);
+      total += w;
+    }
+    if (!cands.length) {
+      const fb = state.bots.filter(b => (!opts.exclude || !opts.exclude.has(b.name)) && b.name !== forbid);
+      return fb.length ? pick(fb) : state.bots[0];
+    }
+    let x = Math.random() * total;
+    for (let i = 0; i < cands.length; i++) {
+      x -= cands[i][1];
+      if (x <= 0) return cands[i][0];
+    }
+    return cands[cands.length - 1][0];
+  }
+
+  function maybeTypo(str, bot, protect) {
+    if (protect || Math.random() > bot.errRate * 0.65) return { text: str, fix: null };
+    const words = str.split(" ");
+    const idxs = [];
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w.length >= 4 && /^[a-z]+$/.test(w) && w.indexOf("http") !== 0 && !/^(720|1080|480|360)/.test(w)) {
+        idxs.push(i);
+      }
+    }
+    if (!idxs.length) return { text: str, fix: null };
+    const idx = pick(idxs);
+    const orig = words[idx];
+    const mode = Math.random();
+    if (mode < 0.45 && orig.length >= 4) {
+      // adjacent swap
+      const k = randInt(1, orig.length - 2);
+      words[idx] = orig.slice(0, k) + orig[k + 1] + orig[k] + orig.slice(k + 2);
+      return { text: words.join(" "), fix: "*" + orig };
+    } else if (mode < 0.80) {
+      // stretched ending letter
+      const ch = orig[orig.length - 1];
+      if (/[aeioyu]/.test(ch)) {
+        words[idx] = orig + ch.repeat(randInt(1, 3));
+        return { text: words.join(" "), fix: null };
+      }
+    }
+    words[idx] = orig.slice(0, orig.length - 1);
+    return { text: words.join(" "), fix: "*" + orig };
+  }
+
+  function stylize(raw, bot, opts) {
+    opts = opts || {};
+    let s = String(raw || "").trim();
+    if (!s) return { text: "", fix: null };
+    const isHelpful = !!opts.isReply;
+    // Apply style before injecting {a}/{b} or @username so cap() names stay intact
+    if (bot.style === "lower") {
+      s = s.toLowerCase();
+      if (!isHelpful && Math.random() < 0.5) s = s.replace(/[.!?]+$/, "");
+    } else if (bot.style === "cap") {
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+    } else if (bot.style === "long" && !isHelpful && !opts.noFiller && Math.random() < (opts.isThread ? 0.65 : 0.32) && s.length < (opts.isThread ? 36 : 32)) {
+      const fl = bot.lang === "en" ? ["bro", "guys", "tbh", "rn"] : ["yaar", "bro", "hai", "lagxa"];
+      const fw = pick(fl);
+      if (!opts.isThread || s.toLowerCase().indexOf(fw) === -1) s = s + " " + fw;
+    } else if (bot.style === "oneword" && !isHelpful && !opts.noShorten && Math.random() < (opts.isThread ? 0.80 : 0.25) && s.indexOf("{") === -1) {
+      if (opts.isThread) {
+        const ws = s.split(/\s+/);
+        if (ws.length > 3) {
+          const take = ws[0].length <= 3 ? Math.min(ws.length, 2 + (Math.random() < 0.5 ? 1 : 0)) : randInt(1, 3);
+          s = ws.slice(0, take).join(" ").replace(/[,;]+$/, "");
+        }
+      } else {
+        const part = s.split(" ")[0];
+        if (part.length >= 2 && part.length <= 8) s = part;
+      }
+    }
+    const typo = maybeTypo(s, bot, isHelpful || s.indexOf("{") !== -1);
+    s = typo.text;
+    if (bot.style === "emoji" && !isEmojiOnly(s) && Math.random() < (opts.isThread ? 0.75 : 0.55)) {
+      s = s + " " + pick(["😅", "😂", "🙌", "🔥", "👀", "🙏", "💯", "😤", "👍"]);
+    }
+    // Stretch casual single words occasionally
+    if (!isHelpful && /^(hello|live|hey|hi|lag)$/.test(s) && Math.random() < 0.35) {
+      s = s + s[s.length - 1].repeat(randInt(2, 4));
+    }
+    if (hasTeams()) s = fillTeams(s);
+    if (opts.mention) {
+      const pre = opts.mentionPos ? opts.mentionPos === "pre" : Math.random() < 0.7;
+      s = pre ? "@" + opts.mention + " " + s : s + " @" + opts.mention;
+    }
+    return { text: s, fix: !isHelpful && !opts.isThread && typo.fix && Math.random() < 0.28 ? typo.fix : null };
+  }
+
+  // ---------- Typing & delivery ----------
+  function deliverWithTyping(bot, text, opts) {
+    opts = opts || {};
+    const tag = opts.tag || "ambient";
+    const emoji = isEmojiOnly(text);
+    if (emoji && Math.random() < 0.65) {
+      schedule(opts.targetDelayMs != null ? opts.targetDelayMs : rand(500, 2000), tag, () => {
+        emitMsg(bot, text, !!opts.isEcho);
+        if (opts.onDone) opts.onDone();
+      });
+      return;
+    }
+    let thinkMs = rand(opts.thinkMin != null ? opts.thinkMin : CFG.THINK_MIN, opts.thinkMax != null ? opts.thinkMax : CFG.THINK_MAX);
+    let typeMs = Math.round((Math.max(1, text.length) / bot.cps) * 1000 * rand(0.85, 1.15));
+    typeMs = clamp(typeMs, CFG.TYPE_MIN, CFG.TYPE_MAX);
+    if (opts.fast) {
+      thinkMs = Math.min(thinkMs, rand(250, 900));
+      typeMs = clamp(typeMs * 0.45, 550, 2600);
+    }
+    if (opts.targetDelayMs != null) {
+      const desired = Math.max(1400, opts.targetDelayMs);
+      if (thinkMs + typeMs > desired + 1800) {
+        const sc = desired / (thinkMs + typeMs);
+        thinkMs = Math.max(350, Math.round(thinkMs * sc));
+        typeMs = Math.max(750, Math.round(typeMs * sc));
+      } else {
+        thinkMs = Math.max(400, desired - typeMs);
+      }
+    }
+    const isThread = tag === "thread";
+    const canHesitate = !opts.skipAbandon && !opts.fast && !emoji && (isThread || (!state.lite && tag === "ambient"));
+    const hesitate = canHesitate && Math.random() < (isThread ? CFG.THREAD_ABANDON_PROB : 0.13);
+    const abandon = hesitate && (isThread ? true : Math.random() < 0.42);
+
+    schedule(thinkMs, tag, () => {
+      addTyper(bot.name, tag);
+      if (hesitate) {
+        const firstPart = rand(1200, clamp(typeMs * 0.55, 1400, 3400));
+        schedule(firstPart, tag, () => {
+          removeTyper(bot.name);
+          if (abandon) {
+            if (opts.onAbandon) opts.onAbandon();
+            return;
+          }
+          schedule(rand(1400, 3600), tag, () => {
+            addTyper(bot.name, tag);
+            schedule(Math.max(900, typeMs * 0.62), tag, () => {
+              removeTyper(bot.name);
+              emitMsg(bot, text, !!opts.isEcho);
+              if (opts.fix) {
+                schedule(rand(1500, 3200), tag, () => emitMsg(bot, opts.fix, true));
+              }
+              if (opts.onDone) opts.onDone();
+            });
+          });
+        });
+      } else {
+        schedule(typeMs, tag, () => {
+          removeTyper(bot.name);
+          emitMsg(bot, text, !!opts.isEcho);
+          if (opts.fix) {
+            schedule(rand(1500, 3200), tag, () => emitMsg(bot, opts.fix, true));
+          }
+          if (opts.onDone) opts.onDone();
+        });
+      }
+    });
+  }
+
+  // ---------- Ambient topic picker ----------
+  function pickLangPool(obj, lang) {
+    if (!obj) return [];
+    const r = Math.random();
+    if (lang === "en") return r < 0.65 ? obj.en : r < 0.88 ? obj.mix : obj.ne;
+    if (lang === "ne") return r < 0.62 ? obj.ne : r < 0.86 ? obj.mix : obj.en;
+    return r < 0.44 ? obj.ne : r < 0.74 ? obj.en : obj.mix;
+  }
+
+  let topicNow = null, topicLeft = 0;
+  function pickTopicSticky(pairs) {
+    let forceNew = false;
+    if (topicNow && topicLeft > 0) {
+      topicLeft--;
+      const r = Math.random();
+      if (r < 0.55) return topicNow;
+      if (r < 0.70) forceNew = true;
+    }
+    let t = weightedPick(pairs);
+    if (forceNew) {
+      for (let i = 0; i < 6 && t === topicNow; i++) t = weightedPick(pairs);
+    }
+    if (forceNew || !topicNow || topicLeft <= 0) {
+      topicNow = t;
+      topicLeft = randInt(2, 5);
+    }
+    return t;
+  }
+
+  function pickAmbientText(bot) {
+    const r = Math.random();
+    if (r < 0.10) {
+      const em = pick(EMOJIS);
+      return { text: em.repeat(randInt(1, 3)), topic: null, isEcho: true, fix: null };
+    }
+    if (r < 0.16) {
+      return { text: pick(ECHO_LINES), topic: null, isEcho: true, fix: null };
+    }
+    if (hasTeams() && r < 0.38) {
+      let side = bot.lean;
+      if (side === "n") side = Math.random() < 0.45 ? "n" : (Math.random() < 0.5 ? "a" : "b");
+      const raw = pickNonDup(TEAM_LINES[side], false);
+      const st = stylize(raw, bot, { noShorten: true });
+      return { text: st.text, topic: "team", isEcho: false, fix: st.fix };
+    }
+    const topic = pickTopicSticky([
+      ["where_live", 0.17],
+      ["lag", 0.17],
+      ["server", 0.15],
+      ["greetings", 0.13],
+      ["small_talk", 0.11],
+      ["quality", 0.08],
+      ["audio", 0.07],
+      ["tech_tips", 0.05],
+      ["ads", 0.04],
+      ["thanks", 0.03]
+    ]);
+    const pool = pickLangPool(AMBIENT[topic], bot.lang);
+    const raw = pickNonDup(pool, false) || pick(AMBIENT.small_talk.en);
+    const st = stylize(raw, bot, {});
+    return { text: st.text, topic: topic, isEcho: false, fix: st.fix };
+  }
+
+  // ---------- Bot-to-bot threads ----------
+  let threadSeqId = 0;
+
+  function endThread(cancelled) {
+    if (cancelled) cancelTag("thread");
+    if (!state.thread) return;
+    state.thread = null;
+    state.lastThreadEndAt = Date.now();
+    state.ambientSinceThread = 0;
+    state.threadGapReq = randInt(CFG.THREAD_MIN_AMBIENT_GAP[0], CFG.THREAD_MIN_AMBIENT_GAP[1]);
+  }
+
+  function pickThreadType(topic, prevType) {
+    const spec = THREAD_TYPE_WEIGHTS[topic] || THREAD_TYPE_WEIGHTS.small_talk;
+    const avail = spec.filter(p => p[0] !== prevType);
+    return weightedPick(avail.length ? avail : spec);
+  }
+
+  function pickThreadAnswer(topic, lastText) {
+    const low = String(lastText || "").toLowerCase();
+    let pool = null;
+    if (/server|s1|s2|s3/.test(low)) pool = THREAD_ANSWERS.server;
+    else if (/wifi|data|speed/.test(low)) pool = THREAD_ANSWERS.net;
+    else if (/phone|laptop|device|screen/.test(low) && !/black|blank/.test(low)) pool = THREAD_ANSWERS.device;
+    else if (/browser|chrome|brave|firefox|incognito/.test(low)) pool = THREAD_ANSWERS.browser;
+    else if (/kata|where|place|nepal/.test(low)) pool = THREAD_ANSWERS.place;
+    else if (/chaliraxa/.test(low)) pool = THREAD_ANSWERS.stream;
+    else if (/blurry/.test(low)) pool = THREAD_ANSWERS.blurry;
+    else if (/quality|720|1080|480/.test(low)) pool = THREAD_ANSWERS.quality;
+    else if (/mute|headphone|speaker|sound|audio|late/.test(low)) pool = THREAD_ANSWERS.audio;
+    else if (/redirect|popup/.test(low)) pool = THREAD_ANSWERS.ads;
+    else if (/black|blank|loading/.test(low)) pool = THREAD_ANSWERS.loading;
+    else if (/app|cache/.test(low)) pool = THREAD_ANSWERS.tech;
+    else pool = THREAD_ANSWERS[topic] || THREAD_ANSWERS.generic;
+    return pickNonDup(pool || THREAD_ANSWERS.generic, false) || pick(THREAD_ANSWERS.generic);
+  }
+
+  function scheduleNextThreadReply(tid) {
+    const th = state.thread;
+    if (!th || th.id !== tid) return;
+    if (state.paused || state.mood === "DEAD" || th.step >= th.targetReplies) {
+      endThread(false);
+      return;
+    }
+
+    const op = th.op;
+    const isFirst = th.step === 0;
+    const lastWasQ = th.lastType === "QUESTION";
+    let bot = null;
+    let replyType = null;
+    let raw = null;
+    let isClosing = false;
+
+    if (!isFirst && lastWasQ) {
+      replyType = "ANSWER";
+      if (!th.opReplied && th.lastBot.name !== op.name && Math.random() < 0.72) {
+        bot = op;
+        th.opReplied = true;
+      } else {
+        bot = pickBot({ exclude: th.participants, allowRecent: false });
+      }
+      raw = pickThreadAnswer(th.topic, th.lastText);
+    } else if (!isFirst && !th.opReplied && th.lastBot.name !== op.name && th.step === th.targetReplies - 1 && Math.random() < CFG.THREAD_OP_CLOSE_PROB) {
+      replyType = "OP_CLOSE";
+      bot = op;
+      th.opReplied = true;
+      isClosing = true;
+      const closePool = THREAD_OP_CLOSE[th.lastType] || THREAD_OP_CLOSE.AGREE;
+      raw = pickNonDup(closePool, false);
+    } else {
+      bot = pickBot({ exclude: th.participants, allowRecent: false });
+      replyType = pickThreadType(th.topic, th.lastType);
+      const tPool = BOT_THREAD_POOLS[th.topic] && BOT_THREAD_POOLS[th.topic][replyType];
+      raw = tPool ? pickNonDup(tPool, false) : null;
+    }
+
+    if (!bot || !raw || bot.name === th.lastBot.name) {
+      endThread(false);
+      return;
+    }
+
+    const useMention = Math.random() < CFG.THREAD_MENTION_PROB ? th.lastBot.name : "";
+    const mentionPos = Math.random() < 0.72 ? "pre" : "post";
+    const noShorten = replyType === "QUESTION" || replyType === "ANSWER" || replyType === "OP_CLOSE";
+    const st = stylize(raw, bot, {
+      isThread: true,
+      noShorten: noShorten,
+      mention: useMention,
+      mentionPos: mentionPos
+    });
+    if (!st.text) {
+      endThread(false);
+      return;
+    }
+
+    const delayRange = isFirst ? CFG.THREAD_FIRST_DELAY : CFG.THREAD_NEXT_DELAY;
+    const delay = Math.max(
+      CFG.THREAD_MIN_DELAY,
+      Math.round(randLogNorm(delayRange[0], delayRange[1], isFirst ? 0.36 : 0.38, 0.60))
+    );
+
+    th.participants.add(bot.name);
+    deliverWithTyping(bot, st.text, {
+      tag: "thread",
+      isEcho: false,
+      targetDelayMs: delay,
+      onDone: () => {
+        if (!state.thread || state.thread.id !== tid || state.paused || state.mood === "DEAD") {
+          endThread(false);
+          return;
+        }
+        state.thread.lastBot = bot;
+        state.thread.lastText = st.text;
+        state.thread.lastType = replyType;
+        state.thread.step++;
+        if (isClosing || state.thread.step >= state.thread.targetReplies) {
+          endThread(false);
+        } else {
+          scheduleNextThreadReply(tid);
+        }
+      },
+      onAbandon: () => {
+        if (state.thread && state.thread.id === tid) endThread(false);
+      }
+    });
+  }
+
+  function startThread(opBot, item) {
+    if (!opBot || !item || !item.topic || !BOT_THREAD_POOLS[item.topic]) return;
+    if (state.thread || state.paused || state.mood === "DEAD") return;
+    const targetReplies = state.lite
+      ? CFG.THREAD_MAX_REPLIES_LITE
+      : weightedPick([[1, 0.55], [2, 0.33], [3, 0.12]]);
+    const thread = {
+      id: ++threadSeqId,
+      topic: item.topic,
+      op: opBot,
+      opReplied: false,
+      participants: new Set([opBot.name]),
+      lastBot: opBot,
+      lastText: item.text,
+      lastType: null,
+      step: 0,
+      targetReplies: Math.min(targetReplies, CFG.THREAD_MAX_REPLIES)
+    };
+    state.thread = thread;
+    state.threadsStarted++;
+    state.lastThreadStartAt = Date.now();
+    scheduleNextThreadReply(thread.id);
+  }
+
+  function onAmbientDelivered(bot, item) {
+    if (!state.thread) state.ambientSinceThread++;
+    if (state.paused || state.mood === "DEAD" || state.thread) return;
+    if (!item || item.isEcho || !item.topic || isEmojiOnly(item.text)) return;
+    if (state.ambientSinceThread < state.threadGapReq) return;
+    if (Date.now() - state.lastThreadStartAt < CFG.THREAD_COOLDOWN) return;
+    const moodMult = CFG.THREAD_MOOD_MULT[state.mood] || 0;
+    if (moodMult <= 0) return;
+    let chance = CFG.THREAD_CHANCE * moodMult * state.roomEnergy;
+    if (state.lite) chance *= 0.5;
+    if (Math.random() >= clamp(chance, 0, 0.75)) return;
+    startThread(bot, item);
+  }
+
+  // ---------- Arrival waves ----------
+  function maybeArrivalWave() {
+    if (state.paused || state.mood === "DEAD") return false;
+    const count = state.lite ? randInt(2, 3) : randInt(2, 4);
+    const used = new Set();
+    let offset = rand(400, 1400);
+    const showJoin = Math.random() < (state.lite ? 0.14 : 0.25);
+    for (let i = 0; i < count; i++) {
+      const bot = pickBot({ onlyNew: true, exclude: used });
+      if (!bot) break;
+      used.add(bot.name);
+      const line = pickNonDup(ARRIVAL_LINES, true);
+      const st = stylize(line, bot, { noShorten: true });
+      const delay = offset;
+      const emitJoin = showJoin && i === 0 && typeof state.addSys === "function";
+      schedule(delay, "ambient", () => {
+        if (state.paused || state.mood === "DEAD") return;
+        if (emitJoin) state.addSys(bot.name + " joined");
+        deliverWithTyping(bot, st.text, { tag: "ambient", isEcho: true, fast: true, skipAbandon: true });
+      });
+      offset += rand(1600, 4800);
+    }
+    return true;
+  }
+
+  // ---------- Crowd mood state machine (Entropy Engine) ----------
+  function sampleStateDuration(mood) {
+    const c = CFG.STATE_DUR[mood];
+    let dur = Math.round(randLogNorm(c[0], c[1], c[2], c[3]));
+    if (mood === "DEAD") {
+      // Room energy nudges DEAD gently while keeping strictly inside 60-240s
+      dur = clamp(Math.round(dur / Math.pow(state.roomEnergy, 0.35)), c[0], c[1]);
+    }
+    if (Math.abs(dur - state.lastStateDur) < 1500) {
+      const shift = dur + 5500 <= c[1] ? 5500 : -5500;
+      dur = clamp(dur + shift, c[0], c[1]);
+    }
+    state.lastStateDur = dur;
+    return dur;
+  }
+
+  function scheduleNextState(forcedMood) {
+    cancelTag("state");
+    const prev = state.mood;
+    const next = forcedMood || weightedPick(TRANSITIONS[prev] || TRANSITIONS.NORMAL);
+    state.mood = next;
+    const dur = sampleStateDuration(next);
+    // Coming out of DEAD occasionally triggers an arrival wave
+    if (prev === "DEAD" && next !== "DEAD" && Math.random() < 0.45 && !state.paused) {
+      schedule(rand(2000, 7000), "ambient", maybeArrivalWave);
+    }
+    schedule(dur, "state", () => scheduleNextState());
+    if (!state.paused) {
+      cancelTag("ambient");
+      if (next !== "DEAD") scheduleAmbientTick(next === "BUSY" ? rand(600, 2200) : rand(1000, 4500));
+    }
+  }
+
+  function scaledGap(rangeArr) {
+    const raw = randLogNorm(rangeArr[0], rangeArr[1], rangeArr[2], rangeArr[3]);
+    return clamp(raw / state.roomEnergy, rangeArr[0] * 0.65, rangeArr[1] * 1.45);
+  }
+
+  function scheduleAmbientTick(initialDelay) {
+    if (state.paused || state.mood === "DEAD") return;
+    if (initialDelay != null) {
+      schedule(initialDelay, "ambient", runAmbientTurn);
+      return;
+    }
+    const gap = state.mood === "QUIET" ? scaledGap(CFG.MSG_GAP.QUIET) : scaledGap(CFG.MSG_GAP.NORMAL);
+    schedule(gap, "ambient", runAmbientTurn);
+  }
+
+  function runAmbientTurn() {
+    if (state.paused || state.mood === "DEAD") return;
+
+    // Occasional arrival wave
+    if (state.mood !== "DEAD" && Math.random() < (state.lite ? 0.05 : 0.09)) {
+      if (maybeArrivalWave()) {
+        scheduleAmbientTick(rand(10000, 22000) / state.roomEnergy);
+        return;
+      }
+    }
+
+    if (state.mood === "BUSY") {
+      const range = state.lite ? CFG.BUSY_BURST_COUNT_LITE : CFG.BUSY_BURST_COUNT;
+      const count = randInt(range[0], range[1]);
+      const span = rand(CFG.BUSY_BURST_SPAN[0], CFG.BUSY_BURST_SPAN[1]);
+      const used = new Set();
+      let maxEnd = 0;
+      for (let i = 0; i < count; i++) {
+        const bot = pickBot({ exclude: used });
+        used.add(bot.name);
+        const item = pickAmbientText(bot);
+        const delay = (span / count) * i + rand(100, 1200);
+        if (delay > maxEnd) maxEnd = delay;
+        schedule(delay, "ambient", () => {
+          if (state.paused || state.mood === "DEAD") return;
+          deliverWithTyping(bot, item.text, {
+            tag: "ambient",
+            isEcho: item.isEcho,
+            fast: true,
+            skipAbandon: true,
+            onDone: () => onAmbientDelivered(bot, item)
+          });
+        });
+      }
+      const cooldown = randExp(CFG.BUSY_COOLDOWN[0], CFG.BUSY_COOLDOWN[1], 2.0) / state.roomEnergy;
+      schedule(maxEnd + cooldown, "ambient", runAmbientTurn);
+      return;
+    }
+
+    // Occasional 2-3 short consecutive messages from the same user
+    if (Math.random() < 0.12) {
+      const bot = pickBot({});
+      const seq = pick(BURST_SEQS);
+      let offset = 0;
+      for (let i = 0; i < seq.length; i++) {
+        const st = stylize(seq[i], bot, { noShorten: true });
+        const d = offset;
+        schedule(d, "ambient", () => {
+          if (state.paused || state.mood === "DEAD") return;
+          deliverWithTyping(bot, st.text, {
+            tag: "ambient",
+            isEcho: true,
+            fast: i > 0,
+            skipAbandon: i > 0,
+            onDone: i === seq.length - 1 ? () => scheduleAmbientTick() : null,
+            onAbandon: i === 0 ? () => scheduleAmbientTick() : null
+          });
+        });
+        offset += rand(1600, 3800);
+      }
+      return;
+    }
+
+    const bot = pickBot({});
+    const item = pickAmbientText(bot);
+    deliverWithTyping(bot, item.text, {
+      tag: "ambient",
+      isEcho: item.isEcho,
+      fix: item.fix,
+      onDone: () => { onAmbientDelivered(bot, item); scheduleAmbientTick(); },
+      onAbandon: () => scheduleAmbientTick(rand(1500, 4500))
+    });
+  }
+
+  // ---------- Intent classification (lightweight, compiled phrases/sets) ----------
+  function buildTeamTokens(name) {
+    if (!name) return [];
+    const low = name.toLowerCase().trim();
+    const out = [low];
+    const parts = low.split(/\s+/);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p.length >= 4 && !GENERIC_TEAM_STOP.has(p)) out.push(p);
+    }
+    return out;
+  }
+
+  function hasNegativeWork(low) {
+    return low.indexOf("not work") !== -1 || low.indexOf("no work") !== -1 ||
+      low.indexOf("doesnt work") !== -1 || low.indexOf("doesn't work") !== -1 ||
+      low.indexOf("didnt work") !== -1 || low.indexOf("didn't work") !== -1 ||
+      low.indexOf("chaldaina") !== -1 || low.indexOf("kaam garena") !== -1 ||
+      low.indexOf("kaam gareko xaina") !== -1 || low.indexOf("nahi chal") !== -1;
+  }
+
+  function matchIntent(low, sq, wordsSet, spec) {
+    for (let i = 0; i < spec.phrases.length; i++) {
+      const ph = spec.phrases[i];
+      if (low.indexOf(ph) !== -1 || sq.indexOf(ph) !== -1) return true;
+    }
+    for (let i = 0; i < spec.words.length; i++) {
+      if (wordsSet.has(spec.words[i])) return true;
+    }
+    return false;
+  }
+
+  function normLeet(w) {
+    return w.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+      .replace(/4/g, "a").replace(/5/g, "s").replace(/@/g, "a").replace(/\$/g, "s");
+  }
+
+  function hasProfanity(raw, low, sq, tokens, sqSingle) {
+    const kw = INTENT_KW.PROFANITY;
+    if (!kw) return false;
+    for (let i = 0; i < kw.devanagari.length; i++) {
+      if (raw.indexOf(kw.devanagari[i]) !== -1) return true;
+    }
+    const teamToks = hasTeams()
+      ? new Set(buildTeamTokens(state.teamA).concat(buildTeamTokens(state.teamB)))
+      : null;
+    for (let i = 0; i < tokens.length; i++) {
+      const tk = tokens[i];
+      if (teamToks && teamToks.has(tk)) continue;
+      if (kw.abbrSet.has(tk)) return true;
+    }
+    for (let i = 0; i < kw.phrases.length; i++) {
+      const ph = kw.phrases[i];
+      if (low.indexOf(ph) !== -1 || sq.indexOf(ph) !== -1) return true;
+    }
+    const rawParts = low.replace(/[^a-z0-9@$\s]/g, " ").split(/\s+/);
+    for (let i = 0; i < rawParts.length; i++) {
+      const p = rawParts[i];
+      if (!p) continue;
+      if (kw.wordSet.has(p)) return true;
+      const np = normLeet(p);
+      if (kw.wordSet.has(squeezeSingle(np)) || kw.wordSet.has(squeeze(np))) return true;
+    }
+    for (let i = 0; i < sqSingle.length; i++) {
+      if (kw.wordSet.has(sqSingle[i])) return true;
+    }
+    return false;
+  }
+
+  function classify(text) {
+    const raw = String(text || "").trim();
+    const low = raw.toLowerCase();
+    const sq = squeeze(low);
+    const tokens = sq.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+    const sqSingle = squeezeSingle(low).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+    const wordsSet = new Set(tokens.concat(sqSingle));
+
+    const negWork = hasNegativeWork(low);
+    const isQuestion = raw.indexOf("?") !== -1 || QUESTION_WORDS.some(w => wordsSet.has(w)) ||
+      low.indexOf("k xa") !== -1 || low.indexOf("k vo") !== -1 || low.indexOf("is it") !== -1;
+
+    let intent = "FALLBACK";
+    if (hasProfanity(raw, low, sq, tokens, sqSingle)) intent = "PROFANITY";
+    else if (!negWork && matchIntent(low, sq, wordsSet, INTENT_KW.THANKS)) intent = "THANKS";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.AUDIO)) intent = "AUDIO";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.ADS)) intent = "ADS";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.QUALITY)) intent = "QUALITY";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.LAG)) intent = "LAG";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.SERVER)) intent = "SERVER";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.WHERE_LIVE)) intent = "WHERE_LIVE";
+    else if (matchIntent(low, sq, wordsSet, INTENT_KW.HOW_TO)) intent = "HOW_TO";
+    else {
+      let teamHit = false;
+      if (hasTeams()) {
+        const ta = buildTeamTokens(state.teamA);
+        const tb = buildTeamTokens(state.teamB);
+        teamHit = ta.some(t => low.indexOf(t) !== -1) || tb.some(t => low.indexOf(t) !== -1);
+      }
+      if (teamHit || matchIntent(low, sq, wordsSet, INTENT_KW.TEAM_OPINION)) intent = "TEAM_OPINION";
+      else if (matchIntent(low, sq, wordsSet, INTENT_KW.GREETING)) intent = "GREETING";
+    }
+
+    const shortGreetAlone = intent === "GREETING" && tokens.length <= 4 && raw.indexOf("?") === -1;
+    const isThanks = intent === "THANKS";
+    const isProfanity = intent === "PROFANITY";
+    return {
+      intent: intent,
+      isQuestion: isQuestion,
+      shortGreetAlone: shortGreetAlone,
+      isThanks: isThanks,
+      isProfanity: isProfanity,
+      raw: raw
+    };
+  }
+
+  // ---------- Reply builder ----------
+  function pickReplyEntry(intent) {
+    let pool = REPLY_POOLS[intent] || REPLY_POOLS.FALLBACK;
+    if (intent === "TEAM_OPINION" && !hasTeams()) pool = REPLY_POOLS.TEAM_OPINION_GENERIC;
+    if (!hasTeams()) pool = pool.filter(e => !e.team);
+    const fresh = pool.filter(e => !state.usedUserReplies.has(normKey(e.t)));
+    const source = fresh.length ? fresh : pool;
+    const chosen = pick(source);
+    state.usedUserReplies.add(normKey(chosen.t));
+    return chosen;
+  }
+
+  function sendHelpfulSequence(folded, username, firstRange, immediateAfterPause) {
+    const intent = folded.intent;
+    const countRoll = Math.random();
+    const numReplies = (intent === "THANKS" || folded.shortGreetAlone)
+      ? (countRoll < 0.7 ? 1 : 2)
+      : (intent === "PROFANITY"
+        ? (countRoll < 0.35 ? 1 : countRoll < 0.88 ? 2 : 3)
+        : (countRoll < 0.34 ? 1 : countRoll < 0.78 ? 2 : 3));
+    const used = new Set();
+    let baseDelay = immediateAfterPause
+      ? rand(400, 2200)
+      : rand(firstRange[0], firstRange[1]);
+
+    let finishAt = 0;
+    for (let i = 0; i < numReplies; i++) {
+      const bot = pickBot({ exclude: used, allowRecent: false });
+      used.add(bot.name);
+      const entry = pickReplyEntry(intent);
+      const useMention = username && i === 0 && Math.random() < 0.45
+        ? username
+        : (username && i > 0 && Math.random() < 0.25 ? username : "");
+      const st = stylize(entry.t, bot, { isReply: true, mention: useMention });
+      const delay = baseDelay;
+      if (delay > finishAt) finishAt = delay;
+
+      schedule(delay, "reply", () => {
+        deliverWithTyping(bot, st.text, {
+          tag: "reply",
+          isEcho: false,
+          skipAbandon: true,
+          targetDelayMs: immediateAfterPause && i === 0 ? rand(1800, 4200) : (i === 0 ? Math.min(delay, 6000) : null),
+          onDone: () => {
+            if (entry.followUp && !state.pendingFollowUp) {
+              state.pendingFollowUp = {
+                bot: bot,
+                intent: intent,
+                expiresAt: Date.now() + CFG.FOLLOWUP_TTL,
+                replied: false
+              };
+            }
+          }
+        });
+      });
+
+      baseDelay += rand(CFG.REPLY_NEXT[0], CFG.REPLY_NEXT[1]);
+    }
+
+    // Resume normal ambient loop smoothly after the first reply lands (leaving room for follow-up replies)
+    const resumeDelay = Math.max(4000, Math.min(finishAt, 22000));
+    schedule(resumeDelay, "pause", () => {
+      exitPause(intent !== "FALLBACK" && state.mood === "DEAD" && Math.random() < 0.35);
+    });
+  }
+
+  function sendLowEffortReply(folded, username) {
+    const intent = folded.intent;
+    const pool = (LOW_EFFORT[intent] || []).concat(LOW_EFFORT.DEFAULT);
+    const bot = pickBot({});
+    const raw = pickNonDup(pool, true);
+    const mention = username && Math.random() < 0.25 ? username : "";
+    const st = stylize(raw, bot, { isReply: true, mention: mention });
+    deliverWithTyping(bot, st.text, {
+      tag: "reply",
+      isEcho: true,
+      skipAbandon: true,
+      targetDelayMs: rand(2200, 5200),
+      onDone: () => exitPause(false)
+    });
+  }
+
+  function resolvePause() {
+    if (!state.pauseFold) {
+      exitPause(false);
+      return;
+    }
+    const folded = state.pauseFold;
+    const username = folded.username;
+
+    // Roll natural outcome: ~70% helpful, ~20% low-effort, ~10% ignore
+    let pA = 0.70, pB = 0.20, pC = 0.10;
+    if (folded.isProfanity) { pA = 0.88; pB = 0.12; pC = 0; }
+    else if (folded.isQuestion) { pA = 0.80; pB = 0.15; pC = 0.05; }
+    else if (!folded.isThanks && !folded.shortGreetAlone) { pA = 0.62; pB = 0.24; pC = 0.14; }
+    if (state.lastWasIgnored) {
+      // Never ignore two consecutive user messages
+      pA += pC * 0.7;
+      pB += pC * 0.3;
+      pC = 0;
+    }
+    const outcome = weightedPick([["a", pA], ["b", pB], ["c", pC]]);
+    if (outcome === "a") {
+      state.lastWasIgnored = false;
+      sendHelpfulSequence(folded, username, CFG.REPLY_FIRST, true);
+    } else if (outcome === "b") {
+      state.lastWasIgnored = false;
+      sendLowEffortReply(folded, username);
+    } else {
+      state.lastWasIgnored = true;
+      exitPause(false);
+    }
+  }
+
+  function exitPause(nudgeQuiet) {
+    state.paused = false;
+    state.pauseFold = null;
+    state.pauseEchoSent = false;
+    if (nudgeQuiet && state.mood === "DEAD") {
+      scheduleNextState("QUIET");
+      return;
+    }
+    if (state.mood !== "DEAD") scheduleAmbientTick(rand(2500, 7500) / state.roomEnergy);
+  }
+
+  // ---------- Public API ----------
+  const ADMIN_LINES = [
+    "Hi everyone, enjoy the stream 🙌",
+    "If video is slow, try server 2 or 3",
+    "No video? Refresh the page once",
+    "Keep quality on auto, it works best",
+    "Popup came? Just close it and press play",
+    "Black screen? Try another browser",
+    "Sound not coming? Check the volume button",
+    "Stream is stuck? Try a different server",
+    "Using mobile data? Try low quality",
+    "Any problem? Write here, we will help"
+  ];
+  let adminQ = [];
+  function adminTurn() {
+    if (state.paused) { schedule(rand(4000, 9000), "admin", adminTurn); return; }
+    if (!adminQ.length) adminQ = shuffle(ADMIN_LINES);
+    const t = adminQ.pop();
+    if (typeof state.addMessage === "function") state.addMessage("Admin", t);
+    schedule(rand(240000, 540000), "admin", adminTurn);
+  }
+
+  function init(opts) {
+    opts = opts || {};
+    const key = String(opts.key || "generic");
+    const teamA = String(opts.teamA || "").trim();
+    const teamB = String(opts.teamB || "").trim();
+
+    state.addMessage = typeof opts.addMessage === "function" ? opts.addMessage : state.addMessage;
+    state.addSys = typeof opts.addSys === "function" ? opts.addSys : state.addSys;
+    state.setTyping = typeof opts.setTyping === "function" ? opts.setTyping : state.setTyping;
+    state.lite = !!opts.lite;
+
+    // Idempotent upgrade if match key is already running (e.g. fetchTitle finished with teams)
+    if (state.initialized && state.key === key) {
+      if (teamA !== state.teamA || teamB !== state.teamB) {
+        state.teamA = teamA;
+        state.teamB = teamB;
+        assignTeamLeans(key, teamA, teamB);
+      }
+      return state.names.slice();
+    }
+
+    clearAllTasks();
+    state.activeTypers.clear();
+    refreshTyping();
+    state.initialized = true;
+    state.key = key;
+    state.teamA = teamA;
+    state.teamB = teamB;
+    state.recentList = [];
+    state.recentSet.clear();
+    state.usedUserReplies.clear();
+    state.lastAuthors = [];
+    state.paused = false;
+    state.pauseFold = null;
+    state.pauseEchoSent = false;
+    state.lastWasIgnored = false;
+    state.lastUserMsg = "";
+    state.lastUserAt = 0;
+    state.pendingFollowUp = null;
+    state.lastStateDur = 0;
+    state.thread = null;
+    state.threadsStarted = 0;
+    state.lastThreadStartAt = 0;
+    state.lastThreadEndAt = 0;
+    state.ambientSinceThread = 99;
+    state.threadGapReq = 0;
+
+    buildPool(key, teamA, teamB);
+
+    // Seed initial room mood (favor NORMAL/QUIET on load so room looks alive immediately)
+    const startMood = Math.random() < 0.65 ? "NORMAL" : (Math.random() < 0.7 ? "QUIET" : "BUSY");
+    state.mood = startMood;
+
+    // Seed 4-5 initial sport-agnostic messages from the match pool
+    const used = new Set();
+    const initCount = randInt(4, 5);
+    for (let i = 0; i < initCount; i++) {
+      const bot = pickBot({ exclude: used });
+      used.add(bot.name);
+      const item = pickAmbientText(bot);
+      emitMsg(bot, item.text, item.isEcho);
+    }
+
+    scheduleNextState(startMood);
+    adminQ = [];
+    schedule(rand(45000, 90000), "admin", adminTurn);
+    return state.names.slice();
+  }
+
+  function onUserMessage(text, username) {
+    if (!state.initialized) return;
+    const raw = String(text || "").trim();
+    const user = String(username || "").trim();
+    if (!raw) return;
+
+    // Pure emoji -> treat as reaction; maybe one bot sends an emoji back
+    if (isEmojiOnly(raw)) {
+      if (Math.random() < 0.55) {
+        const bot = pickBot({});
+        const em = Math.random() < 0.55 ? raw.slice(0, 6) : pick(EMOJIS);
+        schedule(rand(2800, 9500), "reply", () => emitMsg(bot, em, true));
+      }
+      return;
+    }
+
+    // Ignore intent engine for messages shorter than 2 chars
+    if (raw.length < 2) return;
+
+    const now = Date.now();
+    // Deduplicate near-duplicate spam within 30s
+    if (state.lastUserMsg && now - state.lastUserAt < CFG.SPAM_WINDOW && isNearDup(raw, state.lastUserMsg)) {
+      return;
+    }
+    state.lastUserMsg = raw;
+    state.lastUserAt = now;
+
+    // Direct answer to a bot's follow-up question -> respond once more at most
+    if (state.pendingFollowUp && !state.pendingFollowUp.replied && now < state.pendingFollowUp.expiresAt) {
+      endThread(true);
+      const fu = state.pendingFollowUp;
+      fu.replied = true;
+      state.pendingFollowUp = null;
+      const closePool = FOLLOWUP_CLOSE[fu.intent] || FOLLOWUP_CLOSE.FALLBACK;
+      const replyRaw = pick(closePool);
+      const mention = user && Math.random() < 0.55 ? user : "";
+      const st = stylize(replyRaw, fu.bot, { isReply: true, mention: mention });
+      deliverWithTyping(fu.bot, st.text, {
+        tag: "reply",
+        isEcho: false,
+        skipAbandon: true,
+        targetDelayMs: rand(4200, 11500)
+      });
+      return;
+    }
+
+    const parsed = classify(raw);
+    parsed.username = user;
+
+    // If already in PAUSE_TOPIC, extend pause slightly and fold both messages into one reply sequence
+    if (state.paused && state.pauseFold) {
+      const prev = state.pauseFold;
+      if (parsed.isProfanity) {
+        prev.intent = "PROFANITY";
+        prev.isProfanity = true;
+      } else if (!prev.isProfanity && parsed.intent !== "FALLBACK" && (prev.intent === "FALLBACK" || parsed.isQuestion)) {
+        prev.intent = parsed.intent;
+      }
+      prev.isQuestion = prev.isQuestion || parsed.isQuestion;
+      prev.raw = prev.raw + " | " + parsed.raw;
+      prev.username = user || prev.username;
+      const maxEnd = state.pauseStartedAt + CFG.PAUSE_MAX_TOTAL;
+      state.pauseUntil = Math.min(maxEnd, state.pauseUntil + rand(CFG.PAUSE_EXTEND_MIN, CFG.PAUSE_EXTEND_MAX));
+      cancelTag("pause");
+      schedule(Math.max(1200, state.pauseUntil - Date.now()), "pause", resolvePause);
+      return;
+    }
+
+    // Enter PAUSE_TOPIC window (15-25s random; always triggered even on user's first message)
+    const pauseDur = rand(CFG.PAUSE_MIN, CFG.PAUSE_MAX);
+    state.paused = true;
+    state.pauseStartedAt = now;
+    state.pauseUntil = now + pauseDur;
+    state.pauseFold = parsed;
+    state.pauseEchoSent = false;
+
+    cancelTag("ambient");
+    endThread(true);
+    cancelTag("pause");
+    clearTypersByTag("ambient");
+
+    // Short greeting alone gets a quick warm reply (3-8s) inside the pause window
+    if (parsed.shortGreetAlone) {
+      state.lastWasIgnored = false;
+      sendHelpfulSequence(parsed, user, CFG.GREET_FIRST, false);
+      return;
+    }
+
+    // Short thanks gets a warm quick-ish reply (4-9.5s) inside the pause window
+    if (parsed.isThanks) {
+      state.lastWasIgnored = false;
+      sendHelpfulSequence(parsed, user, CFG.THANKS_FIRST, false);
+      return;
+    }
+    if (parsed.isProfanity) {
+      state.lastWasIgnored = false;
+      sendHelpfulSequence(parsed, user, CFG.PROFANITY_FIRST, false);
+      return;
+    }
+
+    // During pause, stay quiet or send at most 1 on-topic echo (never change topic)
+    if (!state.lite && parsed.intent !== "FALLBACK" && Math.random() < 0.38) {
+      const echoPool = ON_TOPIC_ECHO[parsed.intent];
+      if (echoPool && echoPool.length) {
+        const echoBot = pickBot({});
+        const echoTxt = pickNonDup(echoPool, true);
+        const st = stylize(echoTxt, echoBot, { isReply: false, noShorten: true });
+        state.pauseEchoSent = true;
+        schedule(rand(4500, Math.max(5500, pauseDur - 6500)), "pause", () => {
+          if (!state.paused) return;
+          deliverWithTyping(echoBot, st.text, { tag: "pause", isEcho: true, fast: true, skipAbandon: true });
+        });
+      }
+    }
+
+    schedule(pauseDur, "pause", resolvePause);
+  }
+
+  function getNames() {
+    return state.names.slice();
+  }
+
+  function getState() {
+    return {
+      mood: state.mood,
+      paused: state.paused,
+      roomEnergy: +state.roomEnergy.toFixed(2),
+      poolSize: state.bots.length,
+      teamA: state.teamA,
+      teamB: state.teamB,
+      threadActive: !!state.thread,
+      threadsStarted: state.threadsStarted
+    };
+  }
+
+  root.ChatBrain = {
+    init: init,
+    onUserMessage: onUserMessage,
+    getNames: getNames,
+    getState: getState
+  };
+})(typeof window !== "undefined" ? window : this);
+</script>
+<script>
 const $=id=>document.getElementById(id);
+const SKEY="st:"+location.search;let ST={};try{ST=JSON.parse(localStorage.getItem(SKEY))||{};if(Date.now()-(ST.t||0)>1800000)ST={}}catch(e){ST={}}
+if(!ST.t)ST.t=Date.now();
+const saveST=()=>{try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}};
 const UPW=["fc","cf","afc","sc","ac","as","cd","fk","bk","uae","usa"],LOWW=["de","del","da","do","of","la"];
 const cap=s=>s.trim().split(/\s+/).map((w,i)=>{w=w.toLowerCase();if(UPW.includes(w))return w.toUpperCase();if(i&&LOWW.includes(w))return w;return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
 let TEAMGEN=null;
@@ -193,10 +2422,6 @@ let TEAMGEN=null;
   }
   function setup(a,b,key){
     a=cap(a);b=cap(b);
-        IDEAS.push(a.replace(/\s+/g,"")+"King",b.replace(/\s+/g,"")+"Army");
-        const sp=String(key).split("::")[0].toLowerCase();
-        const hide=sp==="cricket"?"⚽":/football|soccer/.test(sp)?"🏏":null;
-        if(hide){const hi=EM.indexOf(hide);if(hi>-1)EM.splice(hi,1);const hb=$("rx").querySelector('[data-e="'+hide+'"]');if(hb)hb.remove()}
     const box=$("vt"),ba=$("va"),bb=$("vb");
     ba.firstChild.textContent=a;bb.firstChild.textContent=b;
     let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))|0;h=Math.abs(h);
@@ -217,66 +2442,70 @@ let TEAMGEN=null;
       draw();sys("🗳️ "+me+" voted for "+(s==="a"?a:b)+"!")
     };
     ba.onclick=()=>vote("a");bb.onclick=()=>vote("b");
+    window.pushSide=k=>{if(!mine){const n=Date.now();if(n-(window.__ph||0)>8000){window.__ph=n;sys("👆 Pick a team above, then your taps push their bar!")}return}v[mine]+=k;draw();const p=$("vpb");p.classList.remove("pu");void p.offsetWidth;p.classList.add("pu")};
     setInterval(()=>{v[Math.random()<.5?"a":"b"]+=1+(Math.random()*3|0);draw()},4000);
     draw();box.classList.add("on");
     document.title=a+" vs "+b+" · Live Chat";
     const T=["{a} ekdam ramro khelyo 🔥","Go {b}! 💪","{a} jitxa aaja 🙌","{b} ko defense kamjor xa","Penalty ho yo, {a} lai!","Kasto save {b} ko goalkeeper ko 🔥","{a} vs {b} ekdam tight xa","Ref ley {a} lai favor gareko jasto lagyo 😤","Come on {b}!!","{a} fans kata xan? 🙌","{b} fans haru aaunus 👏","{a} ko corner ma goal aaucha jasto lagyo","{a} ko striker ramro xa","{b} le goal garla aaja","Aajako {a} vs {b} match mazza xa 🔥","{a} 2-1 le jitxa 😮","{b} ko midfield strong xa 💯","Kasto pass {a} ko! 👏","{b} lai yellow card dina parne thiyo","Live ekdam ramro xa, {a} vs {b} 🔥"];
     const fill=s=>s.replace(/\{a\}/g,a).replace(/\{b\}/g,b);
-    TEAMGEN=()=>[NAMES[Math.random()*NAMES.length|0],fill(T[Math.random()*T.length|0])];
-    sys("⚽ "+a+" vs "+b+" — chat is live!")
+    if(!window.ChatBrain)TEAMGEN=()=>[NAMES[Math.random()*NAMES.length|0],fill(T[Math.random()*T.length|0])];
+    if(window.__onRoomReady)window.__onRoomReady(a,b,key);else window.__pendingRoom={a,b,key};
+    if(!window.ChatBrain&&typeof feed!=="undefined")sys("⚽ "+a+" vs "+b+" — chat is live!")
   }
   (async function(){
-    await Promise.resolve();const id=getId();let teams=null,key=id||"";
+    const id=getId();let teams=null,key=id||"";
+    window.__initKey=key;
     if(id){const ti=await fetchTitle(id);teams=splitTitle(ti)||splitSlug(id)}
     if(!teams){
       const t1=(qs.get("t1")||"").trim(),t2=(qs.get("t2")||"").trim();
       teams=(t1&&t2)?[t1,t2]:splitTitle(qs.get("title"));
       if(teams&&!key)key=teams.join("-").toLowerCase()
     }
-    if(teams&&teams[0]&&teams[1])setup(teams[0],teams[1],key||teams.join("-"))
+    if(teams&&teams[0]&&teams[1])setup(teams[0],teams[1],key||teams.join("-"));
+    else if(window.__onRoomReady)window.__onRoomReady("","",key||"generic");
+    else window.__pendingRoom={a:"",b:"",key:key||"generic"}
   })();
 })();
 const MSGS=[
 ["Jaycsa78","helloooooo"],["Jaycsa78","live kata ho???"],["honnyboy","Kvo"],["Shreebahadur","Where is live??"],["Tenzing","Hi"],["Tenzing","What happened"],["Sidhu","Khaile live hunxa"],["HariStha","Ke vo"],["Ganesh","Khoi live"],["DawaSherpa","Why not giving live Namibia Vs UAE ?"],["Sagar","Live t dekhaudaina ta"],["Aayush","Mero ma pani dekhi aan"],["Lalijan","Hello"],["Dubanath","NO LIVE..WHY"],["Tirtharaj","Live?"],["Anuja","Live xaina kina ho"],["Bhagilal","Live dekhaudai t"],["Pokhar","Congratulations 👏 UAE"],["Kamal","K vairako xain aako xain ho"],["Kusum","One goalll plzz siu"],["Kusum","Now Ronaldo turnsss"],["Aryan","Aaja Cristiano Ronaldo ley goal scorer garla ta guys"],["Kusum","Garnu paryo ni Ronaldo le"],["Whiteiverson","Hello"],["Manbahadur","hy"],["Dil","I'm from Sindhuli"],["Rohan","Nepal ley jitxa aaja 🇳🇵"],["Prabin","Ref ko decision ekdam bekar 😤"],["Sujan","Penalty ho yo!"],["Anish","Kasto save 🔥"],["Bibek","Corner ma goal aaucha jasto lagyo"]];
 const EM=["⚽","🏏","🔥","👏","🇳🇵","😮","🙌","💯","😭"];
 const REPL=["Same question 😅","Ha ni, mero pani yehi","Lets goooo 🔥","Haha sahi ho","Exactly bro","Live ekdam ramro xa!"];
-const NAMES=[...new Set(MSGS.map(m=>m[0]))];
+let NAMES=[...new Set(MSGS.map(m=>m[0]))];
 const COL=["#2563eb","#16a34a","#dc2626","#d97706","#7c3aed","#0f766e","#be185d","#0369a1"];
 const col=n=>{let h=0;for(const c of n)h=c.charCodeAt(0)+((h<<5)-h);return COL[Math.abs(h)%COL.length]};
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-let me="You";
-try{me=localStorage.getItem("chatName")||"You"}catch(e){}
-const nameChip=$("nc");
-const showChip=()=>{nameChip.textContent=me==="You"?"Pick your name ✏️":me+" ✏️"};
-const IDEAS=["GoalMachine","LastMinuteLegend","PenaltyHero","CornerKick","TheKeeper","GoalHunter","StadiumRoar","HatTrickHero","NepaliTiger","MidfieldMaestro","SkyStriker","FreeKickKing"];
-const BAD=/fuck|shit|bitch|dick|porn|randi|machikne|muji|puti|nigg|slut|rape/i;
-function prev(){const v=$("ni").value.trim()||"YourName";$("pvn").textContent=v;$("pvb").textContent=v;$("pvb").style.color=col(v);$("pva").textContent=[...v][0].toUpperCase();$("pva").style.background=col(v)}
-function openNm(){const o=$("nmo");if(o.classList.contains("on"))return;o.classList.add("on");const i=$("ni");i.value=me==="You"?"":me;$("nme").textContent="";prev();setTimeout(()=>i.focus(),60)}
-function closeNm(){$("nmo").classList.remove("on");$("ni").blur();$("mi").blur()}
-function needName(){if(me!=="You")return true;openNm();return false}
-function welcome(v){banner("👋 Welcome, "+v+"!");const k=LITE?10:28;for(let i=0;i<k;i++){const d=document.createElement("div");d.className="pt cf";d.style.cssText="left:"+(innerWidth/2)+"px;top:"+(innerHeight*.45)+"px;background:"+CFC[i%6];d.style.setProperty("--x",(Math.random()-.5)*innerWidth*.9+"px");d.style.setProperty("--y",(Math.random()*innerHeight*.5-innerHeight*.25)+"px");d.style.setProperty("--r",(Math.random()*540)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}try{navigator.vibrate&&navigator.vibrate([20,20,40])}catch(x){}}
-function joinNm(){const v=$("ni").value.trim().replace(/\s+/g," "),er=$("nme");
- if(v.length<2){er.textContent="Pick a name (2+ characters)";return}
- if(v.toLowerCase()==="you"){er.textContent="Pick something more unique 😄";return}
- if(BAD.test(v.replace(/[^a-z]/gi,""))){er.textContent="Please pick a friendlier name 🙏";return}
- me=v;try{localStorage.setItem("chatName",v)}catch(e){}
- closeNm();showChip();welcome(v)}
-$("ni").oninput=()=>{$("nme").textContent="";prev()};
-$("ni").onkeydown=e=>{if(e.key==="Enter")joinNm()};
-$("ng").onclick=joinNm;
-$("nmx").onclick=closeNm;
-$("dice").onclick=()=>{$("ni").value=IDEAS[Math.random()*IDEAS.length|0];$("nme").textContent="";prev()};
-$("nmo").onclick=e=>{if(e.target===$("nmo"))closeNm()};
-nameChip.onclick=openNm;
-showChip();
+let me="";
+try{me=localStorage.getItem("chatName")||""}catch(e){}
+const randName=()=>"Fan"+(1000+(Math.random()*9000|0));
+const nc=$("nc");nc.textContent=me?"👤 "+me+" ✏️":"👤 Set name";
+function needName(){if(me)return true;openModal();return false}
+const md=$("md");
+function openModal(){md.classList.add("on");setTimeout(()=>$("mn").focus(),50)}
+function joinAs(v){me=v;try{localStorage.setItem("chatName",v)}catch(e){}nc.textContent="👤 "+me+" ✏️";md.classList.remove("on");sys("👋 Welcome, "+me+"!")}
+$("mg").onclick=()=>{const v=$("mn").value.trim().slice(0,18);if(v)joinAs(v);else $("mn").style.borderColor="var(--red)"};
+$("mk").onclick=()=>joinAs(randName());
+$("mn").onkeydown=e=>{if(e.key==="Enter")$("mg").onclick()};
+if(!me)openModal();
+function saveName(){const v=$("ni").value.trim().slice(0,18);if(v){me=v;try{localStorage.setItem("chatName",v)}catch(e){}}nc.textContent="👤 "+me+" ✏️";$("nb").classList.remove("on");sys("✅ You are now "+me)}
+nc.onclick=()=>{const b=$("nb");b.classList.toggle("on");if(b.classList.contains("on")){$("ni").value=me;$("ni").focus();$("ni").select()}};
+$("ns").onclick=saveName;
+$("ni").onkeydown=e=>{if(e.key==="Enter")saveName()};
 
 const feed=$("feed");
-function push(el){feed.appendChild(el);while(feed.children.length>40)feed.removeChild(feed.firstChild);feed.scrollTop=feed.scrollHeight}
+feed.addEventListener("scroll",()=>{if(feed.scrollHeight-feed.scrollTop-feed.clientHeight<40)$("nw").style.display="none"});
+$("nw").onclick=()=>{feed.scrollTop=feed.scrollHeight;$("nw").style.display="none"};
+const vv=window.visualViewport;
+function fitVV(){if(!vv)return;document.documentElement.style.setProperty("--vh",vv.height+"px");window.scrollTo(0,0)}
+if(vv){vv.addEventListener("resize",fitVV);vv.addEventListener("scroll",fitVV)}
+$("mi").addEventListener("focus",()=>{document.body.classList.add("kb");setTimeout(()=>{feed.scrollTop=feed.scrollHeight},250)});
+$("mi").addEventListener("blur",()=>setTimeout(()=>document.body.classList.remove("kb"),200));
+$("sb").addEventListener("pointerdown",e=>e.preventDefault());
+function push(el,f){const nb=f||feed.scrollHeight-feed.scrollTop-feed.clientHeight<80;feed.appendChild(el);while(feed.children.length>40)feed.removeChild(feed.firstChild);if(nb){feed.scrollTop=feed.scrollHeight;$("nw").style.display="none"}else $("nw").style.display="block"}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;push(d)}
-function add(n,t,self){const d=document.createElement("div");const emo=/^[\p{Extended_Pictographic}\s]+$/u.test(t);d.className="m"+(self?" me":"")+(emo?" big":"");
-d.innerHTML=(self?"":`<div class="av" style="background:${col(n)}">${esc(n[0]).toUpperCase()}</div>`)+`<div class="b">${self?"":`<div class="nm" style="color:${col(n)}">${n===leader?"👑 ":""}${esc(n)}</div>`}<div class="tx">${esc(t)}</div></div>`;push(d)}
+function add(n,t,self){const d=document.createElement("div");const emo=/^[\p{Extended_Pictographic}\s]+$/u.test(t);d.className="m"+(self?" me":"")+(emo?" big":"")+(n==="Admin"?" adm":"");
+d.innerHTML=(self?"":`<div class="av" style="background:${col(n)}">${esc(n[0]).toUpperCase()}</div>`)+`<div class="b">${self?"":`<div class="nm" style="color:${col(n)}">${n===leader?"👑 ":""}${esc(n)}${n==="Admin"?'<span class="tg">Admin</span>':""}</div>`}<div class="tx">${esc(t)}</div></div>`;push(d)}
 function fl(e){if(document.getElementsByClassName("fl").length>(LITE?5:14))return;const f=document.createElement("div");f.className="fl";f.textContent=e;f.style.right=(16+Math.random()*30)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),2700)}
-const cnt={};EM.forEach(e=>cnt[e]=Math.floor(Math.random()*60)+5);
+const cnt=ST.cnt||{};EM.forEach(e=>{if(cnt[e]==null)cnt[e]=Math.floor(Math.random()*60)+5});ST.cnt=cnt;
 EM.forEach(e=>{const b=document.createElement("button");b.innerHTML=e+`<span>${cnt[e]}</span>`;b.onclick=ev=>tap(e,b,ev);b.dataset.e=e;$("rx").appendChild(b)});
 let combo=0,ct,tot=0;const MS={10:"🔥 ON FIRE!",25:"⚡ UNSTOPPABLE!",50:"👑 LEGEND!",100:"🏆 CROWD GOES WILD!"};
 function tap(e,b,ev){if(!needName())return;cnt[e]++;b.lastChild.textContent=cnt[e];tot++;combo++;clearTimeout(ct);ct=setTimeout(()=>{combo=0;$("cb").classList.remove("on");$("bi").style.width="0"},1600);
@@ -285,14 +2514,15 @@ function tap(e,b,ev){if(!needName())return;cnt[e]++;b.lastChild.textContent=cnt[
  d.style.setProperty("--x",Math.cos(an)*dist+"px");d.style.setProperty("--y",Math.sin(an)*dist*1.6+"px");d.style.setProperty("--r",(Math.random()*120-60)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
  b.classList.add("hot");setTimeout(()=>b.classList.remove("hot"),180);
  try{navigator.vibrate&&navigator.vibrate(combo%10===0?[30,30,60]:12)}catch(x){}
- const c=$("cb");c.textContent=combo>=3?e+" "+tot.toLocaleString()+" taps":"";if(combo>=3){c.classList.add("on","pop");setTimeout(()=>c.classList.remove("pop"),120)}
+ const c=$("cb");c.textContent=combo>=3?e+" "+mine.toLocaleString()+" TAPS":"";if(combo>=3){c.classList.add("on","pop");setTimeout(()=>c.classList.remove("pop"),120)}
  $("bi").style.width=Math.min(100,combo*2)+"%";
- if(MS[combo]){const g=document.createElement("div");g.className="sys";g.style.cssText="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;font-size:12px";g.textContent=me+": "+MS[combo];push(g);for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl(EM[Math.random()*EM.length|0]),k*90);if(!LITE)$("feed").classList.add("shake");setTimeout(()=>$("feed").classList.remove("shake"),300)}}
+ if(MS[combo]){const g=document.createElement("div");g.className="sys";g.style.cssText="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;font-size:12px";for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl(EM[Math.random()*EM.length|0]),k*90);if(!LITE)$("feed").classList.add("shake");setTimeout(()=>$("feed").classList.remove("shake"),300)}
+ }
 setInterval(()=>{const e=EM[Math.random()*EM.length|0];cnt[e]++;$("rx").querySelector(`[data-e="${e}"] span`).textContent=cnt[e]},4500);
-const A=400+(Math.random()*800|0);let v=A;
-const tv=()=>{v=Math.round(v+(A-v)*.06+(Math.random()*21-10));v=Math.max(400,Math.min(1199,v));$("vw").textContent=v.toLocaleString()+" watching"};tv();setInterval(tv,5000);
-function send(){const t=$("mi").value.trim();if(!t)return;if(!needName())return;add(me,t,true);$("mi").value="";
-setTimeout(()=>{const n=NAMES[Math.random()*NAMES.length|0];$("ty").textContent=n+" is typing…";setTimeout(()=>{$("ty").textContent="";add(n,REPL[Math.random()*REPL.length|0])},1200)},4000+Math.random()*4000)}
+const A=ST.A||(ST.A=400+(Math.random()*800|0));let v=ST.v||A;
+const tv=()=>{v=Math.round(v+(A-v)*.06+(Math.random()*21-10));v=Math.max(400,Math.min(1199,v));ST.v=v;$("vw").textContent=v.toLocaleString()+" watching"};tv();setInterval(tv,5000);
+function send(){const t=$("mi").value.trim();if(!t)return;if(!needName())return;add(me,t);feed.scrollTop=feed.scrollHeight;$("nw").style.display="none";$("mi").value="";
+if(window.ChatBrain)ChatBrain.onUserMessage(t,me);else setTimeout(()=>{const n=NAMES[Math.random()*NAMES.length|0];$("ty").textContent=n+" is typing…";setTimeout(()=>{$("ty").textContent="";add(n,REPL[Math.random()*REPL.length|0])},1200)},4000+Math.random()*4000)}
 $("sb").onclick=send;$("mi").onkeydown=e=>{if(e.key==="Enter")send()};
 let q=[],qi=0;const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const nx=()=>{if(TEAMGEN&&Math.random()<.85)return TEAMGEN();if(qi>=q.length){q=sh(MSGS);qi=0}return q[qi++]};
@@ -302,23 +2532,25 @@ function banner(t){const g=document.createElement("div");g.className="sys";g.sty
 let day={d:new Date().toDateString(),n:0};try{const o=JSON.parse(localStorage.getItem("day"));if(o&&o.d===day.d)day=o}catch(e){}
 const TIERS=[[1000,"🥇 Gold Fan"],[500,"🥈 Silver Fan"],[100,"🥉 Bronze Fan"]];
 const badge=()=>{const t=TIERS.find(x=>day.n>=x[0]);return t?t[1]:"⚽ Rookie"};
-const showBd=()=>$("bd").textContent=badge()+" · "+day.n+" taps today";showBd();
+const showBd=()=>{};showBd();
 function addDay(k){const b=badge();day.n+=k;try{localStorage.setItem("day",JSON.stringify(day))}catch(e){}showBd();if(badge()!==b)banner("🎖️ New badge unlocked: "+badge()+"!")}
-let sc={},mine=0,leader="";const bump=(n,k)=>sc[n]=(sc[n]||0)+k;
-const HOT=NAMES.slice(0,6);
+let sc=ST.sc||{},mine=ST.mine||0,leader="";ST.sc=sc;const bump=(n,k)=>sc[n]=(sc[n]||0)+k;
+let HOT=NAMES.slice(0,6);
 setInterval(()=>{for(let i=0;i<3;i++)bump(R(NAMES),1+(Math.random()*3|0));bump(R(HOT),2+(Math.random()*5|0))},3000);
+setInterval(()=>{const top=Math.max(0,...Object.values(sc)),gap=mine-top;if(gap>-3){bump(R(NAMES),Math.min(30,Math.ceil(Math.max(0,gap)*(.6+Math.random()*.5)))+2+(Math.random()*5|0));if(Math.random()<.5)bump(R(NAMES),2+(Math.random()*4|0))}},1000);
 function renderTop(){const o=Object.assign({},sc);o[me]=mine;const a=Object.entries(o).sort((x,y)=>y[1]-x[1]),ln=a[0][0],lk=a[0][1];
  const nm=n=>n;
  if(lk>0){$("tn").textContent=nm(ln);$("tk").textContent=lk.toLocaleString()+" taps";$("t2").textContent=a.slice(1,3).map((x,i)=>(i?"🥉 ":"🥈 ")+nm(x[0])+" "+x[1]).join("  ·  ")}
  if(leader&&lk>0&&ln!==leader){banner(ln===me?"👑 You are now the TOP FAN!":"👑 "+ln+" takes the lead!");const t=$("tr");t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");if(ln===me)for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl("👑"),k*110)}
  leader=lk>0?ln:"";
  const i=a.findIndex(x=>x[0]===me);$("t1").textContent=i===0&&lk>0?"You're #1 👑":"You're #"+(i+1)+" · "+(lk-mine)+" taps behind the lead"}
-for(let i=0;i<8;i++)bump(R(NAMES),3+(Math.random()*10|0));renderTop();
+if(!window.ChatBrain&&!Object.keys(sc).length)for(let i=0;i<8;i++)bump(R(NAMES),3+(Math.random()*10|0));
+setInterval(()=>{ST.mine=mine;saveST()},2000);renderTop();
 setInterval(renderTop,2000);
 let wave=null;
 function doWave(){const e=R(EM);wave={e,t:Date.now()+8000};cnt[e]+=30;$("rx").querySelector(`[data-e="${e}"] span`).textContent=cnt[e];
  const bt=$("rx").querySelector(`[data-e="${e}"]`);bt.classList.add("wv");setTimeout(()=>bt.classList.remove("wv"),8000);
- banner("🌊 CROWD WAVE! Everyone is sending "+e+" — join in!");for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl(e),k*150);
+ for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl(e),k*150);
  setTimeout(doWave,25000+Math.random()*20000)}
 setTimeout(doWave,15000);
 let snd=true;try{snd=localStorage.getItem("snd")!=="0"}catch(e){}
@@ -333,32 +2565,38 @@ function fx(e,b,cx,cy){
  b.animate([{transform:"scale(1)"},{transform:"scale(1.4) rotate(-7deg)"},{transform:"scale(1)"}],{duration:180});
  const ex=Math.floor(combo/5);if(ex)addDay(ex);
  const pl=document.createElement("div");pl.className="pl";pl.textContent="+"+(1+ex);pl.style.cssText="left:"+(cx-10+Math.random()*30)+"px;top:"+(cy-24)+"px;font-size:"+(16+Math.min(combo,30)/2)+"px;--c:"+t;document.body.appendChild(pl);setTimeout(()=>pl.remove(),850);
- if(document.getElementsByClassName("rp").length<(LITE?2:4)){const r=document.createElement("div");r.className="rp";r.style.cssText="left:"+cx+"px;top:"+(cy+14)+"px;--c:"+t+";--s:"+(4+Math.min(combo,20)/4);document.body.appendChild(r);setTimeout(()=>r.remove(),520)}
+ if(document.getElementsByClassName("rp").length<(LITE?2:4)){const r=document.createElement("div");r.className="rp";r.style.cssText="left:"+cx+"px;top:"+(cy+14)+"px;--c:"+t+";--s:"+((combo%10===0?40:12)+Math.min(combo,30)/3);document.body.appendChild(r);setTimeout(()=>r.remove(),520)}
  const c=$("cb");c.style.background=combo>=25?"linear-gradient(90deg,#ec4899,#8b5cf6)":combo>=10?"linear-gradient(90deg,#a855f7,#ef4444)":"";c.style.fontSize=(22+Math.min(combo,40)/3)+"px";
  const m=MODE[e]||[0,-1,60];
- if(document.getElementsByClassName("pt").length<(LITE?8:36))for(let i=0;i<(LITE?2:4);i++){const d=document.createElement("div");d.className="pt";d.textContent=e;d.style.left=cx+"px";d.style.top=cy+"px";d.style.fontSize=(14+Math.random()*12)+"px";
-  d.style.setProperty("--x",((Math.random()-.5)*2*m[2]+(m[0]?m[0]*(Math.random()<.5?-1:1)*60:0))+"px");d.style.setProperty("--y",(m[1]*(60+Math.random()*90))+"px");d.style.setProperty("--r",(Math.random()*160-80)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+ if(document.getElementsByClassName("pt").length<(LITE?8:36))for(let i=0;i<(LITE?2:4);i++){const d=document.createElement("div");d.className="pt";d.textContent=e;d.style.left=cx+"px";d.style.top=cy+"px";d.style.fontSize=(18+Math.random()*14+Math.min(combo,40)/2)+"px";
+  d.style.setProperty("--x",((Math.random()-.5)*2*m[2]+(m[0]?m[0]*(Math.random()<.5?-1:1)*60:0))+"px");d.style.setProperty("--y",(m[1]*(70+Math.random()*100+Math.min(combo,40)*3))+"px");d.style.setProperty("--r",(Math.random()*160-80)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
  if([10,25,50,100].includes(combo)){const k=LITE?10:28;for(let i=0;i<k;i++){const d=document.createElement("div");d.className="pt cf";d.style.cssText="left:"+(innerWidth/2)+"px;top:"+(innerHeight*.45)+"px;background:"+CFC[i%6];d.style.setProperty("--x",(Math.random()-.5)*innerWidth*.9+"px");d.style.setProperty("--y",(Math.random()*innerHeight*.5-innerHeight*.25)+"px");d.style.setProperty("--r",(Math.random()*540)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}}
  if(combo%10===0&&(!LITE||combo%25===0)){const g=$("gl");g.style.setProperty("--c",t);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");try{navigator.vibrate&&navigator.vibrate([20,20,40])}catch(x){}}
 }
-function onTap(e){mine+=1;addDay(1);if(wave&&wave.e===e&&Date.now()<wave.t){combo+=1;mine+=1}}
+function onTap(e){mine+=1;addDay(1);if(window.pushSide)pushSide(2+Math.floor(combo/5));if(wave&&wave.e===e&&Date.now()<wave.t){combo+=1;mine+=1}}
 function gold(){if($("rx").querySelector(".gold"))return;const b=document.createElement("button");b.className="gold";b.textContent="🌟";
  b.onclick=()=>{b.remove();banner("🌟 GOLDEN GOAL! +50 taps for "+me);addDay(50);mine+=50;try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(x){}
   for(let k=0;k<(LITE?4:12);k++)setTimeout(()=>fl(R(EM)),k*100)};
  $("rx").prepend(b);$("rx").scrollLeft=0;setTimeout(()=>b.remove(),6000);setTimeout(gold,6000+40000+Math.random()*30000)}
 setTimeout(gold,20000);
 sys("Welcome to the live match chat 👋");
-for(let i=0;i<5;i++){const m=nx();add(m[0],m[1])}
+sys("Tip: tap your name at the top to change it ✏️");
+if(!window.ChatBrain)for(let i=0;i<5;i++){const m=nx();add(m[0],m[1])}
 function loop(){setTimeout(()=>{
  if(Math.random()<.18){add(NAMES[Math.random()*NAMES.length|0],EM[Math.random()*EM.length|0].repeat(2+(Math.random()*2|0)))}
  else{const m=nx();$("ty").textContent=m[0]+" is typing…";setTimeout(()=>{$("ty").textContent="";add(m[0],m[1])},1100)}
  loop()},4500+Math.random()*5000)}
-loop();
-setTimeout(()=>{const p=document.querySelector(".pinned");if(p)p.style.display="none"},8000);
-setInterval(()=>{if(Math.random()<.6)sys(R(NAMES)+" joined")},14000);
-{const mi=$("mi");let kt;
- mi.addEventListener("focus",()=>{clearTimeout(kt);document.body.classList.add("kb");setTimeout(()=>{feed.scrollTop=feed.scrollHeight},200);if(me==="You")openNm()});
- mi.addEventListener("blur",()=>{kt=setTimeout(()=>{document.body.classList.remove("kb");feed.scrollTop=feed.scrollHeight},150)})}
+if(window.ChatBrain){
+ let __roomSys=false;
+ window.__onRoomReady=(a,b,k)=>{
+  const pool=ChatBrain.init({teamA:a||"",teamB:b||"",key:k||"generic",addMessage:(n,t)=>add(n,t),addSys:t=>sys(t),setTyping:t=>{},lite:LITE});
+  if(pool&&pool.length){NAMES=pool;HOT=NAMES.slice(0,Math.min(6,NAMES.length))}
+  if(!Object.keys(sc).length){for(let i=0;i<8;i++)bump(R(NAMES),3+(Math.random()*10|0));renderTop()}
+  if(a&&b&&!__roomSys){__roomSys=true;sys("⚽ "+a+" vs "+b+" — chat is live!")}
+ };
+ if(window.__pendingRoom){const p=window.__pendingRoom;window.__pendingRoom=null;window.__onRoomReady(p.a,p.b,p.key)}
+ else window.__onRoomReady("","",window.__initKey||"generic");
+}else loop();
 </script>
 </body>
 </html>

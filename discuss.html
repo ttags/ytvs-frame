@@ -201,10 +201,11 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
 .tr{max-width:112px;width:112px;top:44%;padding:6px 7px;border-radius:12px;background:linear-gradient(165deg,#2a2009,#120e05 60%,#2a1f07);border:1px solid #d4af37;box-shadow:0 0 0 2px rgba(212,175,55,.18),0 4px 14px rgba(0,0,0,.45);color:#f7e7a9}
 .tr .tm{width:100%}
 .tr .tl{color:#d4af37}
-.tr .tn{max-width:100%;font-size:11px;color:#ffe58a}
-.tr .tt{font-size:9px;color:#d4af37}
+.tr .tnr{display:flex;align-items:baseline;justify-content:center;gap:4px;width:100%;min-width:0}
+.tr .tn{min-width:0;max-width:none;font-size:11px;color:#ffe58a}
+.tr .tt{font-size:9px;color:#d4af37;margin-left:0;white-space:nowrap;flex-shrink:0}
 .tr .t2{display:block;white-space:pre;font-size:9px;line-height:1.5;font-weight:600;text-align:left;opacity:1;color:#e9dcb0;border-top:1px solid rgba(212,175,55,.35);margin-top:3px;padding-top:3px}
-.tr #t1{width:100%;font-size:9px;font-weight:800;color:#1a1304;background:linear-gradient(90deg,#f6d365,#d4af37);border:0;border-radius:6px;padding:1px 0;margin-top:3px}
+.tr #t1{width:100%;white-space:nowrap;font-size:9px;font-weight:800;color:#1a1304;background:linear-gradient(90deg,#f6d365,#d4af37);border:0;border-radius:6px;padding:1px 0;margin-top:3px}
 .feed .m.me{padding-right:116px}
 }
 .vt button{border-radius:4px}
@@ -2621,14 +2622,14 @@ let sc=ST.sc||{},mine=ST.mine||0,leader="";ST.sc=sc;const bump=(n,k)=>sc[n]=(sc[
 let HOT=NAMES.slice(0,6);
 setInterval(()=>{for(let i=0;i<3;i++)bump(R(NAMES),1+(Math.random()*3|0));bump(R(HOT),2+(Math.random()*5|0))},3000);
 setInterval(()=>{const top=Math.max(0,...Object.values(sc)),gap=mine-top;if(gap>-3){bump(R(NAMES),Math.min(30,Math.ceil(Math.max(0,gap)*(.6+Math.random()*.5)))+2+(Math.random()*5|0));if(Math.random()<.5)bump(R(NAMES),2+(Math.random()*4|0))}},1000);
-if(matchMedia("(max-width:560px)").matches){$("tr").appendChild($("t1"));$("nc").before($("sn"));document.querySelector(".info").style.display="none"}
+if(matchMedia("(max-width:560px)").matches){const r=document.createElement("div");r.className="tnr";$("tn").before(r);r.append($("tn"),$("tk"));$("tr").appendChild($("t1"));$("nc").before($("sn"));document.querySelector(".info").style.display="none"}
 function renderTop(){const o=Object.assign({},sc);o[me]=mine;const a=Object.entries(o).sort((x,y)=>y[1]-x[1]),ln=a[0][0],lk=a[0][1];
  const nm=n=>n;
  if(lk>0){$("tn").textContent=nm(ln);$("tk").textContent=lk.toLocaleString()+" taps";$("t2").textContent=a.slice(1,3).map((x,i)=>(i+2)+". "+(x[0].length>8?x[0].slice(0,7)+"…":x[0])+" ("+(x[1]>999?(x[1]/1000).toFixed(1)+"k":x[1])+")").join("\n")}
  if(leader&&lk>0&&ln!==leader&&(ln===me||Date.now()-(window.__lb||0)>45000)){window.__lb=Date.now();banner(ln===me?"👑 You are now the TOP FAN!":"👑 "+ln+" takes the lead!");const t=$("tr");t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");if(ln===me)for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl("👑"),k*110)}
  leader=lk>0?ln:"";
- const i=a.findIndex(x=>x[0]===me);$("t1").textContent=i===0&&lk>0?"You're #1 👑":"You #"+(i+1)+"\n"+(lk-mine)+" behind"}
- $("t1").textContent="#"+(i+1)+" You";
+ const i=a.findIndex(x=>x[0]===me);$("t1").textContent=i===0&&lk>0?"You're #1 👑":"You #"+(i+1)}
+
 if(!window.ChatBrain&&!Object.keys(sc).length)for(let i=0;i<8;i++)bump(R(NAMES),3+(Math.random()*10|0));
 setInterval(()=>{ST.mine=mine;saveST()},2000);renderTop();
 setInterval(renderTop,2000);

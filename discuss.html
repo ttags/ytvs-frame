@@ -233,8 +233,8 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
     TYPE_MIN: 900,
     TYPE_MAX: 9500,
     DEDUP_LIMIT: 60,
-    POOL_MIN: 25,
-    POOL_MAX: 45,
+    POOL_MIN: 60,
+    POOL_MAX: 110,
     SPAM_WINDOW: 30000,
     THREAD_CHANCE: 0.35,
     THREAD_MOOD_MULT: { BUSY: 1.5, NORMAL: 1.0, QUIET: 0.6, DEAD: 0 },
@@ -411,6 +411,20 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
     "nisha_ktm", "sabina_07", "anju_pkr", "pinky_np", "sweety_99", "princess_ktm", "riya_x", "aasha_01", "momo_girl"
   ];
   const FEMALE_SET = new Set(FEMALE_NAMES);
+    const FUNNY_NAMES = [
+      "momoAchar", "bokadai", "chutney_dai", "aloo_tama", "dhindo_king", "gundruk_boy", "sel_roti_np",
+      "chiya_addict", "thukpa_lover", "chatpate99", "sukuti_man", "kodo_roti", "panipuri_np", "samosa_bro",
+      "lapsi_candy", "newari_khaja", "bhatmas_boy", "achar_expert", "momo_machine", "dalbhat_power",
+      "bhat_khayo", "tato_chiya", "kancho_np", "thulo_dai", "sano_bhai", "jhyaure_np", "gaule_dai",
+      "pahadi_boy", "terai_tiger", "himali_hawa", "hajur_np", "ke_garne", "lau_na_yar", "buffer_baba",
+      "wifi_ko_dukh", "data_sakiyo", "net_gayo", "ncell_user", "ntc_sim", "bakhra_masu", "chowmein_fan",
+      "choila_king", "kachila_dai", "yomari_boy", "tongba_time", "gurkha_bhai", "babal_np", "khatra_boy",
+      "jhakkas_ktm", "chitik_np", "bindas_boy", "mazza_man", "dhurmus_dai", "hawa_np", "bhaisi_boy",
+      "kukhura_np", "machha_dai", "sisnu_boy", "ghiu_chiura", "mula_achar", "kera_np", "aanp_boy",
+      "kaphal_boy", "bajey_np", "kaka_np", "mama_ji", "dada_np", "tarkari_dai", "papad_np", "jeri_swari",
+      "lassi_boy", "pakoda_np", "bhatti_dai", "sadak_boy", "micro_bro", "tempo_dai", "safari_np",
+      "pathao_boy", "daraz_user", "esewa_dai", "khalti_np", "nepse_dai", "load_shedding", "bijuli_gayo"
+    ];
 
   // ---------- Ambient pools (strictly sport-event-free) ----------
   const EMOJIS = ["🔥", "🙌", "👏", "😂", "😅", "😭", "😮", "💯", "😤", "🙏", "👀", "⚡", "👍", "😎", "🥲", "💀"];
@@ -930,14 +944,14 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
       { t: "chat ma xada nabolam guys, enjoy gara" },
       { t: "language bro 😅 sabai khalko manxe xan yeta" },
       { t: "no abusive words please, keep it clean" },
-      { t: "xada words nagara yaar, report handinxan" },
+      { t: "xada words nagara yaar, chill gara" },
       { t: "gali garera ke hunxa ra, shanti sanga heram" },
       { t: "mind your language bro, live chat ho yo" },
       { t: "family sanga herirako xan hola kati le, xada nabolam" },
       { t: "chya xada nabolam hai guys" },
       { t: "no abuse words please, all are watching" },
       { t: "keep it respectful guys, no swearing pls" },
-      { t: "gali nagaram, pin message hera na" }
+      { t: "gali nagaram, sabai le heriraxan" }
     ],
     LAG: [
       { t: "mero ma ni testai lag xa, ekchoti refresh gara" },
@@ -970,7 +984,7 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
     WHERE_LIVE: [
       { t: "ekchoti page refresh gara, mero ma aayo paxi" },
       { t: "switch server to 2 or 3, blank screen jane garxa" },
-      { t: "abhi start huna alik time xa ki kya ho, wait a min" },
+      { t: "start huna alik time xa hola, wait a min" },
       { t: "black screen aayo vane browser change garera hera" },
       { t: "same question 😅 mero ma pani load hudai xa" },
       { t: "server 2 click gara, kaile kahi 1 ma dekhaudaina" },
@@ -1320,11 +1334,23 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
     const femCount = Math.round(poolSize * 0.3);
     const chosen = shuffle(
       shuffle(FEMALE_NAMES, rng).slice(0, femCount).concat(
-        shuffle(NAME_BANK.filter(n => !FEMALE_SET.has(n)), rng).slice(0, poolSize - femCount)
+        shuffle(
+                  shuffle(FUNNY_NAMES, rng).slice(0, Math.min(FUNNY_NAMES.length, Math.round((poolSize - femCount) * 0.5))).concat(
+                    shuffle(NAME_BANK.filter(n => !FEMALE_SET.has(n)), rng).slice(0, Math.max(0, (poolSize - femCount) - Math.round((poolSize - femCount) * 0.5)))
+                  ),
+                  rng
+                )
       ),
       rng
     );
-    const styles = ["lower", "lower", "lower", "cap", "emoji", "oneword", "long"];
+    const styles = ["lower", "lower", "lower", "lower", "lower", "lower", "cap", "emoji", "oneword", "long"];
+        for (let i = 0; i < chosen.length; i++) {
+          const nm = chosen[i];
+          if (!FEMALE_SET.has(nm) && /^[A-Z][a-z]+$/.test(nm) && rng() < 0.55) {
+            const base = rng() < 0.6 ? nm.toLowerCase() : nm;
+            chosen[i] = base + pick(["_ktm", "_np", "99", "07", "_boy", "123", "_x", "ji", "_dai", "_pkr", "420"], rng);
+          }
+        }
     const langs = ["ne", "mix", "mix", "en", "ne", "mix"];
     const bots = chosen.map(name => ({
       name: name,
@@ -1332,7 +1358,7 @@ body.kb .vt,body.kb .tr,body.kb .info,body.kb .pinned{display:none}
       errRate: 0.02 + rng() * 0.19,
       style: pick(styles, rng),
       lang: pick(langs, rng),
-      weight: 0.4 + Math.pow(rng(), 2.3) * 9.0,
+      weight: 0.4 + Math.pow(rng(), 2.3) * 4.0,
       lean: "n",
       seen: false
     }));
@@ -2503,7 +2529,7 @@ $("sb").addEventListener("pointerdown",e=>e.preventDefault());
 function push(el,f){const nb=f||feed.scrollHeight-feed.scrollTop-feed.clientHeight<80;feed.appendChild(el);while(feed.children.length>40)feed.removeChild(feed.firstChild);if(nb){feed.scrollTop=feed.scrollHeight;$("nw").style.display="none"}else $("nw").style.display="block"}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;push(d)}
 function add(n,t,self){const d=document.createElement("div");const emo=/^[\p{Extended_Pictographic}\s]+$/u.test(t);d.className="m"+(self?" me":"")+(emo?" big":"")+(n==="Admin"?" adm":"");
-d.innerHTML=(self?"":`<div class="av" style="background:${col(n)}">${esc(n[0]).toUpperCase()}</div>`)+`<div class="b">${self?"":`<div class="nm" style="color:${col(n)}">${n===leader?"👑 ":""}${esc(n)}${n==="Admin"?'<span class="tg">Admin</span>':""}</div>`}<div class="tx">${esc(t)}</div></div>`;push(d)}
+d.innerHTML=(self?"":`<div class="av" style="background:${col(n)}">${esc(n[0]).toUpperCase()}</div>`)+`<div class="b">${self?"":`<div class="nm" style="color:${col(n)}">${n===leader?"👑 ":""}${esc(n)}${n==="Admin"?'<span class="tg">✓</span>':""}</div>`}<div class="tx">${esc(t)}</div></div>`;push(d)}
 function fl(e){if(document.getElementsByClassName("fl").length>(LITE?5:14))return;const f=document.createElement("div");f.className="fl";f.textContent=e;f.style.right=(16+Math.random()*30)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),2700)}
 const cnt=ST.cnt||{};EM.forEach(e=>{if(cnt[e]==null)cnt[e]=Math.floor(Math.random()*60)+5});ST.cnt=cnt;
 EM.forEach(e=>{const b=document.createElement("button");b.innerHTML=e+`<span>${cnt[e]}</span>`;b.onclick=ev=>tap(e,b,ev);b.dataset.e=e;$("rx").appendChild(b)});
@@ -2513,7 +2539,6 @@ function tap(e,b,ev){if(!needName())return;cnt[e]++;b.lastChild.textContent=cnt[
  for(let i=0;i<n;i++){const d=document.createElement("div");d.className="pt";d.textContent=e;d.style.left=cx+"px";d.style.top=cy+"px";const an=Math.PI*(1+Math.random()),dist=50+Math.random()*(60+combo*2);
  d.style.setProperty("--x",Math.cos(an)*dist+"px");d.style.setProperty("--y",Math.sin(an)*dist*1.6+"px");d.style.setProperty("--r",(Math.random()*120-60)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
  b.classList.add("hot");setTimeout(()=>b.classList.remove("hot"),180);
- try{navigator.vibrate&&navigator.vibrate(combo%10===0?[30,30,60]:12)}catch(x){}
  const c=$("cb");c.textContent=combo>=3?e+" "+mine.toLocaleString()+" TAPS":"";if(combo>=3){c.classList.add("on","pop");setTimeout(()=>c.classList.remove("pop"),120)}
  $("bi").style.width=Math.min(100,combo*2)+"%";
  if(MS[combo]){const g=document.createElement("div");g.className="sys";g.style.cssText="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;font-size:12px";for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl(EM[Math.random()*EM.length|0]),k*90);if(!LITE)$("feed").classList.add("shake");setTimeout(()=>$("feed").classList.remove("shake"),300)}
@@ -2541,7 +2566,7 @@ setInterval(()=>{const top=Math.max(0,...Object.values(sc)),gap=mine-top;if(gap>
 function renderTop(){const o=Object.assign({},sc);o[me]=mine;const a=Object.entries(o).sort((x,y)=>y[1]-x[1]),ln=a[0][0],lk=a[0][1];
  const nm=n=>n;
  if(lk>0){$("tn").textContent=nm(ln);$("tk").textContent=lk.toLocaleString()+" taps";$("t2").textContent=a.slice(1,3).map((x,i)=>(i?"🥉 ":"🥈 ")+nm(x[0])+" "+x[1]).join("  ·  ")}
- if(leader&&lk>0&&ln!==leader){banner(ln===me?"👑 You are now the TOP FAN!":"👑 "+ln+" takes the lead!");const t=$("tr");t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");if(ln===me)for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl("👑"),k*110)}
+ if(leader&&lk>0&&ln!==leader&&(ln===me||Date.now()-(window.__lb||0)>45000)){window.__lb=Date.now();banner(ln===me?"👑 You are now the TOP FAN!":"👑 "+ln+" takes the lead!");const t=$("tr");t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");if(ln===me)for(let k=0;k<(LITE?3:8);k++)setTimeout(()=>fl("👑"),k*110)}
  leader=lk>0?ln:"";
  const i=a.findIndex(x=>x[0]===me);$("t1").textContent=i===0&&lk>0?"You're #1 👑":"You're #"+(i+1)+" · "+(lk-mine)+" taps behind the lead"}
 if(!window.ChatBrain&&!Object.keys(sc).length)for(let i=0;i<8;i++)bump(R(NAMES),3+(Math.random()*10|0));
@@ -2557,10 +2582,11 @@ let snd=true;try{snd=localStorage.getItem("snd")!=="0"}catch(e){}
 const sn=$("sn");sn.textContent=snd?"🔊":"🔇";sn.onclick=()=>{snd=!snd;sn.textContent=snd?"🔊":"🔇";try{localStorage.setItem("snd",snd?1:0)}catch(e){}};
 let AC;const PEN=[0,2,4,7,9];
 function beep(c){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=PEN[c%5]+12*Math.min(2,Math.floor(c/5)%3),o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=330*Math.pow(2,n/12);g.gain.setValueAtTime(.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.14);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.15)}catch(x){}}
+function chime(c){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const base=c>=50?523.25:440,notes=c>=25?[0,4,7,12]:[0,4,7];notes.forEach((n,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.11;o.type="sine";o.frequency.value=base*Math.pow(2,n/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.75);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.8)})}catch(x){}}
 const MODE={"🏏":[0,-1.5,45],"🔥":[0,-1.4,40],"😭":[0,1.2,60],"⚽":[0,-1.9,30],"👏":[1.6,-.4,90],"🙌":[1.2,-1,80],"🇳🇵":[1.4,-.6,100],"💯":[0,-1.1,50],"😮":[0,-.8,70]};
 const CFC=["#f59e0b","#ef4444","#22c55e","#3b82f6","#a855f7","#ec4899"];
 function fx(e,b,cx,cy){
- beep(combo);
+ if(combo%10===0)chime(combo);else beep(combo);
  const t=combo>=25?"#ec4899":combo>=10?"#a855f7":"#f59e0b";
  b.animate([{transform:"scale(1)"},{transform:"scale(1.4) rotate(-7deg)"},{transform:"scale(1)"}],{duration:180});
  const ex=Math.floor(combo/5);if(ex)addDay(ex);
@@ -2571,11 +2597,11 @@ function fx(e,b,cx,cy){
  if(document.getElementsByClassName("pt").length<(LITE?8:36))for(let i=0;i<(LITE?2:4);i++){const d=document.createElement("div");d.className="pt";d.textContent=e;d.style.left=cx+"px";d.style.top=cy+"px";d.style.fontSize=(18+Math.random()*14+Math.min(combo,40)/2)+"px";
   d.style.setProperty("--x",((Math.random()-.5)*2*m[2]+(m[0]?m[0]*(Math.random()<.5?-1:1)*60:0))+"px");d.style.setProperty("--y",(m[1]*(70+Math.random()*100+Math.min(combo,40)*3))+"px");d.style.setProperty("--r",(Math.random()*160-80)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
  if([10,25,50,100].includes(combo)){const k=LITE?10:28;for(let i=0;i<k;i++){const d=document.createElement("div");d.className="pt cf";d.style.cssText="left:"+(innerWidth/2)+"px;top:"+(innerHeight*.45)+"px;background:"+CFC[i%6];d.style.setProperty("--x",(Math.random()-.5)*innerWidth*.9+"px");d.style.setProperty("--y",(Math.random()*innerHeight*.5-innerHeight*.25)+"px");d.style.setProperty("--r",(Math.random()*540)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}}
- if(combo%10===0&&(!LITE||combo%25===0)){const g=$("gl");g.style.setProperty("--c",t);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");try{navigator.vibrate&&navigator.vibrate([20,20,40])}catch(x){}}
+ if(combo%10===0&&(!LITE||combo%25===0)){const g=$("gl");g.style.setProperty("--c",t);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");}
 }
 function onTap(e){mine+=1;addDay(1);if(window.pushSide)pushSide(2+Math.floor(combo/5));if(wave&&wave.e===e&&Date.now()<wave.t){combo+=1;mine+=1}}
 function gold(){if($("rx").querySelector(".gold"))return;const b=document.createElement("button");b.className="gold";b.textContent="🌟";
- b.onclick=()=>{b.remove();banner("🌟 GOLDEN GOAL! +50 taps for "+me);addDay(50);mine+=50;try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(x){}
+ b.onclick=()=>{b.remove();banner("🌟 GOLDEN TAP! +50 taps for "+me);addDay(50);mine+=50;
   for(let k=0;k<(LITE?4:12);k++)setTimeout(()=>fl(R(EM)),k*100)};
  $("rx").prepend(b);$("rx").scrollLeft=0;setTimeout(()=>b.remove(),6000);setTimeout(gold,6000+40000+Math.random()*30000)}
 setTimeout(gold,20000);

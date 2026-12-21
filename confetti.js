@@ -3,7 +3,8 @@
   'use strict';
 
   /*
-  On the main website, we did not use the 
+  On the main website, just use open and close sound to keep it minimal, no incentivizing anything, and keeping
+  everything clean. 
 
   
   Did not use the buzz, or vibration as it feels cheap on low end android devices,
@@ -349,7 +350,7 @@
 .an-c2{color:#b45309;animation-name:an-c2}.an-c3{color:#16a34a;animation-name:an-c3}.an-c4{color:#0f172a;animation-name:an-c4}
 .an-btn{width:100%;border:0;cursor:pointer;padding:15px 18px;border-radius:999px;font-family:inherit;font-size:clamp(18px,4.8vw,20px);font-weight:800;color:#fff;background:#0050c8;box-shadow:0 10px 22px rgba(0,80,200,.35)}
 .an-btn:active{transform:translateY(1px)}
-.an-btn:focus-visible{outline:3px solid #1e1b4b;outline-offset:3px}
+.an-btn:focus,.an-btn:focus-visible{outline:none}
 @keyframes an-hd{
 0%{opacity:0;transform:translate(calc(113.6px - 50%),200.6px) scale(1)}
 8%{opacity:1;transform:translate(calc(71px - 50%),102.6px) scale(1)}
@@ -420,7 +421,6 @@
       hideAdNotice();
       if (typeof onOk === 'function') { try { onOk(); } catch (e) { console.error(e); } }
     });
-    try { btn.focus({ preventScroll: true }); } catch (e) {}
   }
 
   // Load the font early so it is ready before the first ad is closed

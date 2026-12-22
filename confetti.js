@@ -229,7 +229,7 @@
     const s = mk('style'); s.id = 'wb-css';
     s.textContent = `
 .wb-ov{position:fixed;inset:0;z-index:2147482000;pointer-events:none;display:flex;align-items:center;justify-content:center;
-  background:rgba(15,23,42,.54);opacity:0;animation:wb-dim ${WB_MS}ms ease-out both}
+  background:rgba(15,23,42,.70);opacity:0;animation:wb-dim ${WB_MS}ms ease-out both}
 .wb-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;animation:wb-card ${WB_MS}ms cubic-bezier(.22,1,.36,1) both}
 .wb-svg{width:min(232px,62vw,48vh);height:min(232px,62vw,48vh);display:block;overflow:visible}
 .wb-hop{transform-origin:50% 82.5%;animation:wb-hop ${WB_MS}ms ease-out both}
